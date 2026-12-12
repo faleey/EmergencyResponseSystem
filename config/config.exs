@@ -9,6 +9,8 @@ import Config
 
 config :emergency_response,
   ecto_repos: [EmergencyResponse.Repo],
+  # Set in runtime.exs, see EmergencyResponse.internet?/0
+  internet: false,
   generators: [timestamp_type: :utc_datetime]
 
 # Configure the endpoint

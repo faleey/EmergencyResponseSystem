@@ -68,7 +68,7 @@ msgstr "Hinzufügen"
 msgid "Add journal entry…"
 msgstr "Journaleintrag erfassen…"
 
-#: lib/emergency_response_web/controllers/export_controller.ex:57
+#: lib/emergency_response_web/controllers/export_controller.ex:60
 #: lib/emergency_response_web/live/board_live/settings_dialog.ex:254
 #: lib/emergency_response_web/live/print_live.html.heex:46
 #, elixir-autogen, elixir-format
@@ -100,7 +100,7 @@ msgstr "Alarmiert"
 msgid "All"
 msgstr "Alle"
 
-#: lib/emergency_response_web/live/board_components.ex:509
+#: lib/emergency_response_web/live/board_components.ex:515
 #, elixir-autogen, elixir-format
 msgid "Assign team"
 msgstr "Einheit zuweisen"
@@ -126,7 +126,7 @@ msgstr "Verbindung wird wiederhergestellt"
 msgid "Attribution"
 msgstr "Quellenangabe"
 
-#: lib/emergency_response_web/controllers/export_controller.ex:24
+#: lib/emergency_response_web/controllers/export_controller.ex:27
 #, elixir-autogen, elixir-format
 msgid "Author"
 msgstr "Verfasser"
@@ -185,12 +185,12 @@ msgstr "Auf die Karte klicken, um den Ort zu setzen oder zu verschieben."
 msgid "Close"
 msgstr "Abschliessen"
 
-#: lib/emergency_response_web/live/board_components.ex:527
+#: lib/emergency_response_web/live/board_components.ex:533
 #, elixir-autogen, elixir-format
 msgid "Close incident? Assigned teams will be released as available."
 msgstr "Einsatz abschliessen? Zugewiesene Einheiten werden als verfügbar freigegeben."
 
-#: lib/emergency_response_web/controllers/export_controller.ex:63
+#: lib/emergency_response_web/controllers/export_controller.ex:66
 #, elixir-autogen, elixir-format
 msgid "Closed"
 msgstr "Abgeschlossen"
@@ -201,7 +201,7 @@ msgstr "Abgeschlossen"
 msgid "Connecting…"
 msgstr "Verbinde…"
 
-#: lib/emergency_response_web/controllers/export_controller.ex:60
+#: lib/emergency_response_web/controllers/export_controller.ex:63
 #: lib/emergency_response_web/live/print_live.html.heex:47
 #, elixir-autogen, elixir-format
 msgid "Contact"
@@ -222,7 +222,7 @@ msgstr "Weiter"
 #: lib/emergency_response_web/live/board_live/settings_dialog.ex:203
 #: lib/emergency_response_web/live/board_live/team_dialog.ex:111
 #: lib/emergency_response_web/live/board_live/team_dialog.ex:161
-#: lib/emergency_response_web/live/join_live.ex:310
+#: lib/emergency_response_web/live/join_live.ex:317
 #: lib/emergency_response_web/live/presence_live.ex:130
 #: lib/emergency_response_web/live/presence_live.ex:156
 #: lib/emergency_response_web/live/presence_live.ex:222
@@ -248,12 +248,12 @@ msgstr "Löschen"
 msgid "Delete this incident? Closing it is usually better – it keeps it in the list."
 msgstr "Einsatz löschen? Meist ist Abschliessen besser – dann bleibt er in der Liste."
 
-#: lib/emergency_response_web/live/board_live/settings_dialog.ex:595
+#: lib/emergency_response_web/live/board_live/settings_dialog.ex:608
 #, elixir-autogen, elixir-format
 msgid "Deletes all incidents and the journal and sets all teams to available. Teams are kept. Export first!"
 msgstr "Löscht alle Einsätze und das Journal und setzt alle Einheiten auf verfügbar. Die Einheiten bleiben erhalten. Vorher exportieren!"
 
-#: lib/emergency_response_web/controllers/export_controller.ex:61
+#: lib/emergency_response_web/controllers/export_controller.ex:64
 #, elixir-autogen, elixir-format
 msgid "Description"
 msgstr "Beschreibung"
@@ -274,7 +274,7 @@ msgstr "Erledigt"
 msgid "En route"
 msgstr "Unterwegs"
 
-#: lib/emergency_response_web/live/board_live/settings_dialog.ex:593
+#: lib/emergency_response_web/live/board_live/settings_dialog.ex:606
 #, elixir-autogen, elixir-format
 msgid "End event"
 msgstr "Ereignis beenden"
@@ -284,7 +284,7 @@ msgstr "Ereignis beenden"
 msgid "Enter the access PIN"
 msgstr "Zugangs-PIN eingeben"
 
-#: lib/emergency_response_web/controllers/export_controller.ex:24
+#: lib/emergency_response_web/controllers/export_controller.ex:27
 #, elixir-autogen, elixir-format
 msgid "Entry"
 msgstr "Eintrag"
@@ -381,7 +381,7 @@ msgstr "Journal"
 msgid "Journal (CSV)"
 msgstr "Journal (CSV)"
 
-#: lib/emergency_response_web/controllers/export_controller.ex:24
+#: lib/emergency_response_web/controllers/export_controller.ex:27
 #: lib/emergency_response_web/live/board_live/team_dialog.ex:223
 #, elixir-autogen, elixir-format
 msgid "Kind"
@@ -394,7 +394,7 @@ msgstr "Rutschung / Murgang"
 
 #: lib/emergency_response_web/live/board_components.ex:233
 #: lib/emergency_response_web/live/board_live/team_dialog.ex:369
-#: lib/emergency_response_web/live/join_live.html.heex:125
+#: lib/emergency_response_web/live/join_live.html.heex:129
 #: lib/emergency_response_web/live/print_live.ex:51
 #, elixir-autogen, elixir-format
 msgid "Leader"
@@ -411,7 +411,7 @@ msgstr "Live"
 msgid "Live connection"
 msgstr "Live-Verbindung"
 
-#: lib/emergency_response_web/live/board_live/settings_dialog.ex:616
+#: lib/emergency_response_web/live/board_live/settings_dialog.ex:629
 #, elixir-autogen, elixir-format
 msgid "Log out this device"
 msgstr "Dieses Gerät abmelden"
@@ -421,10 +421,10 @@ msgstr "Dieses Gerät abmelden"
 msgid "Low"
 msgstr "Tief"
 
-#: lib/emergency_response_web/live/board_components.ex:477
+#: lib/emergency_response_web/live/board_components.ex:483
 #: lib/emergency_response_web/live/board_live.html.heex:400
 #: lib/emergency_response_web/live/board_live/settings_dialog.ex:429
-#: lib/emergency_response_web/live/join_live.html.heex:149
+#: lib/emergency_response_web/live/join_live.html.heex:153
 #: lib/emergency_response_web/live/screen_live.html.heex:163
 #, elixir-autogen, elixir-format
 msgid "Map"
@@ -504,13 +504,13 @@ msgstr "Noch keine Einheiten."
 msgid "No teams yet. Add your groups, crews or vehicles."
 msgstr "Noch keine Einheiten. Gruppen, Trupps oder Fahrzeuge erfassen."
 
-#: lib/emergency_response_web/controllers/export_controller.ex:52
+#: lib/emergency_response_web/controllers/export_controller.ex:55
 #: lib/emergency_response_web/live/print_live.html.heex:42
 #, elixir-autogen, elixir-format
 msgid "No."
 msgstr "Nr."
 
-#: lib/emergency_response_web/controllers/export_controller.ex:16
+#: lib/emergency_response_web/controllers/export_controller.ex:19
 #: lib/emergency_response_web/live/board_live/team_dialog.ex:251
 #: lib/emergency_response_web/live/print_live.html.heex:82
 #, elixir-autogen, elixir-format
@@ -543,7 +543,7 @@ msgstr "Offen"
 msgid "Open board"
 msgstr "Lage öffnen"
 
-#: lib/emergency_response_web/live/board_components.ex:572
+#: lib/emergency_response_web/live/board_components.ex:578
 #, elixir-autogen, elixir-format
 msgid "Open incident"
 msgstr "Einsatz öffnen"
@@ -586,7 +586,7 @@ msgstr "Personenrettung"
 msgid "Phone / radio"
 msgstr "Telefon / Funk"
 
-#: lib/emergency_response_web/controllers/export_controller.ex:55
+#: lib/emergency_response_web/controllers/export_controller.ex:58
 #: lib/emergency_response_web/live/board_live/incident_dialog.ex:232
 #: lib/emergency_response_web/live/print_live.html.heex:44
 #, elixir-autogen, elixir-format
@@ -598,7 +598,7 @@ msgstr "Priorität"
 msgid "Protection (sandbags)"
 msgstr "Schutzmassnahme (Sandsäcke)"
 
-#: lib/emergency_response_web/live/board_live/settings_dialog.ex:607
+#: lib/emergency_response_web/live/board_live/settings_dialog.ex:620
 #, elixir-autogen, elixir-format
 msgid "Really delete all incidents and the whole journal? This cannot be undone."
 msgstr "Wirklich alle Einsätze und das ganze Journal löschen? Das kann nicht rückgängig gemacht werden."
@@ -635,12 +635,12 @@ msgstr "Diese Einheit entfernen?"
 msgid "Reopen"
 msgstr "Wieder öffnen"
 
-#: lib/emergency_response_web/controllers/export_controller.ex:62
+#: lib/emergency_response_web/controllers/export_controller.ex:65
 #, elixir-autogen, elixir-format
 msgid "Reported"
 msgstr "Erfasst"
 
-#: lib/emergency_response_web/live/board_live/settings_dialog.ex:611
+#: lib/emergency_response_web/live/board_live/settings_dialog.ex:624
 #, elixir-autogen, elixir-format
 msgid "Reset board"
 msgstr "Lage zurücksetzen"
@@ -671,11 +671,11 @@ msgstr "SWISSIMAGE Luftbild"
 msgid "Save"
 msgstr "Speichern"
 
-#: lib/emergency_response_web/live/board_components.ex:308
+#: lib/emergency_response_web/live/board_components.ex:314
 #: lib/emergency_response_web/live/board_live/incident_dialog.ex:388
 #: lib/emergency_response_web/live/board_live/team_dialog.ex:275
-#: lib/emergency_response_web/live/join_live.html.heex:334
-#: lib/emergency_response_web/live/join_live.html.heex:365
+#: lib/emergency_response_web/live/join_live.html.heex:338
+#: lib/emergency_response_web/live/join_live.html.heex:369
 #, elixir-autogen, elixir-format
 msgid "Saving…"
 msgstr "Speichere…"
@@ -735,7 +735,7 @@ msgstr "Start Längengrad"
 msgid "Start work"
 msgstr "Arbeit begonnen"
 
-#: lib/emergency_response_web/controllers/export_controller.ex:56
+#: lib/emergency_response_web/controllers/export_controller.ex:59
 #: lib/emergency_response_web/live/board_live/incident_dialog.ex:332
 #: lib/emergency_response_web/live/board_live/team_dialog.ex:257
 #: lib/emergency_response_web/live/presence_live.html.heex:359
@@ -751,7 +751,7 @@ msgstr "Status"
 msgid "Storm damage"
 msgstr "Sturmschaden"
 
-#: lib/emergency_response_web/controllers/export_controller.ex:16
+#: lib/emergency_response_web/controllers/export_controller.ex:19
 #, elixir-autogen, elixir-format
 msgid "System"
 msgstr "System"
@@ -778,7 +778,7 @@ msgstr "Einheit %{name} entfernt"
 msgid "Team %{name} saved"
 msgstr "Einheit %{name} gespeichert"
 
-#: lib/emergency_response_web/controllers/export_controller.ex:64
+#: lib/emergency_response_web/controllers/export_controller.ex:67
 #: lib/emergency_response_web/live/board_live.ex:313
 #: lib/emergency_response_web/live/board_live.html.heex:182
 #: lib/emergency_response_web/live/board_live.html.heex:398
@@ -817,18 +817,18 @@ msgstr "Diese Einheit existiert nicht mehr."
 msgid "Tile URL (XYZ, Web Mercator)"
 msgstr "Kachel-URL (XYZ, Web Mercator)"
 
-#: lib/emergency_response_web/controllers/export_controller.ex:24
+#: lib/emergency_response_web/controllers/export_controller.ex:27
 #: lib/emergency_response_web/live/print_live.html.heex:43
 #, elixir-autogen, elixir-format
 msgid "Time"
 msgstr "Zeit"
 
-#: lib/emergency_response_web/controllers/export_controller.ex:54
+#: lib/emergency_response_web/controllers/export_controller.ex:57
 #, elixir-autogen, elixir-format
 msgid "Title"
 msgstr "Titel"
 
-#: lib/emergency_response_web/controllers/export_controller.ex:53
+#: lib/emergency_response_web/controllers/export_controller.ex:56
 #: lib/emergency_response_web/live/board_live/incident_dialog.ex:226
 #, elixir-autogen, elixir-format
 msgid "Type"
@@ -854,7 +854,7 @@ msgstr "Keine Verbindung zum Server"
 msgid "Who is working on this device?"
 msgstr "Wer arbeitet an diesem Gerät?"
 
-#: lib/emergency_response_web/controllers/pin_controller.ex:26
+#: lib/emergency_response_web/controllers/pin_controller.ex:54
 #, elixir-autogen, elixir-format
 msgid "Wrong PIN"
 msgstr "Falsche PIN"
@@ -1026,13 +1026,13 @@ msgstr "Im anderen Magazin – antippen, um hierher zu wechseln"
 msgid "Board"
 msgstr "Lage"
 
-#: lib/emergency_response_web/live/join_live.html.heex:324
+#: lib/emergency_response_web/live/join_live.html.heex:328
 #: lib/emergency_response_web/live/presence_live.html.heex:230
 #, elixir-autogen, elixir-format
 msgid "Check out %{name}?"
 msgstr "%{name} abmelden?"
 
-#: lib/emergency_response_web/live/join_live.ex:32
+#: lib/emergency_response_web/live/join_live.ex:33
 #: lib/emergency_response_web/live/join_live.html.heex:9
 #: lib/emergency_response_web/live/presence_live.html.heex:16
 #, elixir-autogen, elixir-format
@@ -1051,7 +1051,7 @@ msgstr "Auf die Karte klicken, um den Standort des Magazins zu setzen."
 
 #: lib/emergency_response_web/live/board_components.ex:111
 #: lib/emergency_response_web/live/board_live/team_dialog.ex:288
-#: lib/emergency_response_web/live/join_live.html.heex:121
+#: lib/emergency_response_web/live/join_live.html.heex:125
 #: lib/emergency_response_web/live/print_live.html.heex:80
 #, elixir-autogen, elixir-format
 msgid "Crew"
@@ -1126,7 +1126,7 @@ msgstr "Gruppe"
 msgid "Home firehouse"
 msgstr "Stamm-Magazin"
 
-#: lib/emergency_response_web/live/join_live.html.heex:327
+#: lib/emergency_response_web/live/join_live.html.heex:331
 #: lib/emergency_response_web/live/presence_live.html.heex:234
 #, elixir-autogen, elixir-format
 msgid "Leave"
@@ -1283,17 +1283,17 @@ msgstr "– nicht eingeteilt –"
 msgid "%{name} added themselves to the AdF list"
 msgstr "%{name} hat sich selbst in der AdF-Liste erfasst"
 
-#: lib/emergency_response_web/live/join_live.html.heex:371
+#: lib/emergency_response_web/live/join_live.html.heex:375
 #, elixir-autogen, elixir-format
 msgid "Back"
 msgstr "Zurück"
 
-#: lib/emergency_response_web/live/join_live.html.heex:368
+#: lib/emergency_response_web/live/join_live.html.heex:372
 #, elixir-autogen, elixir-format
 msgid "Check in"
 msgstr "Einrücken"
 
-#: lib/emergency_response_web/live/join_live.html.heex:338
+#: lib/emergency_response_web/live/join_live.html.heex:342
 #, elixir-autogen, elixir-format
 msgid "Check in at %{station}"
 msgstr "Einrücken in %{station}"
@@ -1318,12 +1318,12 @@ msgstr "Neuen QR-Code erstellen? Der alte funktioniert dann nicht mehr, auch nic
 msgid "Create new QR code"
 msgstr "Neuen QR-Code erstellen"
 
-#: lib/emergency_response_web/live/join_live.html.heex:357
+#: lib/emergency_response_web/live/join_live.html.heex:361
 #, elixir-autogen, elixir-format
 msgid "Last name and first name"
 msgstr "Name und Vorname"
 
-#: lib/emergency_response_web/live/join_live.html.heex:411
+#: lib/emergency_response_web/live/join_live.html.heex:415
 #, elixir-autogen, elixir-format
 msgid "My name is not in the list"
 msgstr "Mein Name ist nicht in der Liste"
@@ -1333,12 +1333,12 @@ msgstr "Mein Name ist nicht in der Liste"
 msgid "New QR code created."
 msgstr "Neuer QR-Code erstellt."
 
-#: lib/emergency_response_web/live/join_live.html.heex:428
+#: lib/emergency_response_web/live/join_live.html.heex:432
 #, elixir-autogen, elixir-format
 msgid "Not %{name}?"
 msgstr "Nicht %{name}?"
 
-#: lib/emergency_response_web/live/join_live.html.heex:166
+#: lib/emergency_response_web/live/join_live.html.heex:170
 #, elixir-autogen, elixir-format
 msgid "Not assigned yet. This page updates by itself – report to the person in charge."
 msgstr "Noch nicht eingeteilt. Melde dich beim Verantwortlichen – diese Seite aktualisiert sich von selbst."
@@ -1348,7 +1348,7 @@ msgstr "Noch nicht eingeteilt. Melde dich beim Verantwortlichen – diese Seite 
 msgid "QR code"
 msgstr "QR-Code"
 
-#: lib/emergency_response_web/live/join_live.html.heex:361
+#: lib/emergency_response_web/live/join_live.html.heex:365
 #, elixir-autogen, elixir-format
 msgid "Rank (optional)"
 msgstr "Grad (optional)"
@@ -1373,17 +1373,17 @@ msgstr "Dieser QR-Code ist nicht mehr gültig. Bitte den aktuellen im Magazin sc
 msgid "This computer is not connected to a network, so phones cannot reach it."
 msgstr "Dieser Computer ist mit keinem Netzwerk verbunden. Handys können ihn deshalb nicht erreichen."
 
-#: lib/emergency_response_web/live/join_live.html.heex:387
+#: lib/emergency_response_web/live/join_live.html.heex:391
 #, elixir-autogen, elixir-format
 msgid "Type at least 2 letters"
 msgstr "Mindestens 2 Buchstaben eingeben"
 
-#: lib/emergency_response_web/live/join_live.html.heex:378
+#: lib/emergency_response_web/live/join_live.html.heex:382
 #, elixir-autogen, elixir-format
 msgid "What is your name?"
 msgstr "Wie heisst du?"
 
-#: lib/emergency_response_web/live/join_live.html.heex:343
+#: lib/emergency_response_web/live/join_live.html.heex:347
 #, elixir-autogen, elixir-format
 msgid "You are currently checked in at %{station}."
 msgstr "Du bist zurzeit in %{station} eingerückt."
@@ -1438,7 +1438,7 @@ msgstr "Wähle zuerst in den Einstellungen, in welchem Magazin dieser KP steht."
 msgid "Mail address of the other command post (optional)"
 msgstr "Mailadresse des anderen KP (optional)"
 
-#: lib/emergency_response_web/live/board_components.ex:390
+#: lib/emergency_response_web/live/board_components.ex:396
 #, elixir-autogen, elixir-format
 msgid "No report yet"
 msgstr "Noch keine Meldung"
@@ -1473,7 +1473,7 @@ msgstr "Als Mail öffnen"
 msgid "Received"
 msgstr "Erhalten"
 
-#: lib/emergency_response_web/live/board_components.ex:381
+#: lib/emergency_response_web/live/board_components.ex:387
 #: lib/emergency_response_web/live/presence_live.html.heex:101
 #: lib/emergency_response_web/live/report_live.ex:48
 #: lib/emergency_response_web/live/report_live.html.heex:16
@@ -1565,7 +1565,7 @@ msgstr "per Mail"
 msgid "by phone"
 msgstr "per Telefon"
 
-#: lib/emergency_response_web/live/board_components.ex:385
+#: lib/emergency_response_web/live/board_components.ex:391
 #: lib/emergency_response_web/live/report_live.html.heex:254
 #, elixir-autogen, elixir-format
 msgid "free"
@@ -1586,12 +1586,12 @@ msgstr "im Einsatz #%{number}"
 msgid "– one command post for all firehouses –"
 msgstr "– ein KP für alle Magazine –"
 
-#: lib/emergency_response_web/live/join_live.html.heex:311
+#: lib/emergency_response_web/live/join_live.html.heex:315
 #, elixir-autogen, elixir-format
 msgid "Call the command post"
 msgstr "KP anrufen"
 
-#: lib/emergency_response_web/live/join_live.html.heex:179
+#: lib/emergency_response_web/live/join_live.html.heex:183
 #, elixir-autogen, elixir-format
 msgid "Feedback to the command post"
 msgstr "Rückmeldung an den KP"
@@ -1603,27 +1603,22 @@ msgstr "Auftrag erledigt"
 
 #: lib/emergency_response_web/labels.ex:55
 #: lib/emergency_response_web/live/board_components.ex:291
-#: lib/emergency_response_web/live/join_live.html.heex:205
+#: lib/emergency_response_web/live/join_live.html.heex:209
 #, elixir-autogen, elixir-format
 msgid "Message"
 msgstr "Meldung"
 
-#: lib/emergency_response_web/live/join_live.html.heex:282
+#: lib/emergency_response_web/live/join_live.html.heex:286
 #, elixir-autogen, elixir-format
 msgid "No connection to the command post"
 msgstr "Keine Verbindung zum KP"
-
-#: lib/emergency_response_web/live/join_live.html.heex:285
-#, elixir-autogen, elixir-format
-msgid "Outside the firehouse Wi-Fi, report by SMS or call. Keep this page open."
-msgstr "Ausserhalb des Magazin-WLANs per SMS oder Anruf melden. Diese Seite offen lassen."
 
 #: lib/emergency_response_web/live/board_live/settings_dialog.ex:415
 #, elixir-autogen, elixir-format
 msgid "Phone number of this command post, for SMS and calls from crews"
 msgstr "Telefonnummer dieses KP, für SMS und Anrufe der Einheiten"
 
-#: lib/emergency_response_web/live/join_live.ex:201
+#: lib/emergency_response_web/live/join_live.ex:209
 #, elixir-autogen, elixir-format
 msgid "Please enter a text (1000 characters at most)."
 msgstr "Bitte einen Text eingeben (höchstens 1000 Zeichen)."
@@ -1633,23 +1628,23 @@ msgstr "Bitte einen Text eingeben (höchstens 1000 Zeichen)."
 msgid "Recon"
 msgstr "Erkundung"
 
-#: lib/emergency_response_web/live/join_live.html.heex:315
+#: lib/emergency_response_web/live/join_live.html.heex:319
 #, elixir-autogen, elixir-format
 msgid "Report by radio."
 msgstr "Per Funk melden."
 
 #: lib/emergency_response_web/live/board_components.ex:157
-#: lib/emergency_response_web/live/board_components.ex:359
+#: lib/emergency_response_web/live/board_components.ex:365
 #, elixir-autogen, elixir-format
 msgid "Seen"
 msgstr "Gesehen"
 
-#: lib/emergency_response_web/live/join_live.html.heex:215
+#: lib/emergency_response_web/live/join_live.html.heex:219
 #, elixir-autogen, elixir-format
 msgid "Send message"
 msgstr "Meldung senden"
 
-#: lib/emergency_response_web/live/join_live.ex:197
+#: lib/emergency_response_web/live/join_live.ex:205
 #, elixir-autogen, elixir-format
 msgid "Sent to the command post."
 msgstr "An den KP gesendet."
@@ -1659,32 +1654,32 @@ msgstr "An den KP gesendet."
 msgid "Support needed"
 msgstr "Unterstützung nötig"
 
-#: lib/emergency_response_web/live/join_live.ex:205
+#: lib/emergency_response_web/live/join_live.ex:213
 #, elixir-autogen, elixir-format
 msgid "Your assignment has changed. Nothing was sent."
 msgstr "Deine Einteilung hat sich geändert. Es wurde nichts gesendet."
 
-#: lib/emergency_response_web/live/join_live.html.heex:206
+#: lib/emergency_response_web/live/join_live.html.heex:210
 #, elixir-autogen, elixir-format
 msgid "e.g. what you see, damage, what is needed"
 msgstr "z. B. Lage vor Ort, Schäden, Bedarf"
 
-#: lib/emergency_response_web/live/join_live.html.heex:269
+#: lib/emergency_response_web/live/join_live.html.heex:273
 #, elixir-autogen, elixir-format
 msgid "seen"
 msgstr "gesehen"
 
-#: lib/emergency_response_web/live/join_live.html.heex:269
+#: lib/emergency_response_web/live/join_live.html.heex:273
 #, elixir-autogen, elixir-format
 msgid "sent"
 msgstr "gesendet"
 
-#: lib/emergency_response_web/live/join_live.html.heex:161
+#: lib/emergency_response_web/live/join_live.html.heex:165
 #, elixir-autogen, elixir-format
 msgid "Start navigation"
 msgstr "Navigation starten"
 
-#: lib/emergency_response_web/live/join_live.html.heex:225
+#: lib/emergency_response_web/live/join_live.html.heex:229
 #, elixir-autogen, elixir-format
 msgid "Report the job as finished? Your unit will be available again."
 msgstr "Auftrag als erledigt melden? Eure Einheit wird wieder verfügbar."
@@ -1795,7 +1790,7 @@ msgid "Also show on the big screen"
 msgstr "Auch auf dem Grossbildschirm anzeigen"
 
 #: lib/emergency_response_web/live/board_live/message_dialog.ex:44
-#: lib/emergency_response_web/live/join_live.ex:275
+#: lib/emergency_response_web/live/join_live.ex:282
 #, elixir-autogen, elixir-format
 msgid "Announcement"
 msgstr "Durchsage"
@@ -1815,8 +1810,8 @@ msgstr "Durchsage an alle"
 msgid "Announcement to everybody: %{text}"
 msgstr "Durchsage an alle: %{text}"
 
-#: lib/emergency_response_web/live/join_live.ex:274
-#: lib/emergency_response_web/live/join_live.html.heex:251
+#: lib/emergency_response_web/live/join_live.ex:281
+#: lib/emergency_response_web/live/join_live.html.heex:255
 #, elixir-autogen, elixir-format
 msgid "Command post"
 msgstr "Kommandoposten"
@@ -1848,12 +1843,12 @@ msgstr "Nachrichten %{team}"
 msgid "No messages yet"
 msgstr "Noch keine Nachrichten"
 
-#: lib/emergency_response_web/live/board_components.ex:302
+#: lib/emergency_response_web/live/board_components.ex:307
 #, elixir-autogen, elixir-format
 msgid "Only reaches phones in the firehouse Wi-Fi with the check-in page open. If it stays unconfirmed, use the radio."
 msgstr "Erreicht nur Handys im WLAN des Magazins mit geöffneter Seite. Bleibt die Bestätigung aus, per Funk melden."
 
-#: lib/emergency_response_web/live/board_components.ex:311
+#: lib/emergency_response_web/live/board_components.ex:317
 #, elixir-autogen, elixir-format
 msgid "Send"
 msgstr "Senden"
@@ -1869,7 +1864,7 @@ msgid "Understood"
 msgstr "Verstanden"
 
 #: lib/emergency_response_web/live/board_components.ex:168
-#: lib/emergency_response_web/live/board_components.ex:327
+#: lib/emergency_response_web/live/board_components.ex:333
 #: lib/emergency_response_web/live/board_live/message_dialog.ex:212
 #, elixir-autogen, elixir-format
 msgid "not confirmed yet"
@@ -1880,8 +1875,8 @@ msgstr "noch nicht bestätigt"
 msgid "on the big screen"
 msgstr "auf dem Grossbildschirm"
 
-#: lib/emergency_response_web/live/board_components.ex:329
-#: lib/emergency_response_web/live/join_live.html.heex:254
+#: lib/emergency_response_web/live/board_components.ex:335
+#: lib/emergency_response_web/live/join_live.html.heex:258
 #, elixir-autogen, elixir-format
 msgid "understood"
 msgstr "verstanden"
@@ -1891,7 +1886,7 @@ msgstr "verstanden"
 msgid "understood by %{count}"
 msgstr "von %{count} verstanden"
 
-#: lib/emergency_response_web/live/join_live.ex:273
+#: lib/emergency_response_web/live/join_live.ex:280
 #, elixir-autogen, elixir-format
 msgid "Message for you"
 msgstr "Nachricht für dich"
@@ -1952,7 +1947,7 @@ msgstr "Letzte Sicherung %{time} in %{dir}"
 msgid "Nothing was deleted because the archive could not be written: %{reason}"
 msgstr "Es wurde nichts gelöscht, weil das Archiv nicht geschrieben werden konnte: %{reason}"
 
-#: lib/emergency_response_web/live/join_live.html.heex:226
+#: lib/emergency_response_web/live/join_live.html.heex:230
 #, elixir-autogen, elixir-format
 msgid "Report the job as finished to the command post?"
 msgstr "Auftrag dem KP als erledigt melden?"
@@ -1962,7 +1957,7 @@ msgstr "Auftrag dem KP als erledigt melden?"
 msgid "Switched off."
 msgstr "Ausgeschaltet."
 
-#: lib/emergency_response_web/live/board_live/settings_dialog.ex:599
+#: lib/emergency_response_web/live/board_live/settings_dialog.ex:612
 #, elixir-autogen, elixir-format
 msgid "The current state is archived in the backup folder beforehand."
 msgstr "Der aktuelle Stand wird vorher im Sicherungsordner archiviert."
@@ -1998,7 +1993,7 @@ msgstr "Trennen"
 msgid "Disconnect this person's phone, e.g. because it was lost?"
 msgstr "Handy dieser Person trennen, z.B. weil es verloren ging?"
 
-#: lib/emergency_response_web/live/join_live.html.heex:422
+#: lib/emergency_response_web/live/join_live.html.heex:426
 #, elixir-autogen, elixir-format
 msgid "Disconnect this phone from %{name}? It will have to be approved again."
 msgstr "Dieses Handy von %{name} trennen? Es muss danach neu freigegeben werden."
@@ -2033,12 +2028,12 @@ msgstr "Handy von %{name} freigegeben"
 msgid "Phone of %{name} turned down or disconnected"
 msgstr "Handy von %{name} abgelehnt oder getrennt"
 
-#: lib/emergency_response_web/live/join_live.ex:120
+#: lib/emergency_response_web/live/join_live.ex:124
 #, elixir-autogen, elixir-format
 msgid "This phone is not approved yet."
 msgstr "Dieses Handy ist noch nicht freigegeben."
 
-#: lib/emergency_response_web/live/join_live.ex:74
+#: lib/emergency_response_web/live/join_live.ex:79
 #, elixir-autogen, elixir-format
 msgid "This phone was not approved or was disconnected. Please choose your name again."
 msgstr "Dieses Handy wurde nicht freigegeben oder getrennt. Bitte den Namen neu wählen."
@@ -2047,11 +2042,6 @@ msgstr "Dieses Handy wurde nicht freigegeben oder getrennt. Bitte den Namen neu 
 #, elixir-autogen, elixir-format
 msgid "Turn down"
 msgstr "Ablehnen"
-
-#: lib/emergency_response_web/live/join_live.html.heex:67
-#, elixir-autogen, elixir-format
-msgid "You are checked in. To report and confirm messages, show this code at the check-in or the command post once."
-msgstr "Du bist eingerückt. Um zu melden und Nachrichten zu bestätigen, zeige diesen Code einmal am Einrück-Tablet oder im KP."
 
 #: lib/emergency_response_web/live/presence_live.html.heex:128
 #, elixir-autogen, elixir-format
@@ -2068,7 +2058,7 @@ msgstr "%{count} offene Einsätze, %{done} erledigt, %{present} AdF eingerückt"
 msgid "As of %{time}"
 msgstr "Stand %{time}"
 
-#: lib/emergency_response_web/live/board_components.ex:526
+#: lib/emergency_response_web/live/board_components.ex:532
 #, elixir-autogen, elixir-format
 msgid "Close incident #%{number}?"
 msgstr "Einsatz #%{number} abschliessen?"
@@ -2094,3 +2084,45 @@ msgstr "Lage drucken"
 #, elixir-autogen, elixir-format
 msgid "Release"
 msgstr "Abziehen"
+
+#: lib/emergency_response_web/controllers/export_controller.ex:83
+#, elixir-autogen, elixir-format
+msgid "Backup failed: %{reason}"
+msgstr "Sicherung fehlgeschlagen: %{reason}"
+
+#: lib/emergency_response_web/live/board_live/settings_dialog.ex:598
+#, elixir-autogen, elixir-format
+msgid "Download copy"
+msgstr "Kopie herunterladen"
+
+#: lib/emergency_response_web/live/board_components.ex:303
+#, elixir-autogen, elixir-format
+msgid "Only reaches phones that are online with the check-in page open. If it stays unconfirmed, use the radio."
+msgstr "Erreicht nur Handys, die online sind und die Einrück-Seite offen haben. Bleibt die Bestätigung aus, den Funk benutzen."
+
+#: lib/emergency_response_web/live/board_live/settings_dialog.ex:601
+#, elixir-autogen, elixir-format
+msgid "The whole board as a file, to continue with it on another computer. It contains names and phone numbers."
+msgstr "Die ganze Lage als Datei, um auf einem anderen Computer weiterzuarbeiten. Sie enthält Namen und Telefonnummern."
+
+#: lib/emergency_response_web/live/join_live.ex:323
+#, elixir-autogen, elixir-format
+msgid "Too many phones are waiting for approval. Please check in with the person in charge."
+msgstr "Zu viele Handys warten auf die Freigabe. Bitte melde dich direkt beim Verantwortlichen."
+
+#: lib/emergency_response_web/controllers/pin_controller.ex:28
+#, elixir-autogen, elixir-format
+msgid "Too many wrong attempts. Try again in one minute."
+msgid_plural "Too many wrong attempts. Try again in %{count} minutes."
+msgstr[0] "Zu viele falsche Versuche. In einer Minute nochmals versuchen."
+msgstr[1] "Zu viele falsche Versuche. In %{count} Minuten nochmals versuchen."
+
+#: lib/emergency_response_web/live/join_live.html.heex:289
+#, elixir-autogen, elixir-format
+msgid "Until it is back, report by SMS or call. Keep this page open."
+msgstr "Bis sie wieder da ist, per SMS oder Anruf melden. Diese Seite offen lassen."
+
+#: lib/emergency_response_web/live/join_live.html.heex:67
+#, elixir-autogen, elixir-format
+msgid "You are checked in. Show this code at the check-in or the command post once. After that you can report and confirm messages."
+msgstr "Du bist eingerückt. Zeige diesen Code einmal beim Einrücken oder im KP. Danach kannst du Meldungen senden und bestätigen."

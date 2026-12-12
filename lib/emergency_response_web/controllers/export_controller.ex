@@ -1,8 +1,11 @@
 defmodule EmergencyResponseWeb.ExportController do
-  @moduledoc "CSV exports (semicolon separated, UTF-8 with BOM so Excel opens them correctly)."
+  @moduledoc """
+  CSV exports (semicolon separated, UTF-8 with BOM so Excel opens them correctly) and
+  a copy of the database to continue with on another computer.
+  """
   use EmergencyResponseWeb, :controller
 
-  alias EmergencyResponse.Operations
+  alias EmergencyResponse.{Backup, Operations}
   alias EmergencyResponseWeb.Labels
 
   def journal(conn, params) do
@@ -65,6 +68,21 @@ defmodule EmergencyResponseWeb.ExportController do
     ]
 
     send_csv(conn, "incidents", headers, rows)
+  end
+
+  def backup(conn, _params) do
+    case Backup.snapshot() do
+      {:ok, name, content} ->
+        send_download(conn, {:binary, content},
+          filename: name,
+          content_type: "application/vnd.sqlite3"
+        )
+
+      {:error, reason} ->
+        conn
+        |> put_flash(:error, gettext("Backup failed: %{reason}", reason: reason))
+        |> redirect(to: ~p"/settings")
+    end
   end
 
   defp send_csv(conn, name, headers, rows) do

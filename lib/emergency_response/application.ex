@@ -16,6 +16,7 @@ defmodule EmergencyResponse.Application do
        query: Application.get_env(:emergency_response, :dns_cluster_query) || :ignore},
       {Phoenix.PubSub, name: EmergencyResponse.PubSub},
       EmergencyResponse.Backup,
+      EmergencyResponseWeb.LoginLimiter,
       # Start to serve requests, typically the last entry
       EmergencyResponseWeb.Endpoint
     ]

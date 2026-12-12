@@ -46,6 +46,23 @@ defmodule EmergencyResponse.Backup do
     end
   end
 
+  @doc """
+  The current state as `{:ok, file name, content}`, for downloading. Independent of
+  the backup folder.
+  """
+  def snapshot(database \\ database()) do
+    with {:ok, path} <- write(database, System.tmp_dir!(), "board") do
+      try do
+        case File.read(path) do
+          {:ok, content} -> {:ok, Path.basename(path), content}
+          {:error, reason} -> {:error, to_text(reason)}
+        end
+      after
+        File.rm(path)
+      end
+    end
+  end
+
   @doc "Writes a copy of the database file to `dir` and returns its path."
   def write(database, dir, prefix) do
     target = Path.join(dir, "#{prefix}-#{timestamp()}.db")

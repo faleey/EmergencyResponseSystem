@@ -6,7 +6,8 @@ defmodule EmergencyResponseWeb.JoinLive do
   appear once somebody types at least two letters, and the board is not linked.
   The phone remembers who it belongs to and afterwards shows that person's crew
   and incident live. It can only look until somebody at the firehouse has approved
-  it, as anybody with the QR code can choose any name.
+  it, as anybody with the QR code can choose any name. On the internet, where a photo
+  of the code is enough, it does not even show the job and the messages until then.
   """
   use EmergencyResponseWeb, :live_view
 
@@ -52,12 +53,16 @@ defmodule EmergencyResponseWeb.JoinLive do
      |> signal_message(meta)}
   end
 
-  defp assign_phone(socket, nil), do: assign(socket, phone: nil, phone_state: nil, member: nil)
+  defp assign_phone(socket, nil),
+    do: assign(socket, phone: nil, phone_state: nil, details?: false, member: nil)
 
   defp assign_phone(socket, %Phone{} = phone) do
+    state = Operations.phone_state(phone)
+
     assign(socket,
       phone: phone,
-      phone_state: Operations.phone_state(phone),
+      phone_state: state,
+      details?: state == :approved or (state == :pending and not EmergencyResponse.internet?()),
       member: Operations.get_member(phone.member_id)
     )
   end
@@ -91,10 +96,9 @@ defmodule EmergencyResponseWeb.JoinLive do
 
   # Vibrates/beeps for a new message to this person, as far as the phone allows.
   defp signal_message(
-         %{assigns: %{member: %Member{} = member, phone_state: state}} = socket,
+         %{assigns: %{member: %Member{} = member, details?: true}} = socket,
          %{message: %{team_id: team_id, member_id: member_id}}
-       )
-       when state != :taken do
+       ) do
     for_me? = team_id in [nil, member.team_id] and member_id in [nil, member.id]
 
     if for_me? and member.present_station_id != nil,
@@ -131,6 +135,7 @@ defmodule EmergencyResponseWeb.JoinLive do
          %Member{active: true} = member <- Operations.get_member(id) do
       case Operations.register_phone(member, socket.assigns.station) do
         {:ok, phone} -> {:noreply, remember(socket, phone)}
+        {:error, :too_many_phones} -> {:noreply, too_many_phones(socket)}
         {:error, _} -> {:noreply, failed(socket)}
       end
     else
@@ -152,6 +157,9 @@ defmodule EmergencyResponseWeb.JoinLive do
 
       {:error, %Ecto.Changeset{} = changeset} ->
         {:noreply, assign(socket, register_form: to_form(changeset))}
+
+      {:error, :too_many_phones} ->
+        {:noreply, too_many_phones(socket)}
 
       {:error, _} ->
         {:noreply, failed(socket)}
@@ -248,8 +256,7 @@ defmodule EmergencyResponseWeb.JoinLive do
   defp remembered_phone(_), do: nil
 
   # The exchange with the command post, and what this person has to confirm.
-  defp load_feedback(%{assigns: %{member: %Member{} = member, phone_state: state}} = socket)
-       when state != :taken do
+  defp load_feedback(%{assigns: %{member: %Member{} = member, details?: true}} = socket) do
     thread = if member.team_id, do: Operations.team_thread(member.team_id, 8), else: []
     unread = for %Message{receipts: []} = m <- thread, do: m
 
@@ -308,6 +315,16 @@ defmodule EmergencyResponseWeb.JoinLive do
   defp reset_search(socket), do: assign(socket, search: "", results: [], register_form: nil)
 
   defp failed(socket), do: put_flash(socket, :error, gettext("Could not save."))
+
+  defp too_many_phones(socket) do
+    put_flash(
+      socket,
+      :error,
+      gettext(
+        "Too many phones are waiting for approval. Please check in with the person in charge."
+      )
+    )
+  end
 
   defp search(q) do
     if searchable?(q) do

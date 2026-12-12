@@ -27,7 +27,9 @@ appears on all screens immediately.
   check out; the check-in itself counts immediately. One phone per person: another one can take over a name only by being approved. Approvals
   are kept for later events, so do this at an exercise. Disconnect a lost phone under
   `/people` → edit. The check-in tablet can approve too, so do not leave it unattended.
-- **Two unconnected command posts**: each firehouse runs its own installation and
+- **Several command posts on one board**: if the board runs on the internet, all command
+  posts open the same address. Leave "Dieser KP steht in" empty in the settings.
+- **Two unconnected command posts**: without a common server each firehouse runs its own installation and
   sets "Dieser KP steht in" in the settings. `/report` shows the own situation report
   to read out or mail; `/report/receive` records the other one's (paste the mail or
   type it in on the phone). The board then counts the reported numbers.
@@ -36,12 +38,13 @@ appears on all screens immediately.
   finished" or "support needed"; these stay on the unit's card until somebody taps
   "Gesehen". "Job finished" makes the unit available again and closes the incident
   once no other unit is assigned to it; a setting leaves closing to the command post
-  instead. Outside the firehouse Wi-Fi the page offers prepared SMS and a call
+  instead. Without a connection to the board the page offers prepared SMS and a call
   to the number set in the settings instead.
 - **Messages**: the command post writes to a unit (speech bubble on its card), to
   single AdF or sends an announcement to everybody checked in. Phones show it until somebody taps
-  "Verstanden"; unconfirmed messages stay on the unit's card. This only works in the
-  firehouse Wi-Fi with the page open, there are no push notifications.
+  "Verstanden"; unconfirmed messages stay on the unit's card. This only works with the
+  page open and a connection to the board (in the command post's own network: only in
+  the firehouse Wi-Fi). There are no push notifications.
 - **Big screen** (`/screen`, TV icon on the board): read-only display for a TV with
   all units and their state, open incidents, unseen crew feedback and a map. There is
   no GPS: units are shown at their incident, or at their firehouse while available.
@@ -82,7 +85,7 @@ can open `http://<laptop-ip>:4000`.
 > binary was killed by code signing. Fix with
 > `codesign --force --sign - _build/tailwind-macos-arm64-*`.
 
-## Run at the command post (production)
+## Run at the command post (own network, without internet)
 
 ```sh
 export DATABASE_PATH=$HOME/einsatzlage.db
@@ -96,7 +99,7 @@ PHX_SERVER=true MIX_ENV=prod mix phx.server
 
 | Variable | Purpose |
 | --- | --- |
-| `ACCESS_PIN` | Shared PIN every device must enter once (all envs). Empty = open. |
+| `ACCESS_PIN` | Shared PIN every device must enter once (all envs). Empty = open. At least 10 characters with HTTPS. Changing it logs all devices out. |
 | `DATABASE_PATH` | SQLite file, the whole record. Do not copy it while the board is running, use the backups. |
 | `BACKUP_DIR` | Existing folder for backups, ideally on a USB stick. Default: `backups` next to the database. |
 | `BACKUP_INTERVAL_MINUTES` | Time between backups, default 5. The newest 288 are kept. |
@@ -109,6 +112,54 @@ the same network. Use a Wi-Fi network of your own with a password, not a guest n
 
 Map tiles and address search need internet. Without it the board, journal and
 coordination keep working; only the map background and search are missing.
+
+## Run on the internet
+
+One server for all command posts; phones reach it over the mobile network. Needed are a
+Linux server with Docker (2 GB memory for the build), ports 80 and 443 open, and a domain
+name whose DNS entry points to it.
+
+```sh
+git clone <this repository> board && cd board
+cp .env.example .env            # fill in PHX_HOST and ACCESS_PIN
+docker compose up -d --build    # also to update, after git pull
+docker compose logs app
+```
+
+Caddy gets the HTTPS certificate by itself. The data is in the volume `board`
+(`docker compose down -v` would delete it).
+
+What is different from the command post's own network (`PUBLIC_SCHEME=https`):
+
+- The board does not start without an `ACCESS_PIN` of at least 10 characters.
+- A phone that is not approved yet shows neither the job nor messages, as a photo of the
+  QR code is enough to get that far. The code also allows searching names: do not post it
+  publicly, and renew it (check-in page → "QR-Code") if it got around.
+- The visitor's address is taken from `X-Forwarded-For`. With another proxy than the
+  supplied Caddy, have it overwrite this header instead of appending to it, and keep
+  port 4000 closed to the outside. Otherwise the limit for wrong PINs can be evaded.
+
+In every mode, ten wrong PINs block an address for ten minutes. Devices that are already
+logged in carry on, but a new one at the same command post has to wait as well.
+
+**Bring an existing board along**, or restore a backup. This replaces the server's data:
+
+```sh
+docker compose stop app
+docker compose run --rm --no-deps -T app \
+  sh -c 'rm -f /data/board.db-*; cat > /data/board.db' < backup.db
+docker compose up -d
+```
+
+**Backups** are written to `/data/backups` on the same server. Have the hosting provider
+back up the server, or regularly copy them elsewhere:
+`docker compose cp app:/data/backups ./backups`.
+
+**If the internet fails at a command post**, its board stops, while the others continue.
+Prepare for it: a mobile phone as hotspot, a current printout (`/print`), and a laptop with
+this software installed. Settings → "Download copy" saves the whole board as a file; the
+laptop continues from it as described under "Run at the command post", with `DATABASE_PATH`
+pointing to the file. The two boards cannot be merged again: afterwards use only one.
 
 ### Backups
 
@@ -136,6 +187,7 @@ custom base map or as overlay.
 - `lib/emergency_response/operations.ex` – context: all writes, rules, journal, PubSub
 - `lib/emergency_response/operations/*` – schemas (incident, team, journal entry, settings)
 - `lib/emergency_response/backup.ex` – regular backups and archives of the database
+- `lib/emergency_response_web/login_limiter.ex`, `plugs/` – access PIN and operation behind a proxy
 - `lib/emergency_response/geocoder.ex` – geo.admin.ch / Nominatim search
 - `lib/emergency_response_web/live/board_live.*` – the board LiveView and template
 - `lib/emergency_response_web/live/board_live/*_dialog.ex` – the dialogs on the board with their events

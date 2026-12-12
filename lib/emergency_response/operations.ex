@@ -42,6 +42,8 @@ defmodule EmergencyResponse.Operations do
   @topic "operations"
   @pubsub EmergencyResponse.PubSub
 
+  @max_pending_phones 100
+
   ## PubSub
 
   def subscribe, do: Phoenix.PubSub.subscribe(@pubsub, @topic)
@@ -1129,10 +1131,10 @@ defmodule EmergencyResponse.Operations do
     Repo.transact(fn ->
       case find_member_by_name(name) do
         %Member{} = member ->
-          {:ok, do_register_phone(member, station)}
+          with :ok <- room_for_phone(), do: {:ok, do_register_phone(member, station)}
 
         nil ->
-          with {:ok, member} <- Repo.insert(changeset) do
+          with :ok <- room_for_phone(), {:ok, member} <- Repo.insert(changeset) do
             journal(
               "member_self_registered",
               %{"name" => Member.display_name(member)},
@@ -1151,11 +1153,19 @@ defmodule EmergencyResponse.Operations do
   @doc """
   A phone was used to choose this member's name. It has to be approved before it
   can do anything for them. The member is checked in right away, unless another
-  phone is already connected to the name.
+  phone is already connected to the name. Only a limited number of phones can wait
+  for approval: `{:error, :too_many_phones}`.
   """
   def register_phone(%Member{} = member, %Station{} = station) do
-    Repo.transact(fn -> {:ok, do_register_phone(member, station)} end)
+    Repo.transact(fn ->
+      with :ok <- room_for_phone(), do: {:ok, do_register_phone(member, station)}
+    end)
     |> broadcast(self_actor(member))
+  end
+
+  # Somebody with a photo of the QR code could otherwise fill the board.
+  defp room_for_phone do
+    if count_pending_phones() < @max_pending_phones, do: :ok, else: {:error, :too_many_phones}
   end
 
   defp do_register_phone(member, station) do

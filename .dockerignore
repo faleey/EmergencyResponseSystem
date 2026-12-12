@@ -1,0 +1,14 @@
+# Only what the build needs; never data, secrets or the own firehouses.
+*
+!mix.exs
+!mix.lock
+!config
+!lib
+!priv
+!assets
+priv/static/assets
+priv/static/cache_manifest.json
+priv/repo/seeds.local.exs
+assets/node_modules
+**/*.db
+**/*.db-*

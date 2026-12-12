@@ -413,7 +413,7 @@
         <p class="text-lg font-semibold">
           {gettext("Scan with the camera, choose your name, done.")}
         </p>
-        <p class="text-sm opacity-70">
+        <p :if={!EmergencyResponse.internet?()} id="join-wifi-hint" class="text-sm opacity-70">
           {gettext("The phone must be on the same Wi-Fi network as this board.")}
         </p>
         <p id="join-url" class="font-mono text-xs break-all opacity-60">{@join_url}</p>

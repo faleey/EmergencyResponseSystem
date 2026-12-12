@@ -84,6 +84,24 @@ if config_env() == :prod do
   host = System.get_env("PHX_HOST") || "example.com"
   scheme = System.get_env("PUBLIC_SCHEME", "https")
 
+  # With HTTPS the board is taken to be on the internet, where anybody can try to log
+  # in. It does not start unprotected there.
+  if scheme == "https" do
+    if System.get_env("PHX_HOST") in [nil, ""] do
+      raise "environment variable PHX_HOST is missing, e.g. board.example.com"
+    end
+
+    if String.length(System.get_env("ACCESS_PIN", "")) < 10 do
+      raise """
+      With PUBLIC_SCHEME=https the board is on the internet and needs an ACCESS_PIN of
+      at least 10 characters, e.g. several words. For a command post network without
+      HTTPS set PUBLIC_SCHEME=http.
+      """
+    end
+  end
+
+  config :emergency_response, :internet, scheme == "https"
+
   # Over plain HTTP devices reach the board directly, under any of this computer's
   # names and addresses (localhost, changing IP): the page's address just has to be
   # the one it connects to. Behind an HTTPS proxy the address has to be PHX_HOST.

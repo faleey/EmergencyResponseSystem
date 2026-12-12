@@ -1,9 +1,12 @@
 defmodule EmergencyResponse do
   @moduledoc """
-  EmergencyResponse keeps the contexts that define your domain
-  and business logic.
-
-  Contexts are also responsible for managing your data, regardless
-  if it comes from the database, an external API or others.
+  Live operations board for a fire brigade. The rules and all data access are in
+  `EmergencyResponse.Operations`.
   """
+
+  @doc """
+  Whether the board is reachable from the internet, i.e. runs behind a proxy with
+  HTTPS (`PUBLIC_SCHEME=https`), and not only in the command post's own network.
+  """
+  def internet?, do: Application.get_env(:emergency_response, :internet, false)
 end

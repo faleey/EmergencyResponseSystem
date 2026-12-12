@@ -65,7 +65,7 @@
             <h2 class="font-bold">{gettext("Have this phone approved")}</h2>
             <p class="text-sm opacity-80">
               {gettext(
-                "You are checked in. To report and confirm messages, show this code at the check-in or the command post once."
+                "You are checked in. Show this code at the check-in or the command post once. After that you can report and confirm messages."
               )}
             </p>
           </div>
@@ -117,7 +117,11 @@
           </p>
         </section>
 
-        <section id="join-crew" class="rounded-2xl border border-base-300 bg-base-100 p-5">
+        <section
+          :if={@details?}
+          id="join-crew"
+          class="rounded-2xl border border-base-300 bg-base-100 p-5"
+        >
           <h2 class="text-xs font-bold uppercase tracking-wider opacity-60">{gettext("Crew")}</h2>
           <%= if @member.team do %>
             <p class="mt-1 text-2xl font-bold">{@member.team.name}</p>
@@ -275,14 +279,14 @@
         </section>
 
         <section
-          :if={@member.team}
+          :if={@member.team && @details?}
           id="join-offline"
           class="join-offline rounded-2xl border-2 border-amber-500 bg-base-100 p-5"
         >
           <h2 class="font-bold">{gettext("No connection to the command post")}</h2>
           <%= if @cp_phone != "" do %>
             <p class="mt-1 mb-3 text-sm opacity-70">
-              {gettext("Outside the firehouse Wi-Fi, report by SMS or call. Keep this page open.")}
+              {gettext("Until it is back, report by SMS or call. Keep this page open.")}
             </p>
             <div class="grid grid-cols-2 gap-2">
               <a

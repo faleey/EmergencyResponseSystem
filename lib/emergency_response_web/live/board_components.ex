@@ -299,9 +299,15 @@ defmodule EmergencyResponseWeb.BoardComponents do
         label={gettext("Also show on the big screen")}
       />
       <p class="mb-3 text-xs opacity-70">
-        {gettext(
-          "Only reaches phones in the firehouse Wi-Fi with the check-in page open. If it stays unconfirmed, use the radio."
-        )}
+        <%= if EmergencyResponse.internet?() do %>
+          {gettext(
+            "Only reaches phones that are online with the check-in page open. If it stays unconfirmed, use the radio."
+          )}
+        <% else %>
+          {gettext(
+            "Only reaches phones in the firehouse Wi-Fi with the check-in page open. If it stays unconfirmed, use the radio."
+          )}
+        <% end %>
       </p>
       <button
         type="submit"

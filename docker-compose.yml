@@ -1,0 +1,29 @@
+# The board on a server on the internet. Caddy gets and renews the HTTPS certificate
+# and is the only one reachable from outside. Settings are in .env, see .env.example.
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      PUBLIC_SCHEME: https
+      PHX_HOST: ${PHX_HOST:?missing in .env}
+      ACCESS_PIN: ${ACCESS_PIN:?missing in .env}
+      TZ: ${TZ:-Europe/Zurich}
+    volumes:
+      - board:/data
+
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    command: caddy reverse-proxy --from ${PHX_HOST} --to app:4000
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy:/data
+    depends_on:
+      - app
+
+volumes:
+  board:
+  caddy:

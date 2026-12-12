@@ -590,6 +590,19 @@ defmodule EmergencyResponseWeb.BoardLive.SettingsDialog do
           <% end %>
         </p>
 
+        <a
+          href={~p"/export/backup.db"}
+          id="download-backup"
+          class="ers-btn-outline"
+        >
+          <.icon name="hero-arrow-down-tray-micro" class="size-4" /> {gettext("Download copy")}
+        </a>
+        <p class="opacity-70">
+          {gettext(
+            "The whole board as a file, to continue with it on another computer. It contains names and phone numbers."
+          )}
+        </p>
+
         <h3 class="pt-2 font-bold text-red-600">{gettext("End event")}</h3>
         <p class="opacity-70">
           {gettext(
