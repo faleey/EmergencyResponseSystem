@@ -10,6 +10,8 @@ defmodule EmergencyResponse.MixProject do
       start_permanent: Mix.env() == :prod,
       aliases: aliases(),
       deps: deps(),
+      # Otherwise the translation files change whenever a line moves.
+      gettext: [write_reference_line_numbers: false],
       compilers: [:phoenix_live_view] ++ Mix.compilers(),
       listeners: [Phoenix.CodeReloader]
     ]
@@ -95,7 +97,13 @@ defmodule EmergencyResponse.MixProject do
         "esbuild emergency_response --minify",
         "phx.digest"
       ],
-      precommit: ["compile --warnings-as-errors", "deps.unlock --unused", "format", "test"]
+      precommit: [
+        "compile --warnings-as-errors",
+        "deps.unlock --unused",
+        "format",
+        "gettext.extract --merge",
+        "test"
+      ]
     ]
   end
 end

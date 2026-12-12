@@ -24,4 +24,5 @@ jobs:
       - run: mix deps.unlock --check-unused
       - run: mix format --check-formatted
       - run: mix compile --warnings-as-errors
+      - run: mix gettext.extract --check-up-to-date
       - run: mix test
