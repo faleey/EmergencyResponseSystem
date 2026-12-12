@@ -82,4 +82,29 @@ defmodule EmergencyResponseWeb.TeamDialogTest do
 
     assert crew(ctx.team) == ~w(Anna Beat)
   end
+
+  test "after a lost connection an outdated form does not undo an assignment", ctx do
+    {:ok, before, _html} = live(ctx.conn, ~p"/teams/#{ctx.team.id}")
+
+    [base] =
+      before
+      |> render()
+      |> LazyHTML.from_fragment()
+      |> LazyHTML.query("#team-base")
+      |> LazyHTML.attribute("value")
+
+    GenServer.stop(before.pid)
+    {:ok, _} = Operations.assign_team(ctx.team, ctx.tree.id, "Andere")
+
+    form = %{"base" => base, "note" => "mit Pumpe", "status" => "available", "incident_id" => ""}
+    {:ok, view, _html} = live(ctx.conn, ~p"/teams/#{ctx.team.id}")
+    view |> element("#team-form") |> render_change(%{"team" => form})
+    refute has_element?(view, "#conflicts")
+    save(view)
+
+    assert %{note: "mit Pumpe", status: "alerted", incident_id: id} =
+             Operations.get_team!(ctx.team.id)
+
+    assert id == ctx.tree.id
+  end
 end

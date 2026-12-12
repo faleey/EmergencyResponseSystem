@@ -12,6 +12,8 @@ defmodule EmergencyResponseWeb.BoardLive.TeamDialog do
   alias EmergencyResponse.Operations.{Member, Team}
   alias EmergencyResponseWeb.Labels
 
+  @fields ~w(name kind station_id callsign members phone note position status incident_id)a
+
   ## Opening and live updates
 
   def open(socket, :new_team, params) do
@@ -92,45 +94,15 @@ defmodule EmergencyResponseWeb.BoardLive.TeamDialog do
   ## Team form
 
   def handle_event("validate_team", %{"team" => params}, socket) do
-    changeset =
-      socket.assigns.editing
-      |> Operations.change_team(params)
-      |> Map.put(:action, :validate)
-
-    {:noreply, assign(socket, form: to_form(changeset))}
+    {_conflict?, socket} = receive_form(socket, params)
+    {:noreply, update(socket, :form, &to_form(%{&1.source | action: :validate}))}
   end
 
   def handle_event("save_team", %{"team" => params}, socket) do
-    %{editing: team, actor: actor} = socket.assigns
-
-    result =
-      case team do
-        %Team{id: nil} ->
-          Operations.create_team(params, actor)
-
-        %Team{} ->
-          Operations.update_team(team, params, changed_team_state(team, params), actor)
-      end
-
-    case result do
-      {:ok, saved} ->
-        {:noreply,
-         socket
-         |> put_flash(:info, gettext("Team %{name} saved", name: saved.name))
-         |> push_patch(to: ~p"/")}
-
-      {:error, %Ecto.Changeset{data: %Team{}} = changeset} ->
-        {:noreply, assign(socket, form: to_form(changeset))}
-
-      {:error, {:conflict, current}} ->
-        {:noreply,
-         socket |> assign(form: to_form(Operations.change_team(team, params))) |> rebase(current)}
-
-      {:error, :not_found} ->
-        {:noreply, gone(socket, gettext("This team no longer exists."))}
-
-      {:error, reason} ->
-        {:noreply, put_flash(socket, :error, error_message(reason))}
+    case receive_form(socket, params) do
+      # Shown for the first time: saving needs another, informed click.
+      {true, socket} -> {:noreply, socket}
+      {false, socket} -> save(socket)
     end
   end
 
@@ -198,14 +170,65 @@ defmodule EmergencyResponseWeb.BoardLive.TeamDialog do
 
   defp crew_ids(%Team{crew: crew}), do: Enum.map(crew, & &1.id)
 
+  # Takes over what the browser has sent. Returns whether it collides with changes the
+  # form did not know about yet.
+  defp receive_form(socket, params) do
+    current = socket.assigns.editing
+
+    case decode_base(params["base"], current, @fields) do
+      nil ->
+        {false, assign(socket, form: to_form(Operations.change_team(current, params)))}
+
+      {seen, _values} ->
+        conflict? = Operations.conflicting_fields(seen, current, changes(seen, params)) != []
+        form = to_form(Operations.change_team(seen, params))
+        {conflict?, socket |> assign(editing: seen, form: form) |> rebase(current)}
+    end
+  end
+
+  defp changes(seen, params),
+    do: Map.merge(Operations.change_team(seen, params).changes, changed_team_state(seen, params))
+
+  defp save(socket) do
+    %{editing: team, actor: actor} = socket.assigns
+    params = socket.assigns.form.params
+
+    result =
+      case team do
+        %Team{id: nil} ->
+          Operations.create_team(params, actor)
+
+        %Team{} ->
+          Operations.update_team(team, params, changed_team_state(team, params), actor)
+      end
+
+    case result do
+      {:ok, saved} ->
+        {:noreply,
+         socket
+         |> put_flash(:info, gettext("Team %{name} saved", name: saved.name))
+         |> push_patch(to: ~p"/")}
+
+      {:error, %Ecto.Changeset{data: %Team{}} = changeset} ->
+        {:noreply, assign(socket, form: to_form(changeset))}
+
+      {:error, {:conflict, current}} ->
+        {:noreply, rebase(socket, current)}
+
+      {:error, :not_found} ->
+        {:noreply, gone(socket, gettext("This team no longer exists."))}
+
+      {:error, reason} ->
+        {:noreply, put_flash(socket, :error, error_message(reason))}
+    end
+  end
+
   # Somebody else has changed the team while the dialog is open, see IncidentDialog.
   defp rebase(socket, %Team{} = current) do
     %{editing: seen, form: form} = socket.assigns
     params = form.params || %{}
 
-    changes =
-      Map.merge(Operations.change_team(seen, params).changes, changed_team_state(seen, params))
-
+    changes = changes(seen, params)
     new_conflicts = Operations.conflicting_fields(seen, current, changes)
 
     assign(socket,
@@ -214,6 +237,8 @@ defmodule EmergencyResponseWeb.BoardLive.TeamDialog do
       conflicts: Enum.uniq(socket.assigns.conflicts ++ new_conflicts)
     )
   end
+
+  defp base(team), do: encode_base(team, @fields)
 
   defp conflict_items(conflicts, team) do
     for field <- conflicts,
@@ -293,6 +318,13 @@ defmodule EmergencyResponseWeb.BoardLive.TeamDialog do
       title={if @live_action == :new_team, do: gettext("New team"), else: @editing.name}
     >
       <.form for={@form} id="team-form" phx-change="validate_team" phx-submit="save_team">
+        <input
+          :if={@editing.id}
+          type="hidden"
+          id="team-base"
+          name="team[base]"
+          value={base(@editing)}
+        />
         <div class="grid grid-cols-2 gap-x-3">
           <.input
             field={@form[:kind]}

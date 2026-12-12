@@ -12,6 +12,8 @@ defmodule EmergencyResponseWeb.BoardLive.IncidentDialog do
   alias EmergencyResponse.Operations.Incident
   alias EmergencyResponseWeb.Labels
 
+  @fields ~w(title type priority status address lat lon contact description)a
+
   ## Opening and live updates
 
   def open(socket, :new_incident, _params) do
@@ -68,56 +70,15 @@ defmodule EmergencyResponseWeb.BoardLive.IncidentDialog do
   ## Events
 
   def handle_event("validate_incident", %{"incident" => params}, socket) do
-    changeset =
-      socket.assigns.editing
-      |> Operations.change_incident(params)
-      |> Map.put(:action, :validate)
-
-    {:noreply,
-     assign(socket, form: to_form(changeset), selected_team_ids: parse_ids(params["team_ids"]))}
+    {_conflict?, socket} = receive_form(socket, params)
+    {:noreply, update(socket, :form, &to_form(%{&1.source | action: :validate}))}
   end
 
   def handle_event("save_incident", %{"incident" => params}, socket) do
-    %{editing: incident, actor: actor, initial_team_ids: initial} = socket.assigns
-    team_ids = parse_ids(params["team_ids"])
-
-    result =
-      case incident do
-        %Incident{id: nil} ->
-          Operations.create_incident(params, team_ids, actor)
-
-        %Incident{} ->
-          # Only touch assignments if this user changed them, so a parallel
-          # assignment by someone else is not undone by saving a stale form.
-          changed_ids = if Enum.sort(team_ids) != Enum.sort(initial), do: team_ids
-          Operations.update_incident(incident, params, changed_ids, actor)
-      end
-
-    case result do
-      {:ok, saved} ->
-        {:noreply,
-         socket
-         |> put_flash(:info, gettext("Incident #%{number} saved", number: saved.number))
-         |> push_patch(to: ~p"/")}
-
-      {:error, %Ecto.Changeset{} = changeset} ->
-        # The mistake may be in one of the folded fields.
-        {:noreply, assign(socket, form: to_form(changeset), more: true)}
-
-      {:error, {:conflict, current}} ->
-        {:noreply,
-         socket
-         |> assign(
-           form: to_form(Operations.change_incident(incident, params)),
-           selected_team_ids: team_ids
-         )
-         |> rebase(current)}
-
-      {:error, :not_found} ->
-        {:noreply, gone(socket, gettext("This incident no longer exists."))}
-
-      {:error, reason} ->
-        {:noreply, put_flash(socket, :error, error_message(reason))}
+    case receive_form(socket, params) do
+      # Shown for the first time: saving needs another, informed click.
+      {true, socket} -> {:noreply, socket}
+      {false, socket} -> save(socket)
     end
   end
 
@@ -192,6 +153,79 @@ defmodule EmergencyResponseWeb.BoardLive.IncidentDialog do
 
   ## Helpers
 
+  # Takes over what the browser has sent. Returns whether it collides with changes the
+  # form did not know about yet.
+  defp receive_form(socket, params) do
+    %{editing: current, initial_team_ids: current_team_ids} = socket.assigns
+    team_ids = parse_ids(params["team_ids"])
+
+    {seen, seen_team_ids} =
+      case decode_base(params["base"], current, @fields) do
+        {seen, base} -> {seen, parse_ids(base["team_ids"])}
+        nil -> {current, base_team_ids(params["base"], current_team_ids)}
+      end
+
+    changeset = Operations.change_incident(seen, params)
+    socket = assign(socket, form: to_form(changeset), selected_team_ids: team_ids)
+
+    if seen == current and Enum.sort(seen_team_ids) == Enum.sort(current_team_ids) do
+      {false, socket}
+    else
+      conflict? = Operations.conflicting_fields(seen, current, changeset.changes) != []
+      socket = assign(socket, editing: seen, initial_team_ids: seen_team_ids)
+      {conflict?, rebase(socket, current)}
+    end
+  end
+
+  # The teams can differ although the incident itself has stayed the same.
+  defp base_team_ids(text, default) do
+    with true <- is_binary(text), {:ok, %{"team_ids" => ids}} <- Jason.decode(text) do
+      parse_ids(ids)
+    else
+      _ -> default
+    end
+  end
+
+  defp save(socket) do
+    %{editing: incident, actor: actor, initial_team_ids: initial, selected_team_ids: team_ids} =
+      socket.assigns
+
+    params = socket.assigns.form.params
+
+    result =
+      case incident do
+        %Incident{id: nil} ->
+          Operations.create_incident(params, team_ids, actor)
+
+        %Incident{} ->
+          # Only touch assignments if this user changed them, so a parallel
+          # assignment by someone else is not undone by saving a stale form.
+          changed_ids = if Enum.sort(team_ids) != Enum.sort(initial), do: team_ids
+          Operations.update_incident(incident, params, changed_ids, actor)
+      end
+
+    case result do
+      {:ok, saved} ->
+        {:noreply,
+         socket
+         |> put_flash(:info, gettext("Incident #%{number} saved", number: saved.number))
+         |> push_patch(to: ~p"/")}
+
+      {:error, %Ecto.Changeset{} = changeset} ->
+        # The mistake may be in one of the folded fields.
+        {:noreply, assign(socket, form: to_form(changeset), more: true)}
+
+      {:error, {:conflict, current}} ->
+        {:noreply, rebase(socket, current)}
+
+      {:error, :not_found} ->
+        {:noreply, gone(socket, gettext("This incident no longer exists."))}
+
+      {:error, reason} ->
+        {:noreply, put_flash(socket, :error, error_message(reason))}
+    end
+  end
+
   # Somebody else has changed the incident while the dialog is open. What this user has
   # not touched follows; what they have entered stays. Where both have changed the same
   # field, the dialog shows it, and saving then replaces the other entry knowingly.
@@ -224,6 +258,8 @@ defmodule EmergencyResponseWeb.BoardLive.IncidentDialog do
     do: push_event(socket, "picker:set", %{lat: lat, lon: lon})
 
   defp show_location(socket, _incident), do: push_event(socket, "picker:clear", %{})
+
+  defp base(incident, team_ids), do: encode_base(incident, @fields, %{team_ids: team_ids})
 
   # Latitude and longitude are one thing to the user.
   defp conflict_items(conflicts, incident) do
@@ -272,6 +308,7 @@ defmodule EmergencyResponseWeb.BoardLive.IncidentDialog do
   attr :map_config, :map, required: true
   attr :teams, :list, required: true
   attr :selected_team_ids, :list, required: true
+  attr :initial_team_ids, :list, required: true
   attr :incident_journal, :list, required: true
   attr :conflicts, :list, required: true, doc: "fields somebody else has changed as well"
   attr :more, :boolean, required: true, doc: "whether map, status and details are shown"
@@ -295,6 +332,13 @@ defmodule EmergencyResponseWeb.BoardLive.IncidentDialog do
         phx-submit="save_incident"
         class="grid gap-x-6 md:grid-cols-2"
       >
+        <input
+          :if={@editing.id}
+          type="hidden"
+          id="incident-base"
+          name="incident[base]"
+          value={base(@editing, @initial_team_ids)}
+        />
         <%!-- In the order of a phone call: where, what, how urgent, who to ask. --%>
         <div>
           <div class="fieldset mb-2">
