@@ -26,6 +26,16 @@ defmodule EmergencyResponse.Operations.Changes do
 
   def broadcast(error, _actor, _extra), do: error
 
+  @doc """
+  Runs an update or deletion of a single record. If somebody else has deleted the record
+  in the meantime, the result is `{:error, :not_found}`.
+  """
+  def unless_gone(fun) do
+    fun.()
+  rescue
+    Ecto.StaleEntryError -> {:error, :not_found}
+  end
+
   @doc "Writes a journal entry. Belongs in the transaction of the change it describes."
   def journal(event, params, actor, opts \\ []) do
     Repo.insert!(%JournalEntry{

@@ -59,4 +59,22 @@ defmodule EmergencyResponseWeb.PresenceLiveTest do
     {:ok, view, _html} = live(conn, ~p"/")
     assert has_element?(view, "#station-group-#{north.id} #team-#{team.id}")
   end
+
+  test "a person somebody else has deleted can neither be saved nor deleted", ctx do
+    for submit <- [
+          &(&1 |> form("#member-form", member: %{name: "Anders"}) |> render_submit()),
+          &(&1 |> element("#delete-member") |> render_click())
+        ] do
+      {:ok, 1} = Personnel.import_members("Sdt Test Peter", nil, "t")
+      member = Enum.find(Personnel.list_members(), &(&1.name == "Test Peter"))
+
+      {:ok, view, _html} = live(ctx.conn, ~p"/people")
+      render_click(view, "edit_member", %{"id" => to_string(member.id)})
+      {:ok, _} = Personnel.delete_member(member, "Andere")
+      submit.(view)
+
+      refute has_element?(view, "#member-modal")
+      assert has_element?(view, "#flash-error")
+    end
+  end
 end

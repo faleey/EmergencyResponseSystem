@@ -79,4 +79,19 @@ defmodule EmergencyResponseWeb.SettingsDialogTest do
     send(view.pid, :tick)
     assert has_element?(view, "#backup-warning")
   end
+
+  test "a firehouse somebody else has deleted can neither be saved nor deleted", ctx do
+    for submit <- [
+          &(&1 |> form("#station-form", station: %{name: "Anders"}) |> render_submit()),
+          &(&1 |> element("#delete-station") |> render_click())
+        ] do
+      {:ok, station} = Operations.create_station(%{"name" => "Beispielwil"}, "t")
+      {:ok, view, _} = live(ctx.conn, ~p"/stations/#{station.id}")
+      {:ok, _} = Operations.delete_station(station, "Andere")
+      submit.(view)
+
+      assert_patch(view, ~p"/")
+      assert has_element?(view, "#flash-error")
+    end
+  end
 end

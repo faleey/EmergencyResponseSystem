@@ -163,7 +163,7 @@ defmodule EmergencyResponseWeb.PresenceLive do
   end
 
   def handle_event("close_member", _params, socket) do
-    {:noreply, assign(socket, editing: nil, member_form: nil)}
+    {:noreply, close_member(socket)}
   end
 
   def handle_event("validate_member", %{"member" => params}, socket) do
@@ -177,17 +177,28 @@ defmodule EmergencyResponseWeb.PresenceLive do
 
   def handle_event("save_member", %{"member" => params}, socket) do
     case Personnel.update_member(socket.assigns.editing, params, actor(socket)) do
-      {:ok, _} -> {:noreply, assign(socket, editing: nil, member_form: nil)}
+      {:ok, _} -> {:noreply, close_member(socket)}
+      {:error, :not_found} -> {:noreply, member_gone(socket)}
       {:error, changeset} -> {:noreply, assign(socket, member_form: to_form(changeset))}
     end
   end
 
   def handle_event("delete_member", _params, socket) do
-    {:ok, _} = Personnel.delete_member(socket.assigns.editing, actor(socket))
-    {:noreply, assign(socket, editing: nil, member_form: nil)}
+    case Personnel.delete_member(socket.assigns.editing, actor(socket)) do
+      {:ok, _} -> {:noreply, close_member(socket)}
+      {:error, _} -> {:noreply, member_gone(socket)}
+    end
   end
 
   ## Helpers
+
+  defp close_member(socket), do: assign(socket, editing: nil, member_form: nil)
+
+  defp member_gone(socket) do
+    socket
+    |> close_member()
+    |> put_flash(:error, gettext("This person no longer exists."))
+  end
 
   defp load(socket) do
     members = Personnel.list_members()

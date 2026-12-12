@@ -2069,3 +2069,8 @@ msgstr "Dieser Einsatz ist abgeschlossen. Zum Zuweisen zuerst wieder öffnen."
 #, elixir-autogen, elixir-format
 msgid "location on the map changed"
 msgstr "Standort auf der Karte geändert"
+
+#: lib/emergency_response_web/live/presence_live.ex
+#, elixir-autogen, elixir-format
+msgid "This person no longer exists."
+msgstr "Diese Person existiert nicht mehr."

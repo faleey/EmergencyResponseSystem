@@ -26,7 +26,7 @@ defmodule EmergencyResponse.Operations do
   import Ecto.Query, warn: false
 
   import EmergencyResponse.Operations.Changes,
-    only: [broadcast: 2, broadcast: 3, journal: 3, journal: 4]
+    only: [broadcast: 2, broadcast: 3, journal: 3, journal: 4, unless_gone: 1]
 
   alias EmergencyResponse.{Backup, Repo}
 
@@ -664,10 +664,8 @@ defmodule EmergencyResponse.Operations do
 
   @doc "Gives the firehouse a new self check-in link. The old QR code stops working."
   def renew_join_token(%Station{} = station, actor) do
-    station
-    |> Ecto.Changeset.change(join_token: Station.generate_join_token())
-    |> Repo.update()
-    |> broadcast(actor)
+    changeset = Ecto.Changeset.change(station, join_token: Station.generate_join_token())
+    unless_gone(fn -> Repo.update(changeset) end) |> broadcast(actor)
   end
 
   def change_station(%Station{} = station, attrs \\ %{}), do: Station.changeset(station, attrs)
@@ -682,11 +680,12 @@ defmodule EmergencyResponse.Operations do
   end
 
   def update_station(%Station{} = station, attrs, actor) do
-    station |> Station.changeset(attrs) |> Repo.update() |> broadcast(actor)
+    changeset = Station.changeset(station, attrs)
+    unless_gone(fn -> Repo.update(changeset) end) |> broadcast(actor)
   end
 
   def delete_station(%Station{} = station, actor) do
-    station |> Repo.delete() |> broadcast(actor)
+    unless_gone(fn -> Repo.delete(station) end) |> broadcast(actor)
   end
 
   ## Incident types

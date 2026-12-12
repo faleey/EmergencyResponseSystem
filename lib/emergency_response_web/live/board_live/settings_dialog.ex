@@ -102,14 +102,19 @@ defmodule EmergencyResponseWeb.BoardLive.SettingsDialog do
          |> put_flash(:info, gettext("Firehouse %{name} saved", name: saved.name))
          |> push_patch(to: ~p"/settings")}
 
+      {:error, :not_found} ->
+        {:noreply, gone(socket, gettext("This firehouse no longer exists."))}
+
       {:error, changeset} ->
         {:noreply, assign(socket, form: to_form(changeset))}
     end
   end
 
   def handle_event("delete_station", _params, socket) do
-    {:ok, _} = Operations.delete_station(socket.assigns.editing, socket.assigns.actor)
-    {:noreply, push_patch(socket, to: ~p"/settings")}
+    case Operations.delete_station(socket.assigns.editing, socket.assigns.actor) do
+      {:ok, _} -> {:noreply, push_patch(socket, to: ~p"/settings")}
+      {:error, _} -> {:noreply, gone(socket, gettext("This firehouse no longer exists."))}
+    end
   end
 
   def handle_event("clear_station_location", _params, socket) do

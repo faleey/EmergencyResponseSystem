@@ -6,7 +6,9 @@ defmodule EmergencyResponse.Personnel do
   Writes follow the same pattern as in `EmergencyResponse.Operations`.
   """
   import Ecto.Query, warn: false
-  import EmergencyResponse.Operations.Changes, only: [broadcast: 2, journal: 3, journal: 4]
+
+  import EmergencyResponse.Operations.Changes,
+    only: [broadcast: 2, journal: 3, journal: 4, unless_gone: 1]
 
   alias EmergencyResponse.{Operations, Repo}
   alias EmergencyResponse.Operations.{Member, Phone, Station, Team}
@@ -38,11 +40,12 @@ defmodule EmergencyResponse.Personnel do
   end
 
   def update_member(%Member{} = member, attrs, actor) do
-    member |> Member.changeset(attrs) |> Repo.update() |> broadcast(actor)
+    changeset = Member.changeset(member, attrs)
+    unless_gone(fn -> Repo.update(changeset) end) |> broadcast(actor)
   end
 
   def delete_member(%Member{} = member, actor) do
-    member |> Repo.delete() |> broadcast(actor)
+    unless_gone(fn -> Repo.delete(member) end) |> broadcast(actor)
   end
 
   @ranks ~w(Sdt Gfr Kpl Four Wm Fw Adj Lt Oblt Hptm Maj Of)
