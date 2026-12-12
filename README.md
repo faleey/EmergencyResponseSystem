@@ -115,19 +115,29 @@ coordination keep working; only the map background and search are missing.
 
 ## Run on the internet
 
-One server for all command posts; phones reach it over the mobile network. Needed are a
-Linux server with Docker (2 GB memory for the build), ports 80 and 443 open, and a domain
-name whose DNS entry points to it.
+One server for all command posts of a fire brigade; phones reach it over the mobile
+network. Several fire brigades can share the server: each has a **board of its own** with
+its own address, PIN, database and backups, and sees nothing of the others.
+
+Needed are a Linux server with Docker (2 GB memory for the build), ports 80 and 443 open,
+and for every board a host name (e.g. `north.example.com`) whose DNS entry points to it.
 
 ```sh
-git clone <this repository> board && cd board
-cp .env.example .env            # fill in PHX_HOST and ACCESS_PIN
-docker compose up -d --build    # also to update, after git pull
-docker compose logs app
+git clone <this repository> boards && cd boards
+cp boards/board.env.example boards/north.env   # one file per fire brigade: PHX_HOST, ACCESS_PIN
+./boards.sh up                                 # start, or update after git pull
+./boards.sh list
+./boards.sh north logs app                     # docker compose for a single board
 ```
 
-Caddy gets the HTTPS certificate by itself. The data is in the volume `board`
-(`docker compose down -v` would delete it).
+Another fire brigade is another file in `boards/` and `./boards.sh up <name>`. Updating
+restarts a board, which takes a few seconds; `./boards.sh up north` leaves the others
+alone, e.g. while one of them is in use. Caddy gets the HTTPS certificates by itself.
+
+To remove a board for good: `./boards.sh north down -v` **deletes its data including the
+backups**; then delete `boards/north.env` and run `./boards.sh up`.
+
+Whoever runs the server can read the data of all boards.
 
 What is different from the command post's own network (`PUBLIC_SCHEME=https`):
 
@@ -142,18 +152,19 @@ What is different from the command post's own network (`PUBLIC_SCHEME=https`):
 In every mode, ten wrong PINs block an address for ten minutes. Devices that are already
 logged in carry on, but a new one at the same command post has to wait as well.
 
-**Bring an existing board along**, or restore a backup. This replaces the server's data:
+**Bring an existing board along**, or restore a backup. This replaces the data of the
+board `north`:
 
 ```sh
-docker compose stop app
-docker compose run --rm --no-deps -T app \
+./boards.sh north stop app
+./boards.sh north run --rm --no-deps -T app \
   sh -c 'rm -f /data/board.db-*; cat > /data/board.db' < backup.db
-docker compose up -d
+./boards.sh north up -d
 ```
 
-**Backups** are written to `/data/backups` on the same server. Have the hosting provider
+**Backups** are written to `/data/backups` in the board's volume on the same server. Have the hosting provider
 back up the server, or regularly copy them elsewhere:
-`docker compose cp app:/data/backups ./backups`.
+`./boards.sh north cp app:/data/backups ./backups/north`.
 
 **If the internet fails at a command post**, its board stops, while the others continue.
 Prepare for it: a mobile phone as hotspot, a current printout (`/print`), and a laptop with

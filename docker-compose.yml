@@ -1,29 +1,27 @@
-# The board on a server on the internet. Caddy gets and renews the HTTPS certificate
-# and is the only one reachable from outside. Settings are in .env, see .env.example.
+# One board. Every fire brigade has its own container, database, key and PIN, started
+# by ./boards.sh with the settings in boards/<name>.env.
 services:
   app:
     build: .
+    image: emergency-response-board
     restart: unless-stopped
     environment:
       PUBLIC_SCHEME: https
-      PHX_HOST: ${PHX_HOST:?missing in .env}
-      ACCESS_PIN: ${ACCESS_PIN:?missing in .env}
+      PHX_HOST: ${PHX_HOST:?missing}
+      ACCESS_PIN: ${ACCESS_PIN:?missing}
       TZ: ${TZ:-Europe/Zurich}
     volumes:
-      - board:/data
-
-  proxy:
-    image: caddy:2-alpine
-    restart: unless-stopped
-    command: caddy reverse-proxy --from ${PHX_HOST} --to app:4000
-    ports:
-      - "80:80"
-      - "443:443"
-    volumes:
-      - caddy:/data
-    depends_on:
-      - app
+      - data:/data
+    networks:
+      web:
+        # The name under which the proxy finds this board.
+        aliases:
+          - ${COMPOSE_PROJECT_NAME}
 
 volumes:
-  board:
-  caddy:
+  data:
+
+networks:
+  web:
+    name: boards-web
+    external: true

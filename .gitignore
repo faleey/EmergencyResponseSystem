@@ -44,8 +44,10 @@ npm-debug.log
 # Generated key, kept next to the database
 .emergency_response_secret
 
-# Settings of the server, including the access PIN
+# Settings of the boards on a server, including the access PINs
 .env
+/boards/*.env
+/proxy/config/
 
 # Own firehouses and vehicles
 /priv/repo/seeds.local.exs
