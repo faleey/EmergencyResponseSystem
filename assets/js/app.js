@@ -71,6 +71,8 @@ window.addEventListener("ers:copy", async (e) => {
   }, 1500)
 })
 
+window.addEventListener("ers:print", () => window.print())
+
 // Enter in an input with data-enter-click clicks the given button instead of
 // submitting the surrounding form (used for the address search).
 document.addEventListener("keydown", (e) => {

@@ -54,6 +54,7 @@ defmodule EmergencyResponseWeb.BoardLive do
         tz_offset: tz_offset(connect_params),
         filter: "active",
         tab: "incidents",
+        open_team_id: nil,
         editing: nil,
         form: nil,
         initial_team_ids: [],
@@ -148,6 +149,12 @@ defmodule EmergencyResponseWeb.BoardLive do
 
   def handle_event("tab", %{"tab" => tab}, socket) when tab in @tabs do
     {:noreply, assign(socket, tab: tab)}
+  end
+
+  # One at a time, so the list stays short.
+  def handle_event("toggle_team", %{"id" => id}, socket) do
+    id = parse_int(id)
+    {:noreply, update(socket, :open_team_id, &if(&1 == id, do: nil, else: id))}
   end
 
   def handle_event("team_status", %{"id" => id, "status" => status}, socket) do

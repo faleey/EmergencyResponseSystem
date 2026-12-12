@@ -60,6 +60,7 @@ defmodule EmergencyResponseWeb.Router do
       live "/types/:id", BoardLive, :edit_type
       live "/settings", BoardLive, :settings
       live "/screen", ScreenLive, :show
+      live "/print", PrintLive, :show
     end
   end
 

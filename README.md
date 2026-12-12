@@ -45,8 +45,11 @@ appears on all screens immediately.
 - **Big screen** (`/screen`, TV icon on the board): read-only display for a TV with
   all units and their state, open incidents, unseen crew feedback and a map. There is
   no GPS: units are shown at their incident, or at their firehouse while available.
+- **Printed situation** (`/print`, printer icon on the board): open incidents, units with
+  their crews and empty rows to continue by hand on A4. Print it regularly, so that
+  you can go on with paper if the computer fails.
 - **Units**: vehicles and ad-hoc groups (e.g. sandbag crews) with crew, leader (one of the crew), phone/radio and
-  one-tap status: available, alerted, en route, on site, break, out of service.
+  status: available, alerted, en route, on site, break, out of service.
 - **Incidents** (Schadenplätze) with type (list defined in the settings), priority
   (high, medium, low, unknown), status, address, contact,
   details and assigned teams. Numbered sequentially (#1, #2, …).

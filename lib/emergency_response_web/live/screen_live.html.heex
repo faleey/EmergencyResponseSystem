@@ -213,10 +213,7 @@
             <div class="mt-1 flex flex-wrap gap-1">
               <span
                 :for={t <- i.teams}
-                class={[
-                  "max-w-full truncate rounded-md px-1.5 py-0.5 text-xs font-semibold",
-                  Labels.team_status_classes(t.status)
-                ]}
+                class="max-w-full truncate rounded-md bg-base-300 px-1.5 py-0.5 text-xs font-semibold"
               >
                 {t.name}
               </span>

@@ -1,0 +1,109 @@
+<Layouts.app flash={@flash}>
+  <div class="flex flex-wrap items-center gap-3 p-4 print:hidden">
+    <button
+      type="button"
+      id="print-button"
+      phx-click={JS.dispatch("ers:print")}
+      class="ers-tap inline-flex items-center gap-2 rounded-lg bg-red-600 px-5 font-semibold text-white shadow-sm transition hover:bg-red-700 active:scale-95"
+    >
+      <.icon name="hero-printer" class="size-5" /> {gettext("Print")}
+    </button>
+    <p class="text-sm opacity-70">
+      {gettext(
+        "Print regularly, e.g. every hour, so you can carry on with paper if the computer fails."
+      )}
+    </p>
+  </div>
+
+  <div id="print-sheet" class="print-sheet mx-auto max-w-[277mm] p-6 print:max-w-none print:p-0">
+    <header class="flex items-end justify-between gap-4 border-b-2 border-black pb-2">
+      <div>
+        <p class="text-xs">{gettext("Situation")}</p>
+        <h1 class="text-xl font-bold">
+          {if @settings.event_name != "", do: @settings.event_name, else: gettext("No event name")}
+        </h1>
+      </div>
+      <p>
+        {gettext("%{count} open incidents, %{done} done, %{present} AdF present",
+          count: length(@incidents),
+          done: @stats.done,
+          present: @stats.present
+        )}
+      </p>
+      <p class="text-base font-bold">
+        {gettext("As of %{time}", time: Labels.date_time(@now, @tz_offset))}
+      </p>
+    </header>
+
+    <h2>{gettext("Incidents")}</h2>
+    <table id="print-incidents">
+      <thead>
+        <tr>
+          <th class="w-[4%]">{gettext("No.")}</th>
+          <th class="w-[6%]">{gettext("Time")}</th>
+          <th class="w-[8%]">{gettext("Priority")}</th>
+          <th class="w-[30%]">{gettext("Incident")}</th>
+          <th class="w-[18%]">{gettext("Address")}</th>
+          <th class="w-[13%]">{gettext("Contact")}</th>
+          <th class="w-[9%]">{gettext("Status")}</th>
+          <th class="w-[12%]">{gettext("Teams")}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr :for={i <- @incidents} id={"print-incident-#{i.id}"}>
+          <td class="font-bold">{i.number}</td>
+          <td>{Labels.clock(i.inserted_at, @tz_offset)}</td>
+          <td class={i.priority == 1 && "font-bold"}>{Labels.priority(i.priority)}</td>
+          <td>
+            <b>{Labels.incident_label(i)}</b>
+            <span :if={i.title != ""}>({Labels.incident_type(i.type)})</span>
+            <p :if={i.description != ""} class="whitespace-pre-line" phx-no-format>{i.description}</p>
+          </td>
+          <td>{i.address}</td>
+          <td>{i.contact}</td>
+          <td>{Labels.incident_status(i.status)}</td>
+          <td>{Enum.map_join(i.teams, ", ", & &1.name)}</td>
+        </tr>
+        <tr :for={_ <- 1..@blank_rows} class="print-blank">
+          <td :for={_ <- 1..8}></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>{gettext("Teams")}</h2>
+    <table id="print-teams">
+      <thead>
+        <tr>
+          <th class="w-[18%]">{gettext("Team")}</th>
+          <th class="w-[11%]">{gettext("Status")}</th>
+          <th class="w-[21%]">{gettext("Incident")}</th>
+          <th class="w-[25%]">{gettext("Crew")}</th>
+          <th class="w-[10%]">{gettext("Phone / radio")}</th>
+          <th class="w-[15%]">{gettext("Note")}</th>
+        </tr>
+      </thead>
+      <tbody :for={{station, teams} <- @team_groups}>
+        <tr>
+          <th colspan="6">
+            {if station, do: station.name, else: gettext("Without firehouse")}
+          </th>
+        </tr>
+        <tr :for={t <- teams} id={"print-team-#{t.id}"}>
+          <td class="font-bold">{t.name}</td>
+          <td>{Labels.team_status(t.status)}</td>
+          <td>
+            <span :if={t.incident}>#{t.incident.number} {Labels.incident_label(t.incident)}</span>
+          </td>
+          <td>{crew(t)}</td>
+          <td>{t.phone}</td>
+          <td>
+            {t.note}
+            <p :for={f <- t.feedbacks} class="font-bold">
+              {Labels.feedback_text(f.kind, f.note)}
+            </p>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</Layouts.app>

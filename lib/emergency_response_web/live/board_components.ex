@@ -39,7 +39,7 @@ defmodule EmergencyResponseWeb.BoardComponents do
           <h2 id={"#{@id}-title"} class="text-base font-bold">{@title}</h2>
           <.link
             patch={@on_close}
-            class="rounded-lg p-1.5 opacity-60 transition hover:bg-base-200 hover:opacity-100"
+            class="ers-tap -mr-2 grid place-items-center rounded-lg opacity-60 transition hover:bg-base-200 hover:opacity-100"
             aria-label={gettext("Close")}
           >
             <.icon name="hero-x-mark" class="size-5" />
@@ -77,93 +77,66 @@ defmodule EmergencyResponseWeb.BoardComponents do
 
   attr :id, :string, required: true
   attr :team, Team, required: true
+  attr :open, :boolean, default: false, doc: "shows details and the status buttons"
   attr :tz, :integer, default: 0
   attr :messages, :boolean, default: true, doc: "false if the crew's phones cannot be reached"
 
+  @doc """
+  A unit as one line with its incident, so that all units fit on the screen.
+  Tapping it opens the rest. What the command post has to react to (feedback,
+  unconfirmed messages) is always visible.
+  """
   def team_card(assigns) do
     ~H"""
     <article
       id={@id}
       class={[
-        "group rounded-xl border border-l-4 border-base-300 bg-base-100 p-3 shadow-sm transition hover:shadow-md",
-        Labels.team_status_border(@team.status)
+        "rounded-xl border bg-base-100 shadow-sm transition",
+        if(@open, do: "border-base-content/40", else: "border-base-300 hover:border-base-content/30")
       ]}
     >
-      <div class="flex items-start justify-between gap-2">
-        <div class="min-w-0">
-          <div class="flex items-baseline gap-2">
-            <.icon
-              name={Labels.team_kind_icon(@team.kind)}
-              class="size-4 shrink-0 self-center opacity-60"
-            />
-            <h3 class="truncate font-bold">{@team.name}</h3>
-            <span :if={@team.callsign != ""} class="truncate font-mono text-xs opacity-60">
-              {@team.callsign}
-            </span>
-          </div>
-          <div class="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs opacity-70">
-            <span
-              :if={@team.leader}
-              id={"leader-#{@team.id}"}
-              class="inline-flex items-center gap-1 font-semibold"
-              title={gettext("Leader")}
-            >
-              <.icon name="hero-user-micro" class="size-3.5" />{Member.display_name(@team.leader)}
-            </span>
-            <span :if={Team.strength(@team) > 0} class="inline-flex items-center gap-1">
-              <.icon name="hero-user-group-micro" class="size-3.5" />{Team.strength(@team)}
-            </span>
-            <a
-              :if={@team.phone != ""}
-              href={"tel:#{@team.phone}"}
-              class="inline-flex items-center gap-1 hover:underline"
-            >
-              <.icon name="hero-phone-micro" class="size-3.5" />{@team.phone}
-            </a>
-          </div>
-        </div>
-        <div class="flex shrink-0 items-center gap-1">
-          <span class={[
-            "rounded-md px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide",
-            Labels.team_status_classes(@team.status)
-          ]}>
-            {Labels.team_status(@team.status)}
-          </span>
-          <.link
-            patch={~p"/teams/#{@team.id}"}
-            id={"edit-team-#{@team.id}"}
-            class="rounded-md p-1 opacity-50 transition hover:bg-base-200 hover:opacity-100"
-            aria-label={gettext("Edit team")}
-          >
-            <.icon name="hero-pencil-square" class="size-4" />
-          </.link>
-        </div>
-      </div>
-
-      <div
-        :if={@team.incident}
-        class="mt-2 flex items-center justify-between gap-2 rounded-lg bg-base-200 px-2 py-1.5 text-sm"
+      <button
+        type="button"
+        id={"toggle-team-#{@team.id}"}
+        phx-click="toggle_team"
+        phx-value-id={@team.id}
+        aria-expanded={to_string(@open)}
+        class="ers-tap flex w-full items-center gap-2 px-2.5 text-left"
       >
-        <.link patch={~p"/incidents/#{@team.incident.id}"} class="min-w-0 truncate hover:underline">
-          <span class="font-mono font-bold">#{@team.incident.number}</span>
-          {Labels.type_icon(@team.incident.type)} {Labels.incident_label(@team.incident)}
-        </.link>
-        <button
-          type="button"
-          id={"release-team-#{@team.id}"}
-          phx-click="release_team"
-          phx-value-id={@team.id}
-          class="shrink-0 rounded-md px-1.5 py-0.5 text-xs font-medium opacity-70 transition hover:bg-base-300 hover:opacity-100"
-          title={gettext("Release from incident")}
+        <.icon name={Labels.team_kind_icon(@team.kind)} class="size-4 shrink-0 opacity-60" />
+        <span class="min-w-0 flex-1 truncate font-bold" title={@team.name}>{@team.name}</span>
+        <span
+          :if={Team.strength(@team) > 0}
+          class="inline-flex shrink-0 items-center gap-0.5 text-xs opacity-70"
+          title={gettext("Crew")}
         >
-          <.icon name="hero-arrow-uturn-left-micro" class="size-3.5" /> {gettext("Release")}
-        </button>
-      </div>
+          <.icon name="hero-user-group-micro" class="size-3.5" />{Team.strength(@team)}
+        </span>
+        <span class={[
+          "shrink-0 rounded-md px-2 py-0.5 text-xs font-semibold",
+          Labels.team_status_classes(@team.status)
+        ]}>
+          {Labels.team_status(@team.status)}
+        </span>
+        <.icon
+          name="hero-chevron-down-micro"
+          class={["size-4 shrink-0 opacity-50 transition", @open && "rotate-180"]}
+        />
+      </button>
+
+      <.link
+        :if={@team.incident}
+        patch={~p"/incidents/#{@team.incident.id}"}
+        class="-mt-1.5 block truncate px-2.5 pt-0.5 pb-2.5 text-sm hover:underline"
+      >
+        → <span class="font-mono font-bold">#{@team.incident.number}</span>
+        {Labels.type_icon(@team.incident.type)} {Labels.incident_label(@team.incident)}
+      </.link>
       <div
         :for={f <- @team.feedbacks}
         id={"feedback-#{f.id}"}
         class={[
-          "ers-pop-in mt-2 flex items-start gap-2 rounded-lg border px-2 py-1.5 text-sm",
+          "ers-pop-in mx-2.5 mb-2.5 flex items-center gap-2 rounded-lg border px-2 py-1.5 text-sm",
           if(f.kind == "support",
             do: "border-red-600 bg-red-600/15",
             else: "border-sky-600 bg-sky-600/10"
@@ -179,7 +152,7 @@ defmodule EmergencyResponseWeb.BoardComponents do
           id={"acknowledge-#{f.id}"}
           phx-click="acknowledge"
           phx-value-id={f.id}
-          class="shrink-0 rounded-md bg-base-100 px-2 py-1 text-xs font-semibold shadow-sm transition hover:bg-base-300 active:scale-95"
+          class="shrink-0 ers-tap rounded-lg bg-base-100 px-3 text-sm font-semibold shadow-sm transition hover:bg-base-300 active:scale-95"
         >
           {gettext("Seen")}
         </button>
@@ -188,63 +161,117 @@ defmodule EmergencyResponseWeb.BoardComponents do
         :for={m <- @team.messages}
         patch={~p"/teams/#{@team.id}/messages"}
         id={"pending-message-#{m.id}"}
-        class="mt-2 block rounded-lg border border-dashed border-amber-500 px-2 py-1.5 text-xs transition hover:bg-amber-500/10"
+        class="mx-2.5 mb-2.5 block rounded-lg border border-dashed border-amber-500 px-2 py-1.5 text-xs transition hover:bg-amber-500/10"
       >
         <span class="line-clamp-2 font-medium">{m.text}</span>
         <span class="opacity-70">
           {Labels.clock(m.inserted_at, @tz)} · {gettext("not confirmed yet")}
         </span>
       </.link>
-      <p :if={@team.note != ""} class="mt-1.5 text-xs italic opacity-70">{@team.note}</p>
 
-      <div class="mt-2 flex items-stretch gap-1.5">
-        <.link
-          patch={~p"/teams/#{@team.id}/crew"}
-          id={"crew-#{@team.id}"}
-          class="flex min-w-0 flex-1 items-start gap-1.5 rounded-lg border border-dashed border-base-300 px-2 py-1.5 text-xs transition hover:border-base-content/40"
-        >
-          <.icon name="hero-users-micro" class="mt-px size-3.5 shrink-0 opacity-60" />
-          <%= if @team.crew == [] do %>
-            <span class="opacity-60">{gettext("Assign crew")}</span>
-          <% else %>
-            <span class="min-w-0">{Enum.map_join(@team.crew, ", ", &Member.display_name/1)}</span>
-          <% end %>
-        </.link>
-        <.link
-          :if={@messages}
-          patch={~p"/teams/#{@team.id}/messages"}
-          id={"messages-#{@team.id}"}
-          class="grid shrink-0 place-items-center rounded-lg border border-base-300 px-2.5 transition hover:border-base-content/40"
-          aria-label={gettext("Messages %{team}", team: @team.name)}
-          title={gettext("Messages %{team}", team: @team.name)}
-        >
-          <.icon name="hero-chat-bubble-left-right-micro" class="size-4" />
-        </.link>
-      </div>
+      <div
+        :if={@open}
+        id={"team-details-#{@team.id}"}
+        class="space-y-2 border-t border-base-300 p-2.5"
+      >
+        <div class="grid grid-cols-3 gap-1">
+          <button
+            :for={status <- Team.statuses()}
+            type="button"
+            id={"team-#{@team.id}-status-#{status}"}
+            phx-click="team_status"
+            phx-value-id={@team.id}
+            phx-value-status={status}
+            disabled={status == @team.status}
+            class={[
+              "ers-tap rounded-lg px-1 text-xs leading-tight font-medium transition active:scale-95",
+              if(status == @team.status,
+                do: [Labels.team_status_classes(status), "cursor-default shadow-inner"],
+                else: "bg-base-200 hover:bg-base-300"
+              )
+            ]}
+          >
+            {Labels.team_status(status)}
+          </button>
+        </div>
+        <div class="flex items-stretch gap-1.5">
+          <.link
+            patch={~p"/teams/#{@team.id}/crew"}
+            id={"crew-#{@team.id}"}
+            class="ers-tap flex min-w-0 flex-1 items-center gap-1.5 rounded-lg border border-dashed border-base-300 px-2 py-1.5 text-xs transition hover:border-base-content/40"
+          >
+            <.icon name="hero-users-micro" class="size-3.5 shrink-0 opacity-60" />
+            <%= if @team.crew == [] do %>
+              <span class="opacity-60">{gettext("Assign crew")}</span>
+            <% else %>
+              <span class="min-w-0">{Enum.map_join(@team.crew, ", ", &Member.display_name/1)}</span>
+            <% end %>
+          </.link>
+          <.link
+            :if={@messages}
+            patch={~p"/teams/#{@team.id}/messages"}
+            id={"messages-#{@team.id}"}
+            class="ers-tap grid shrink-0 place-items-center rounded-lg border border-base-300 px-2.5 transition hover:border-base-content/40"
+            aria-label={gettext("Messages %{team}", team: @team.name)}
+            title={gettext("Messages %{team}", team: @team.name)}
+          >
+            <.icon name="hero-chat-bubble-left-right-micro" class="size-4" />
+          </.link>
+        </div>
 
-      <div class="mt-2.5 grid grid-cols-3 gap-1">
-        <button
-          :for={status <- Team.statuses()}
-          type="button"
-          id={"team-#{@team.id}-status-#{status}"}
-          phx-click="team_status"
-          phx-value-id={@team.id}
-          phx-value-status={status}
-          disabled={status == @team.status}
-          class={[
-            "truncate rounded-md px-1 py-1.5 text-[11px] font-medium transition active:scale-95",
-            if(status == @team.status,
-              do: [Labels.team_status_classes(status), "cursor-default shadow-inner"],
-              else: "bg-base-200 hover:bg-base-300"
-            )
-          ]}
+        <p
+          :if={@team.leader || @team.phone != "" || show_callsign?(@team)}
+          class="flex flex-wrap items-center gap-x-3 text-sm"
         >
-          {Labels.team_status(status)}
-        </button>
+          <span :if={show_callsign?(@team)} title={gettext("Call sign")} class="font-mono opacity-70">
+            {@team.callsign}
+          </span>
+          <span
+            :if={@team.leader}
+            id={"leader-#{@team.id}"}
+            class="inline-flex items-center gap-1 font-semibold"
+            title={gettext("Leader")}
+          >
+            <.icon name="hero-user-micro" class="size-3.5" />{Member.display_name(@team.leader)}
+          </span>
+          <a
+            :if={@team.phone != ""}
+            href={"tel:#{@team.phone}"}
+            class="ers-tap inline-flex items-center gap-1 hover:underline"
+          >
+            <.icon name="hero-phone-micro" class="size-3.5" />{@team.phone}
+          </a>
+        </p>
+        <p :if={@team.note != ""} class="text-sm italic opacity-70">{@team.note}</p>
+        <div class="flex gap-1.5">
+          <button
+            :if={@team.incident}
+            type="button"
+            id={"release-team-#{@team.id}"}
+            phx-click="release_team"
+            phx-value-id={@team.id}
+            class="ers-btn-outline flex-1 justify-center"
+            title={gettext("Release from incident")}
+          >
+            <.icon name="hero-arrow-uturn-left-micro" class="size-4" />
+            {gettext("Release")}
+          </button>
+          <.link
+            patch={~p"/teams/#{@team.id}"}
+            id={"edit-team-#{@team.id}"}
+            class="ers-btn-outline flex-1 justify-center"
+          >
+            <.icon name="hero-pencil-square-micro" class="size-4" /> {gettext("Edit")}
+          </.link>
+        </div>
       </div>
     </article>
     """
   end
+
+  # Names like "1 TLF" already contain the call sign.
+  defp show_callsign?(%Team{callsign: callsign, name: name}),
+    do: callsign != "" and callsign not in String.split(name)
 
   ## Messages
 
@@ -386,7 +413,7 @@ defmodule EmergencyResponseWeb.BoardComponents do
     <article
       id={@id}
       class={[
-        "rounded-xl border border-l-[6px] border-base-300 bg-base-100 p-3.5 shadow-sm transition hover:shadow-md",
+        "rounded-xl border border-l-[6px] border-base-300 bg-base-100 p-3 shadow-sm transition hover:shadow-md",
         if(@done?,
           do: "border-l-zinc-400 opacity-70",
           else: Labels.priority_border(@incident.priority)
@@ -426,25 +453,38 @@ defmodule EmergencyResponseWeb.BoardComponents do
         </span>
       </div>
 
-      <.link patch={~p"/incidents/#{@incident.id}"} class="mt-1.5 block">
-        <h3 class="text-[15px] font-semibold leading-snug hover:underline">
+      <.link patch={~p"/incidents/#{@incident.id}"} class="block py-1">
+        <h3 class="text-base font-semibold leading-snug hover:underline">
           {Labels.incident_label(@incident)}
         </h3>
       </.link>
 
-      <div :if={@incident.address != ""} class="mt-1 flex items-center gap-1 text-sm opacity-80">
-        <.icon name="hero-map-pin-micro" class="size-4 shrink-0" />
-        <span class="truncate">{@incident.address}</span>
-        <button
-          :if={@show_map && @incident.lat}
-          type="button"
-          id={"locate-#{@incident.id}"}
-          phx-click="locate"
-          phx-value-id={@incident.id}
-          class="shrink-0 rounded px-1 text-xs font-medium text-sky-700 hover:underline dark:text-sky-400"
+      <div
+        :if={@incident.address != "" || @incident.teams != []}
+        class="flex flex-wrap items-center gap-x-3 gap-y-1.5"
+      >
+        <div :if={@incident.address != ""} class="flex min-w-0 items-center gap-1 text-sm opacity-80">
+          <.icon name="hero-map-pin-micro" class="size-4 shrink-0" />
+          <span class="truncate">{@incident.address}</span>
+          <button
+            :if={@show_map && @incident.lat}
+            type="button"
+            id={"locate-#{@incident.id}"}
+            phx-click="locate"
+            phx-value-id={@incident.id}
+            class="ers-tap -my-2.5 shrink-0 rounded px-2 text-sm font-medium text-sky-700 hover:underline dark:text-sky-400"
+          >
+            {gettext("Map")}
+          </button>
+        </div>
+        <span
+          :for={team <- @incident.teams}
+          class="inline-flex items-center gap-1.5 rounded-full bg-base-200 py-0.5 pr-2.5 pl-2 text-xs font-medium"
         >
-          {gettext("Map")}
-        </button>
+          <.icon name={Labels.team_kind_icon(team.kind)} class="size-3.5 opacity-60" />
+          {team.name}
+          <span class="opacity-60">{Labels.team_status(team.status)}</span>
+        </span>
       </div>
       <p :if={@incident.contact != ""} class="mt-0.5 flex items-center gap-1 text-xs opacity-70">
         <.icon name="hero-phone-micro" class="size-3.5 shrink-0" />{@incident.contact}
@@ -453,19 +493,7 @@ defmodule EmergencyResponseWeb.BoardComponents do
         {@incident.description}
       </p>
 
-      <div :if={@incident.teams != []} class="mt-2 flex flex-wrap gap-1.5">
-        <span
-          :for={team <- @incident.teams}
-          class="inline-flex items-center gap-1.5 rounded-full bg-base-200 py-0.5 pr-2.5 pl-2 text-xs font-medium"
-          title={Labels.team_status(team.status)}
-        >
-          <span class={["size-2 rounded-full", Labels.team_status_dot(team.status)]}></span>
-          {team.name}
-          <span class="opacity-60">{Labels.team_status(team.status)}</span>
-        </span>
-      </div>
-
-      <div class="mt-3 flex flex-wrap items-center gap-1.5">
+      <div class="mt-2 flex flex-wrap items-center gap-1.5">
         <form
           :if={!@done? && @assignable != []}
           id={"assign-form-#{@incident.id}"}
@@ -476,7 +504,7 @@ defmodule EmergencyResponseWeb.BoardComponents do
           <select
             name="team_id"
             id={"assign-select-#{@incident.id}"}
-            class="h-8 max-w-[13rem] cursor-pointer rounded-lg border border-base-300 bg-base-100 px-2 text-xs font-medium transition hover:border-base-content/40"
+            class="ers-tap max-w-[16rem] min-w-0 flex-[1_1_8rem] cursor-pointer max-sm:max-w-none max-sm:basis-full rounded-lg border border-base-300 bg-base-100 px-2 text-sm font-medium transition hover:border-base-content/40"
           >
             <option value="">+ {gettext("Assign team")}</option>
             <option :for={team <- @assignable} value={team.id}>
@@ -493,13 +521,16 @@ defmodule EmergencyResponseWeb.BoardComponents do
           phx-value-id={@incident.id}
           phx-value-status={step}
           data-confirm={
-            step == "done" && @incident.teams != [] &&
-              gettext("Close incident? Assigned teams will be released as available.")
+            step == "done" &&
+              if(@incident.teams == [],
+                do: gettext("Close incident #%{number}?", number: @incident.number),
+                else: gettext("Close incident? Assigned teams will be released as available.")
+              )
           }
           class={[
-            "h-8 rounded-lg px-3 text-xs font-semibold transition active:scale-95",
+            "ers-tap rounded-lg px-3 text-sm font-semibold transition active:scale-95",
             if(step == "done",
-              do: "bg-emerald-600 text-white hover:bg-emerald-700",
+              do: "border border-base-300 hover:border-base-content/40 hover:bg-base-200",
               else: "bg-base-200 hover:bg-base-300"
             )
           ]}
@@ -537,7 +568,7 @@ defmodule EmergencyResponseWeb.BoardComponents do
       <.link
         :if={@entry.incident_id && @entry.event not in ["incident_deleted"]}
         patch={~p"/incidents/#{@entry.incident_id}"}
-        class="shrink-0 self-start rounded p-0.5 opacity-40 transition hover:opacity-100"
+        class="ers-tap -my-1.5 -mr-2.5 grid shrink-0 place-items-center self-start rounded-lg opacity-40 transition hover:opacity-100"
         aria-label={gettext("Open incident")}
       >
         <.icon name="hero-arrow-top-right-on-square-micro" class="size-4" />

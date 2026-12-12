@@ -123,6 +123,13 @@
 }
 }
 
+/* Big enough for wet fingers or gloves on a tablet. */
+@layer components {
+.ers-tap { min-width: 2.75rem; min-height: 2.75rem; }
+/* Safari ignores min-height on selects. */
+select.ers-tap { height: 2.75rem; }
+}
+
 .ers-panel-head {
   display: flex;
   min-height: 3rem;
@@ -170,9 +177,10 @@
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
+  min-height: 2.75rem;
   border-radius: 0.5rem;
-  padding: 0.3rem 0.6rem;
-  font-size: 0.8rem;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.875rem;
   font-weight: 600;
   transition: background-color 120ms, transform 120ms;
 }
@@ -310,4 +318,24 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   box-shadow: 0 1px 4px rgb(0 0 0 / 0.4);
+}
+
+/* ------------------------------------------------------------------ */
+/* Printed situation (/print)                                          */
+/* ------------------------------------------------------------------ */
+
+@page { size: A4 landscape; margin: 10mm; }
+
+.print-sheet { background: #fff; color: #000; font-size: 11px; line-height: 1.35; }
+.print-sheet table { width: 100%; border-collapse: collapse; }
+.print-sheet th,
+.print-sheet td { border: 1px solid #71717a; padding: 0.25rem 0.4rem; text-align: left; vertical-align: top; }
+.print-sheet th { background: #e4e4e7; font-size: 10px; }
+/* Table heads are repeated on every page, rows are not split. */
+.print-sheet tr { break-inside: avoid; }
+.print-sheet h2 { margin: 1rem 0 0.35rem; font-size: 14px; font-weight: 700; break-after: avoid; }
+.print-blank td { height: 2.1rem; }
+
+@media print {
+  html, body { background: #fff; }
 }

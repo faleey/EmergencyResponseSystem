@@ -76,11 +76,10 @@ defmodule EmergencyResponseWeb.Labels do
   def incident_status("done"), do: gettext("Done")
   def incident_status(other), do: other
 
-  def incident_status_classes("open"), do: "bg-rose-600 text-white"
-  def incident_status_classes("assigned"), do: "bg-amber-500 text-black"
-  def incident_status_classes("in_progress"), do: "bg-violet-600 text-white"
-  def incident_status_classes("done"), do: "bg-emerald-600 text-white"
-  def incident_status_classes(_), do: "bg-zinc-500 text-white"
+  @doc "Without colour, as on incidents colour stands for the priority."
+  def incident_status_classes("open"), do: "ring-1 ring-inset ring-current"
+  def incident_status_classes("in_progress"), do: "bg-base-content text-base-100"
+  def incident_status_classes(_), do: "bg-base-300"
 
   @doc "Name of an incident type: as set in the settings, else the translated default."
   def incident_type(key) do

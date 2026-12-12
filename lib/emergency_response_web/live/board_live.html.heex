@@ -2,7 +2,7 @@
   <div id="board" class="flex h-dvh flex-col">
     <%!-- Top bar --%>
     <header class="z-10 flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-base-300 bg-base-100 px-3 py-2 lg:px-4">
-      <div class="flex min-w-0 items-center gap-2.5">
+      <div class="flex min-w-0 items-center gap-2.5 max-sm:flex-1 max-sm:basis-0">
         <div class="grid size-9 shrink-0 place-items-center rounded-xl bg-red-600 text-white shadow-sm">
           <.icon name="hero-fire" class="size-5" />
         </div>
@@ -20,7 +20,7 @@
 
       <div
         id="stats"
-        class="order-last flex w-full flex-wrap gap-1.5 min-[1850px]:order-none min-[1850px]:w-auto min-[1850px]:flex-1 min-[1850px]:justify-center"
+        class="order-last flex w-full flex-wrap items-center gap-1.5 min-[1850px]:order-none min-[1850px]:w-auto min-[1850px]:flex-1 min-[1850px]:justify-center"
       >
         <.stat label={gettext("urgent")} value={@stats.urgent} highlight={@stats.urgent > 0} />
         <.stat label={gettext("open")} value={@stats.open} />
@@ -41,14 +41,14 @@
           :if={@settings.home_station_id}
           navigate={~p"/report"}
           id="report-link"
-          class="flex items-center gap-1.5 rounded-lg bg-base-200 px-2.5 py-1 text-xs font-medium whitespace-nowrap ring-1 ring-inset ring-base-300 transition hover:ring-red-600"
+          class="flex items-center gap-1.5 rounded-lg bg-base-200 px-2.5 min-h-10 text-xs font-medium whitespace-nowrap ring-1 ring-inset ring-base-300 transition hover:ring-red-600"
         >
           <.icon name="hero-megaphone-micro" class="size-4" /> {gettext("Send report")}
         </.link>
         <.link
           patch={~p"/announcements"}
           id="announcements-link"
-          class="flex items-center gap-1.5 rounded-lg bg-base-200 px-2.5 py-1 text-xs font-medium whitespace-nowrap ring-1 ring-inset ring-base-300 transition hover:ring-red-600"
+          class="flex items-center gap-1.5 rounded-lg bg-base-200 px-2.5 min-h-10 text-xs font-medium whitespace-nowrap ring-1 ring-inset ring-base-300 transition hover:ring-red-600"
         >
           <.icon name="hero-chat-bubble-left-right-micro" class="size-4" /> {gettext("Messages")}
           <span
@@ -62,7 +62,7 @@
           :if={@backup.error}
           patch={~p"/settings"}
           id="backup-warning"
-          class="flex items-center gap-1.5 rounded-lg bg-red-600 px-2.5 py-1 text-xs font-bold whitespace-nowrap text-white transition hover:bg-red-700"
+          class="flex items-center gap-1.5 rounded-lg bg-red-600 px-2.5 min-h-10 text-xs font-bold whitespace-nowrap text-white transition hover:bg-red-700"
         >
           <.icon name="hero-exclamation-triangle-micro" class="size-4" /> {gettext(
             "Backup failed"
@@ -72,7 +72,7 @@
           :if={@pending_phones > 0}
           navigate={~p"/presence"}
           id="pending-phones-link"
-          class="flex items-center gap-1.5 rounded-lg bg-amber-500 px-2.5 py-1 text-xs font-bold whitespace-nowrap text-black transition hover:bg-amber-400"
+          class="flex items-center gap-1.5 rounded-lg bg-amber-500 px-2.5 min-h-10 text-xs font-bold whitespace-nowrap text-black transition hover:bg-amber-400"
         >
           <.icon name="hero-device-phone-mobile-micro" class="size-4" />
           {gettext("Approve phones")} ({@pending_phones})
@@ -81,12 +81,12 @@
           <.stat
             label={gettext("AdF present")}
             value={@stats.present}
-            class="cursor-pointer ring-1 ring-inset ring-base-300 transition hover:ring-red-600"
+            class="min-h-10 cursor-pointer items-center ring-1 ring-inset ring-base-300 transition hover:ring-red-600"
           />
         </.link>
       </div>
 
-      <div class="ml-auto flex items-center gap-1.5">
+      <div class="ml-auto flex items-center gap-1.5 max-sm:gap-0.5">
         <span
           id="clock"
           phx-hook="Clock"
@@ -109,7 +109,7 @@
           type="button"
           id="user-button"
           phx-click="edit_name"
-          class="inline-flex max-w-[9rem] items-center gap-1 rounded-lg px-2 py-1.5 text-sm transition hover:bg-base-200"
+          class="ers-tap inline-flex max-w-[9rem] items-center gap-1 rounded-lg px-2 text-sm transition hover:bg-base-200"
         >
           <.icon name="hero-user-circle" class="size-5 shrink-0" />
           <span class="truncate">{if @actor != "", do: @actor, else: gettext("Name?")}</span>
@@ -118,7 +118,7 @@
           <a
             href="/?locale=de"
             class={[
-              "px-2 py-1.5",
+              "grid min-h-10 place-items-center px-3 max-sm:px-2",
               if(@locale == "de", do: "bg-base-content text-base-100", else: "hover:bg-base-200")
             ]}
           >
@@ -127,7 +127,7 @@
           <a
             href="/?locale=en"
             class={[
-              "px-2 py-1.5",
+              "grid min-h-10 place-items-center px-3 max-sm:px-2",
               if(@locale == "en", do: "bg-base-content text-base-100", else: "hover:bg-base-200")
             ]}
           >
@@ -136,10 +136,20 @@
         </div>
         <div class="hidden md:block"><Layouts.theme_toggle /></div>
         <a
+          href={~p"/print"}
+          target="_blank"
+          id="print-link"
+          class="ers-tap grid max-sm:hidden place-items-center rounded-lg transition hover:bg-base-200"
+          aria-label={gettext("Print situation")}
+          title={gettext("Print situation")}
+        >
+          <.icon name="hero-printer" class="size-5" />
+        </a>
+        <a
           href={~p"/screen"}
           target="_blank"
           id="screen-link"
-          class="rounded-lg p-1.5 transition hover:bg-base-200"
+          class="ers-tap grid max-sm:hidden place-items-center rounded-lg transition hover:bg-base-200"
           aria-label={gettext("Big screen")}
           title={gettext("Big screen")}
         >
@@ -148,7 +158,7 @@
         <.link
           patch={~p"/settings"}
           id="settings-button"
-          class="rounded-lg p-1.5 transition hover:bg-base-200"
+          class="ers-tap grid place-items-center rounded-lg transition hover:bg-base-200"
           aria-label={gettext("Settings")}
         >
           <.icon name="hero-cog-6-tooth" class="size-5" />
@@ -185,11 +195,13 @@
             id={"station-group-#{(station && station.id) || "none"}"}
           >
             <div class="mb-1.5 flex items-center justify-between gap-2 px-1">
-              <h3 class="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider">
+              <h3 class="flex min-w-0 items-center gap-1.5 text-xs font-bold uppercase tracking-wider">
                 <.icon name="hero-home-modern-micro" class="size-4 opacity-60" />
-                {if station, do: station.name, else: gettext("Without firehouse")}
+                <span class="truncate">
+                  {if station, do: station.name, else: gettext("Without firehouse")}
+                </span>
               </h3>
-              <div :if={station} class="flex items-center gap-1">
+              <div :if={station} class="flex shrink-0 items-center gap-1 whitespace-nowrap">
                 <.report_badge
                   :if={Operations.remote_station?(station, @settings)}
                   station={station}
@@ -200,27 +212,29 @@
                 <.link
                   :if={!Operations.remote_station?(station, @settings)}
                   navigate={~p"/presence/#{station.id}"}
-                  class="rounded-md px-1.5 py-0.5 text-xs font-medium transition hover:bg-base-300"
-                  title={gettext("Check-in")}
+                  class="inline-flex min-h-10 items-center gap-1 rounded-md px-2 text-sm font-medium transition hover:bg-base-300"
+                  title={gettext("present")}
+                  aria-label={"#{Map.get(@stats.present_by_station, station.id, 0)} #{gettext("present")}"}
                 >
                   <.icon name="hero-identification-micro" class="size-3.5" />
-                  {Map.get(@stats.present_by_station, station.id, 0)} {gettext("present")}
+                  {Map.get(@stats.present_by_station, station.id, 0)}
                 </.link>
                 <.link
                   patch={~p"/teams/new?station=#{station.id}&kind=group"}
-                  class="rounded-md px-1.5 py-0.5 text-xs font-medium transition hover:bg-base-300"
+                  class="inline-flex min-h-10 items-center gap-1 rounded-md px-2 text-sm font-medium transition hover:bg-base-300"
                   title={gettext("New group")}
                 >
                   <.icon name="hero-plus-micro" class="size-3.5" />{gettext("Group")}
                 </.link>
               </div>
             </div>
-            <div class="space-y-2">
+            <div class="space-y-1.5">
               <p :if={teams == []} class="px-1 text-xs opacity-50">{gettext("No units.")}</p>
               <.team_card
                 :for={team <- teams}
                 id={"team-#{team.id}"}
                 team={team}
+                open={@open_team_id == team.id}
                 tz={@tz_offset}
                 messages={Operations.reachable?(team, @settings)}
               />
@@ -235,9 +249,11 @@
         class={["ers-panel lg:row-span-2", @tab != "incidents" && "max-lg:hidden"]}
       >
         <div class="ers-panel-head">
-          <h2 class="ers-panel-title">{gettext("Incidents")}</h2>
-          <div class="flex items-center gap-2">
-            <div class="flex rounded-lg bg-base-200 p-0.5 text-xs font-medium">
+          <div class="max-sm:hidden">
+            <h2 class="ers-panel-title">{gettext("Incidents")}</h2>
+          </div>
+          <div class="flex items-center gap-2 max-sm:w-full max-sm:justify-between">
+            <div class="flex rounded-lg bg-base-200 p-0.5 text-sm font-medium">
               <button
                 :for={
                   {value, label} <- [
@@ -251,7 +267,7 @@
                 phx-click="filter"
                 phx-value-filter={value}
                 class={[
-                  "rounded-md px-2.5 py-1 transition",
+                  "min-h-10 rounded-md px-3 transition",
                   if(@filter == value,
                     do: "bg-base-100 shadow-sm",
                     else: "opacity-60 hover:opacity-100"
@@ -264,7 +280,7 @@
             <.link
               patch={~p"/incidents/new"}
               id="new-incident"
-              class="inline-flex items-center gap-1 rounded-lg bg-red-600 px-3 py-1.5 text-sm font-semibold text-white shadow-sm transition hover:bg-red-700 active:scale-95"
+              class="ers-tap inline-flex items-center gap-1 rounded-lg bg-red-600 px-3 text-sm font-semibold text-white shadow-sm transition hover:bg-red-700 active:scale-95"
             >
               <.icon name="hero-plus-micro" class="size-4" /> {gettext("Incident")}
             </.link>
@@ -343,7 +359,7 @@
           <select
             name={@note_form[:incident_id].name}
             id="note-incident"
-            class="w-24 rounded-lg border border-base-300 bg-base-100 px-1.5 text-xs"
+            class="ers-tap w-24 rounded-lg border border-base-300 bg-base-100 px-1.5 text-xs"
             title={gettext("Related incident")}
           >
             <option value="">{gettext("General")}</option>
@@ -354,7 +370,7 @@
           <button
             type="submit"
             id="note-submit"
-            class="rounded-lg bg-base-content px-3 text-sm font-semibold text-base-100 transition hover:opacity-80 active:scale-95"
+            class="ers-tap rounded-lg bg-base-content px-3 text-sm font-semibold text-base-100 transition hover:opacity-80 active:scale-95"
             aria-label={gettext("Add")}
           >
             <.icon name="hero-paper-airplane-micro" class="size-4" />

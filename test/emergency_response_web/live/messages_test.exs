@@ -134,6 +134,8 @@ defmodule EmergencyResponseWeb.MessagesTest do
       )
 
     {:ok, board, _} = live(ctx.conn, ~p"/")
+    board |> element("#toggle-team-#{ctx.team.id}") |> render_click()
+    assert has_element?(board, "#team-details-#{ctx.team.id}")
     refute has_element?(board, "#messages-#{ctx.team.id}")
 
     # Somebody of the crew checked in here, so their phone is connected to us.

@@ -37,9 +37,34 @@ defmodule EmergencyResponseWeb.BoardLiveTest do
   test "changes a team status from its card", %{conn: conn, team: team} do
     {:ok, view, _html} = live(conn, ~p"/")
 
+    refute has_element?(view, "#team-details-#{team.id}")
+    view |> element("#toggle-team-#{team.id}") |> render_click()
     view |> element("#team-#{team.id}-status-unavailable") |> render_click()
 
     assert Operations.get_team!(team.id).status == "unavailable"
+  end
+
+  test "only one unit is open at a time, and it stays open on changes", ctx do
+    {:ok, other} = Operations.create_team(%{"name" => "Gruppe 2"}, "test")
+    {:ok, view, _html} = live(ctx.conn, ~p"/")
+
+    view |> element("#toggle-team-#{ctx.team.id}") |> render_click()
+    {:ok, _} = Operations.set_team_status(other, "break", "Andere")
+    assert has_element?(view, "#team-details-#{ctx.team.id}")
+
+    view |> element("#toggle-team-#{other.id}") |> render_click()
+    refute has_element?(view, "#team-details-#{ctx.team.id}")
+    view |> element("#toggle-team-#{other.id}") |> render_click()
+    refute has_element?(view, "#team-details-#{other.id}")
+  end
+
+  test "closing always asks first, also without a unit", %{conn: conn, team: team} do
+    {:ok, without} = Operations.create_incident(%{"title" => "Baum"}, [], "EL")
+    {:ok, with_team} = Operations.create_incident(%{"title" => "Keller"}, [team.id], "EL")
+    {:ok, view, _html} = live(conn, ~p"/")
+
+    assert has_element?(view, "#incident-#{without.id}-done[data-confirm]")
+    assert has_element?(view, "#incident-#{with_team.id}-done[data-confirm]")
   end
 
   test "adds a journal note", %{conn: conn} do

@@ -22,6 +22,8 @@ defmodule EmergencyResponseWeb.CrewLeaderTest do
 
     view |> element("#crew-leader-form") |> render_change(%{"leader_id" => ctx.hans.id})
     view |> element("#save-crew") |> render_click()
+    view |> element("#toggle-team-#{ctx.team.id}") |> render_click()
+    assert has_element?(view, "#team-details-#{ctx.team.id}")
 
     assert has_element?(view, "#leader-#{ctx.team.id}", "Kpl Muster Hans")
     assert Operations.get_member(ctx.hans.id).team.leader.id == ctx.hans.id
@@ -35,6 +37,8 @@ defmodule EmergencyResponseWeb.CrewLeaderTest do
 
     view |> element("#crew-member-#{ctx.hans.id}") |> render_click()
     view |> element("#save-crew") |> render_click()
+    view |> element("#toggle-team-#{ctx.team.id}") |> render_click()
+    assert has_element?(view, "#team-details-#{ctx.team.id}")
 
     refute has_element?(view, "#leader-#{ctx.team.id}")
     assert Operations.get_team!(ctx.team.id).leader_id == nil
