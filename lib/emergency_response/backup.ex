@@ -1,0 +1,135 @@
+defmodule EmergencyResponse.Backup do
+  @moduledoc """
+  Copies of the database while the board is running.
+
+  Writes `backup-<time>.db` to the configured folder at a fixed interval and
+  keeps the newest ones. `archive/0` writes `archive-<time>.db`, which is never
+  deleted; it is called before an event is reset.
+
+  The copies are made with SQLite's `VACUUM INTO`. Unlike copying the database
+  file, this includes changes that are still in the `-wal` file.
+
+  Configured in `config/runtime.exs`:
+
+      config :emergency_response, EmergencyResponse.Backup,
+        dir: "/path", interval_minutes: 5
+
+  Without `:dir` there are no backups. The folder has to exist: if it is on a USB
+  stick that was pulled out, creating it would silently write to the internal disk.
+  """
+  use GenServer
+
+  require Logger
+
+  alias EmergencyResponse.Repo
+  alias Exqlite.Sqlite3
+
+  # One day at the default interval.
+  @keep 288
+
+  def start_link(opts), do: GenServer.start_link(__MODULE__, opts, name: __MODULE__)
+
+  @doc "Folder for the backups, or nil if they are switched off."
+  def dir, do: config()[:dir]
+
+  @doc """
+  Result of the last scheduled backup: `%{at: time of the last good one or nil,
+  error: text or nil}`.
+  """
+  def status, do: :persistent_term.get(__MODULE__, %{at: nil, error: nil})
+
+  @doc "Keeps the current state for good. `{:ok, nil}` if backups are switched off."
+  def archive do
+    case dir() do
+      nil -> {:ok, nil}
+      dir -> write(database(), dir, "archive")
+    end
+  end
+
+  @doc "Writes a copy of the database file to `dir` and returns its path."
+  def write(database, dir, prefix) do
+    target = Path.join(dir, "#{prefix}-#{timestamp()}.db")
+    # Only complete copies get the final name.
+    partial = target <> ".partial"
+
+    with :ok <- check_dir(dir),
+         :ok <- vacuum_into(database, partial),
+         :ok <- File.rename(partial, target) do
+      {:ok, target}
+    else
+      {:error, reason} ->
+        _ = File.rm(partial)
+        {:error, to_text(reason)}
+    end
+  end
+
+  @doc "Deletes all but the `keep` newest scheduled backups and what was left unfinished."
+  def prune(dir, keep \\ @keep) do
+    old =
+      dir |> Path.join("backup-*.db") |> Path.wildcard() |> Enum.sort(:desc) |> Enum.drop(keep)
+
+    unfinished = dir |> Path.join("backup-*.db.partial") |> Path.wildcard()
+    Enum.each(old ++ unfinished, &File.rm/1)
+  end
+
+  ## Schedule
+
+  @impl true
+  def init(_opts) do
+    if dir(), do: Process.send_after(self(), :backup, :timer.seconds(10))
+    {:ok, nil}
+  end
+
+  @impl true
+  def handle_info(:backup, state) do
+    run()
+    Process.send_after(self(), :backup, :timer.minutes(config()[:interval_minutes] || 5))
+    {:noreply, state}
+  end
+
+  defp run do
+    case write(database(), dir(), "backup") do
+      {:ok, _path} ->
+        prune(dir())
+        :persistent_term.put(__MODULE__, %{at: DateTime.utc_now(:second), error: nil})
+
+      {:error, reason} ->
+        Logger.error("Backup to #{dir()} failed: #{reason}")
+        :persistent_term.put(__MODULE__, %{status() | error: reason})
+    end
+  end
+
+  ## Helpers
+
+  defp config, do: Application.get_env(:emergency_response, __MODULE__, [])
+
+  defp database, do: Repo.config()[:database]
+
+  defp check_dir(dir), do: if(File.dir?(dir), do: :ok, else: {:error, :enoent})
+
+  # With a connection of its own, as VACUUM is not possible within a transaction.
+  defp vacuum_into(database, target) do
+    _ = File.rm(target)
+
+    with {:ok, conn} <- Sqlite3.open(database, mode: :readwrite) do
+      try do
+        with :ok <- Sqlite3.execute(conn, "PRAGMA busy_timeout = 5000"),
+             do: Sqlite3.execute(conn, "VACUUM INTO '#{String.replace(target, "'", "''")}'")
+      after
+        Sqlite3.close(conn)
+      end
+    end
+  end
+
+  # Local time, as people look for "the state at half past two". The milliseconds
+  # keep two archives apart.
+  defp timestamp do
+    NaiveDateTime.local_now()
+    |> NaiveDateTime.add(System.system_time(:millisecond) |> rem(1000), :millisecond)
+    |> Calendar.strftime("%Y%m%d-%H%M%S-%f")
+  end
+
+  defp to_text(reason) when is_atom(reason), do: reason |> :file.format_error() |> to_string()
+  defp to_text(reason) when is_binary(reason), do: reason
+  defp to_text(reason), do: inspect(reason)
+end

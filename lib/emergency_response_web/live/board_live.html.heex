@@ -1,0 +1,539 @@
+<Layouts.app flash={@flash}>
+  <div id="board" class="flex h-dvh flex-col">
+    <%!-- Top bar --%>
+    <header class="z-10 flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-base-300 bg-base-100 px-3 py-2 lg:px-4">
+      <div class="flex min-w-0 items-center gap-2.5">
+        <div class="grid size-9 shrink-0 place-items-center rounded-xl bg-red-600 text-white shadow-sm">
+          <.icon name="hero-fire" class="size-5" />
+        </div>
+        <div class="min-w-0 leading-tight">
+          <div class="text-[11px] font-semibold uppercase tracking-wider opacity-60">
+            {gettext("Operations board")}
+          </div>
+          <div class="truncate text-sm font-bold">
+            {if @settings.event_name != "",
+              do: @settings.event_name,
+              else: gettext("No event name")}
+          </div>
+        </div>
+      </div>
+
+      <div
+        id="stats"
+        class="order-last flex w-full flex-wrap gap-1.5 min-[1850px]:order-none min-[1850px]:w-auto min-[1850px]:flex-1 min-[1850px]:justify-center"
+      >
+        <.stat label={gettext("urgent")} value={@stats.urgent} highlight={@stats.urgent > 0} />
+        <.stat label={gettext("open")} value={@stats.open} />
+        <.stat label={gettext("assigned")} value={@stats.assigned} class="max-sm:hidden" />
+        <.stat label={gettext("in progress")} value={@stats.in_progress} class="max-sm:hidden" />
+        <.stat label={gettext("done")} value={@stats.done} class="max-sm:hidden" />
+        <span class="mx-1 hidden w-px bg-base-300 sm:block"></span>
+        <.stat
+          label={gettext("teams available")}
+          value={"#{@stats.teams_available}/#{@stats.teams_total}"}
+        />
+        <.stat
+          label={gettext("people deployed")}
+          value={@stats.deployed_members}
+          class="max-sm:hidden"
+        />
+        <.link
+          :if={@settings.home_station_id}
+          navigate={~p"/report"}
+          id="report-link"
+          class="flex items-center gap-1.5 rounded-lg bg-base-200 px-2.5 py-1 text-xs font-medium whitespace-nowrap ring-1 ring-inset ring-base-300 transition hover:ring-red-600"
+        >
+          <.icon name="hero-megaphone-micro" class="size-4" /> {gettext("Send report")}
+        </.link>
+        <.link
+          patch={~p"/announcements"}
+          id="announcements-link"
+          class="flex items-center gap-1.5 rounded-lg bg-base-200 px-2.5 py-1 text-xs font-medium whitespace-nowrap ring-1 ring-inset ring-base-300 transition hover:ring-red-600"
+        >
+          <.icon name="hero-chat-bubble-left-right-micro" class="size-4" /> {gettext("Messages")}
+          <span
+            :if={@announcements != [] || @unconfirmed_member_ids != []}
+            class="rounded-full bg-amber-500 px-1.5 font-bold text-black"
+          >
+            {length(@announcements) + length(@unconfirmed_member_ids)}
+          </span>
+        </.link>
+        <.link
+          :if={@backup.error}
+          patch={~p"/settings"}
+          id="backup-warning"
+          class="flex items-center gap-1.5 rounded-lg bg-red-600 px-2.5 py-1 text-xs font-bold whitespace-nowrap text-white transition hover:bg-red-700"
+        >
+          <.icon name="hero-exclamation-triangle-micro" class="size-4" /> {gettext(
+            "Backup failed"
+          )}
+        </.link>
+        <.link
+          :if={@pending_phones > 0}
+          navigate={~p"/presence"}
+          id="pending-phones-link"
+          class="flex items-center gap-1.5 rounded-lg bg-amber-500 px-2.5 py-1 text-xs font-bold whitespace-nowrap text-black transition hover:bg-amber-400"
+        >
+          <.icon name="hero-device-phone-mobile-micro" class="size-4" />
+          {gettext("Approve phones")} ({@pending_phones})
+        </.link>
+        <.link navigate={~p"/presence"} id="presence-link" class="contents">
+          <.stat
+            label={gettext("AdF present")}
+            value={@stats.present}
+            class="cursor-pointer ring-1 ring-inset ring-base-300 transition hover:ring-red-600"
+          />
+        </.link>
+      </div>
+
+      <div class="ml-auto flex items-center gap-1.5">
+        <span
+          id="clock"
+          phx-hook="Clock"
+          phx-update="ignore"
+          class="hidden font-mono text-lg font-bold tabular-nums sm:inline"
+        ></span>
+        <span
+          class="inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-xs font-medium"
+          title={gettext("Live connection")}
+        >
+          <span class="ers-conn size-2.5 rounded-full"></span>
+          <span
+            class="ers-conn-label hidden md:inline"
+            data-online={gettext("Live")}
+            data-offline={gettext("Offline – reconnecting")}
+            data-connecting={gettext("Connecting…")}
+          ></span>
+        </span>
+        <button
+          type="button"
+          id="user-button"
+          phx-click="edit_name"
+          class="inline-flex max-w-[9rem] items-center gap-1 rounded-lg px-2 py-1.5 text-sm transition hover:bg-base-200"
+        >
+          <.icon name="hero-user-circle" class="size-5 shrink-0" />
+          <span class="truncate">{if @actor != "", do: @actor, else: gettext("Name?")}</span>
+        </button>
+        <div class="flex overflow-hidden rounded-lg border border-base-300 text-xs font-semibold">
+          <a
+            href="/?locale=de"
+            class={[
+              "px-2 py-1.5",
+              if(@locale == "de", do: "bg-base-content text-base-100", else: "hover:bg-base-200")
+            ]}
+          >
+            DE
+          </a>
+          <a
+            href="/?locale=en"
+            class={[
+              "px-2 py-1.5",
+              if(@locale == "en", do: "bg-base-content text-base-100", else: "hover:bg-base-200")
+            ]}
+          >
+            EN
+          </a>
+        </div>
+        <div class="hidden md:block"><Layouts.theme_toggle /></div>
+        <a
+          href={~p"/screen"}
+          target="_blank"
+          id="screen-link"
+          class="rounded-lg p-1.5 transition hover:bg-base-200"
+          aria-label={gettext("Big screen")}
+          title={gettext("Big screen")}
+        >
+          <.icon name="hero-tv" class="size-5" />
+        </a>
+        <.link
+          patch={~p"/settings"}
+          id="settings-button"
+          class="rounded-lg p-1.5 transition hover:bg-base-200"
+          aria-label={gettext("Settings")}
+        >
+          <.icon name="hero-cog-6-tooth" class="size-5" />
+        </.link>
+      </div>
+    </header>
+
+    <%!-- Board --%>
+    <div class={[
+      "grid min-h-0 flex-1 gap-3 p-3 pb-20 lg:pb-3",
+      "lg:grid-cols-[20rem_minmax(0,1fr)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1.1fr)_minmax(0,1fr)]",
+      "2xl:grid-cols-[22rem_minmax(0,1.1fr)_minmax(0,1fr)]"
+    ]}>
+      <%!-- Teams --%>
+      <section
+        id="panel-teams"
+        class={["ers-panel lg:row-span-2", @tab != "teams" && "max-lg:hidden"]}
+      >
+        <div class="ers-panel-head">
+          <h2 class="ers-panel-title">
+            {gettext("Teams")}
+            <span class="ers-count">{length(@teams)}</span>
+          </h2>
+          <.link patch={~p"/teams/new"} id="new-team" class="ers-btn-ghost">
+            <.icon name="hero-plus-micro" class="size-4" /> {gettext("Team")}
+          </.link>
+        </div>
+        <div id="teams" class="ers-panel-body space-y-4 p-2.5">
+          <div :if={@teams_empty? && @stations == []} class="p-6 text-center text-sm opacity-60">
+            {gettext("No teams yet. Add your groups, crews or vehicles.")}
+          </div>
+          <section
+            :for={{station, teams} <- @team_groups}
+            id={"station-group-#{(station && station.id) || "none"}"}
+          >
+            <div class="mb-1.5 flex items-center justify-between gap-2 px-1">
+              <h3 class="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider">
+                <.icon name="hero-home-modern-micro" class="size-4 opacity-60" />
+                {if station, do: station.name, else: gettext("Without firehouse")}
+              </h3>
+              <div :if={station} class="flex items-center gap-1">
+                <.report_badge
+                  :if={Operations.remote_station?(station, @settings)}
+                  station={station}
+                  report={@reports[station.id]}
+                  now={@now}
+                  tz={@tz_offset}
+                />
+                <.link
+                  :if={!Operations.remote_station?(station, @settings)}
+                  navigate={~p"/presence/#{station.id}"}
+                  class="rounded-md px-1.5 py-0.5 text-xs font-medium transition hover:bg-base-300"
+                  title={gettext("Check-in")}
+                >
+                  <.icon name="hero-identification-micro" class="size-3.5" />
+                  {Map.get(@stats.present_by_station, station.id, 0)} {gettext("present")}
+                </.link>
+                <.link
+                  patch={~p"/teams/new?station=#{station.id}&kind=group"}
+                  class="rounded-md px-1.5 py-0.5 text-xs font-medium transition hover:bg-base-300"
+                  title={gettext("New group")}
+                >
+                  <.icon name="hero-plus-micro" class="size-3.5" />{gettext("Group")}
+                </.link>
+              </div>
+            </div>
+            <div class="space-y-2">
+              <p :if={teams == []} class="px-1 text-xs opacity-50">{gettext("No units.")}</p>
+              <.team_card
+                :for={team <- teams}
+                id={"team-#{team.id}"}
+                team={team}
+                tz={@tz_offset}
+                messages={Operations.reachable?(team, @settings)}
+              />
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <%!-- Incidents --%>
+      <section
+        id="panel-incidents"
+        class={["ers-panel lg:row-span-2", @tab != "incidents" && "max-lg:hidden"]}
+      >
+        <div class="ers-panel-head">
+          <h2 class="ers-panel-title">{gettext("Incidents")}</h2>
+          <div class="flex items-center gap-2">
+            <div class="flex rounded-lg bg-base-200 p-0.5 text-xs font-medium">
+              <button
+                :for={
+                  {value, label} <- [
+                    {"active", gettext("Active")},
+                    {"done", gettext("Done")},
+                    {"all", gettext("All")}
+                  ]
+                }
+                type="button"
+                id={"filter-#{value}"}
+                phx-click="filter"
+                phx-value-filter={value}
+                class={[
+                  "rounded-md px-2.5 py-1 transition",
+                  if(@filter == value,
+                    do: "bg-base-100 shadow-sm",
+                    else: "opacity-60 hover:opacity-100"
+                  )
+                ]}
+              >
+                {label}
+              </button>
+            </div>
+            <.link
+              patch={~p"/incidents/new"}
+              id="new-incident"
+              class="inline-flex items-center gap-1 rounded-lg bg-red-600 px-3 py-1.5 text-sm font-semibold text-white shadow-sm transition hover:bg-red-700 active:scale-95"
+            >
+              <.icon name="hero-plus-micro" class="size-4" /> {gettext("Incident")}
+            </.link>
+          </div>
+        </div>
+        <div id="incidents" phx-update="stream" class="ers-panel-body space-y-2.5 p-2.5">
+          <div
+            id="incidents-empty"
+            class="hidden only:flex flex-col items-center gap-2 p-10 text-center text-sm opacity-60"
+          >
+            <.icon name="hero-check-circle" class="size-8" />
+            {gettext("No incidents in this view.")}
+          </div>
+          <.incident_card
+            :for={{dom_id, incident} <- @streams.incidents}
+            id={dom_id}
+            incident={incident}
+            teams={@teams}
+            now={@now}
+            tz={@tz_offset}
+            show_map={map_enabled?(assigns)}
+          />
+        </div>
+      </section>
+
+      <%!-- Map --%>
+      <section
+        :if={map_enabled?(assigns)}
+        id="panel-map"
+        class={["ers-panel", @tab != "map" && "max-lg:hidden", "max-lg:min-h-[60dvh]"]}
+      >
+        <div
+          id="ops-map"
+          phx-hook="OpsMap"
+          phx-update="ignore"
+          class="h-full min-h-[16rem] w-full"
+        >
+        </div>
+      </section>
+
+      <%!-- Journal --%>
+      <section
+        id="panel-journal"
+        class={[
+          "ers-panel",
+          !map_enabled?(assigns) && "lg:row-span-2",
+          @tab != "journal" && "max-lg:hidden"
+        ]}
+      >
+        <div class="ers-panel-head">
+          <h2 class="ers-panel-title">{gettext("Journal")}</h2>
+          <a
+            href={~p"/export/journal.csv?tz=#{@tz_offset}"}
+            class="ers-btn-ghost"
+            title={gettext("Export journal as CSV")}
+          >
+            <.icon name="hero-arrow-down-tray-micro" class="size-4" /> CSV
+          </a>
+        </div>
+        <.form
+          for={@note_form}
+          id="note-form"
+          phx-submit="save_note"
+          class="flex gap-2 border-b border-base-300 p-2.5"
+        >
+          <input
+            type="text"
+            name={@note_form[:note].name}
+            id="note-text"
+            value={@note_form[:note].value}
+            placeholder={gettext("Add journal entry…")}
+            autocomplete="off"
+            maxlength="2000"
+            class="min-w-0 flex-1 rounded-lg border border-base-300 bg-base-100 px-3 py-1.5 text-sm focus:border-red-600 focus:outline-none"
+          />
+          <select
+            name={@note_form[:incident_id].name}
+            id="note-incident"
+            class="w-24 rounded-lg border border-base-300 bg-base-100 px-1.5 text-xs"
+            title={gettext("Related incident")}
+          >
+            <option value="">{gettext("General")}</option>
+            <option :for={i <- @active_incidents} value={i.id}>
+              #{i.number} {Labels.incident_label(i)}
+            </option>
+          </select>
+          <button
+            type="submit"
+            id="note-submit"
+            class="rounded-lg bg-base-content px-3 text-sm font-semibold text-base-100 transition hover:opacity-80 active:scale-95"
+            aria-label={gettext("Add")}
+          >
+            <.icon name="hero-paper-airplane-micro" class="size-4" />
+          </button>
+        </.form>
+        <ol id="journal" phx-update="stream" class="ers-panel-body divide-y divide-base-200">
+          <li id="journal-empty" class="hidden only:block p-6 text-center text-sm opacity-60">
+            {gettext("The journal is empty.")}
+          </li>
+          <.journal_item
+            :for={{dom_id, entry} <- @streams.journal}
+            id={dom_id}
+            entry={entry}
+            tz={@tz_offset}
+          />
+        </ol>
+      </section>
+    </div>
+
+    <%!-- Mobile tabs --%>
+    <nav class="fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 border-t border-base-300 bg-base-100/95 backdrop-blur lg:hidden">
+      <button
+        :for={
+          {tab, icon, label} <- [
+            {"teams", "hero-user-group", gettext("Teams")},
+            {"incidents", "hero-exclamation-triangle", gettext("Incidents")},
+            {"map", "hero-map", gettext("Map")},
+            {"journal", "hero-book-open", gettext("Journal")}
+          ]
+        }
+        :if={tab != "map" || map_enabled?(assigns)}
+        type="button"
+        id={"tab-#{tab}"}
+        phx-click="tab"
+        phx-value-tab={tab}
+        class={[
+          "flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium transition",
+          if(@tab == tab, do: "text-red-600", else: "opacity-60")
+        ]}
+      >
+        <.icon name={icon} class="size-5" />
+        {label}
+      </button>
+    </nav>
+  </div>
+
+  <%!-- Dialogs --%>
+  <IncidentDialog.incident_modal
+    :if={@live_action in [:new_incident, :edit_incident] && @form}
+    live_action={@live_action}
+    form={@form}
+    editing={@editing}
+    incident_types={@incident_types}
+    settings={@settings}
+    geo_status={@geo_status}
+    geo_results={@geo_results}
+    map_config={@map_config}
+    teams={@teams}
+    selected_team_ids={@selected_team_ids}
+    incident_journal={@incident_journal}
+    tz_offset={@tz_offset}
+  />
+
+  <TeamDialog.team_modal
+    :if={@live_action in [:new_team, :edit_team] && @form}
+    live_action={@live_action}
+    form={@form}
+    editing={@editing}
+    stations={@stations}
+    active_incidents={@active_incidents}
+  />
+
+  <TeamDialog.crew_modal
+    :if={@live_action == :crew && @editing}
+    editing={@editing}
+    crew_candidates={@crew_candidates}
+    crew_ids={@crew_ids}
+    leader_id={@leader_id}
+  />
+
+  <MessageDialog.team_messages_modal
+    :if={@live_action == :messages && @editing}
+    form={@form}
+    editing={@editing}
+    tz_offset={@tz_offset}
+    message_form_no={@message_form_no}
+    thread={@thread}
+  />
+
+  <MessageDialog.member_messages_modal
+    :if={@live_action == :member_messages && @editing}
+    form={@form}
+    editing={@editing}
+    tz_offset={@tz_offset}
+    message_form_no={@message_form_no}
+    thread={@thread}
+    reachable_members={@reachable_members}
+  />
+
+  <MessageDialog.announcements_modal
+    :if={@live_action == :announcements && @form}
+    form={@form}
+    tz_offset={@tz_offset}
+    message_form_no={@message_form_no}
+    reachable_members={@reachable_members}
+    announcements={@announcements}
+    unconfirmed_member_ids={@unconfirmed_member_ids}
+  />
+
+  <SettingsDialog.station_modal
+    :if={@live_action in [:new_station, :edit_station] && @form}
+    live_action={@live_action}
+    form={@form}
+    editing={@editing}
+    settings={@settings}
+    map_config={@map_config}
+  />
+
+  <SettingsDialog.type_modal
+    :if={@live_action in [:new_type, :edit_type] && @form}
+    live_action={@live_action}
+    form={@form}
+    editing={@editing}
+  />
+
+  <SettingsDialog.settings_modal
+    :if={@live_action == :settings && @form}
+    form={@form}
+    incident_types={@incident_types}
+    tz_offset={@tz_offset}
+    stations={@stations}
+    backup={@backup}
+    backup_dir={Backup.dir()}
+  />
+
+  <%!-- Name prompt --%>
+  <div
+    :if={@ask_name}
+    id="name-modal"
+    class="fixed inset-0 z-[1100] grid place-items-center bg-black/50 p-4 backdrop-blur-[2px]"
+  >
+    <.form
+      for={@name_form}
+      id="name-form"
+      phx-submit="save_name"
+      class="ers-pop-in w-full max-w-sm space-y-4 rounded-2xl bg-base-100 p-6 shadow-2xl"
+    >
+      <div>
+        <h2 class="text-lg font-bold">{gettext("Who is working on this device?")}</h2>
+        <p class="text-sm opacity-70">
+          {gettext("Your name or function (e.g. EL, Front, Journal) is recorded in the journal.")}
+        </p>
+      </div>
+      <input
+        type="text"
+        name={@name_form[:name].name}
+        id="name-input"
+        value={@name_form[:name].value}
+        maxlength="60"
+        required
+        phx-mounted={JS.focus()}
+        class="w-full rounded-lg border border-base-300 bg-base-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-red-600"
+      />
+      <div class="flex gap-2">
+        <button
+          type="submit"
+          class="flex-1 rounded-lg bg-red-600 px-4 py-2.5 font-semibold text-white transition hover:bg-red-700"
+        >
+          {gettext("Continue")}
+        </button>
+        <button
+          :if={@actor != ""}
+          type="button"
+          phx-click="cancel_name"
+          class="rounded-lg px-4 py-2.5 font-medium hover:bg-base-200"
+        >
+          {gettext("Cancel")}
+        </button>
+      </div>
+    </.form>
+  </div>
+</Layouts.app>

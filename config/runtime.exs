@@ -1,0 +1,164 @@
+import Config
+
+# config/runtime.exs is executed for all environments, including
+# during releases. It is executed after compilation and before the
+# system starts, so it is typically used to load production configuration
+# and secrets from environment variables or elsewhere. Do not define
+# any compile-time configuration in here, as it won't be applied.
+# The block below contains prod specific runtime configuration.
+
+# ## Using releases
+#
+# If you use `mix release`, you need to explicitly enable the server
+# by passing the PHX_SERVER=true when you start it:
+#
+#     PHX_SERVER=true bin/emergency_response start
+#
+# Alternatively, you can use `mix phx.gen.release` to generate a `bin/server`
+# script that automatically sets the env var above.
+if System.get_env("PHX_SERVER") do
+  config :emergency_response, EmergencyResponseWeb.Endpoint, server: true
+end
+
+config :emergency_response, EmergencyResponseWeb.Endpoint,
+  http: [port: String.to_integer(System.get_env("PORT", "4000"))]
+
+# Optional shared access PIN. When set, every device must enter it once
+# before it can see or change the board. Leave unset for open access
+# (e.g. on an isolated command post network).
+config :emergency_response, :access_pin, System.get_env("ACCESS_PIN", "")
+
+if config_env() == :dev do
+  # Reload browser tabs when matching files change.
+  config :emergency_response, EmergencyResponseWeb.Endpoint,
+    live_reload: [
+      web_console_logger: true,
+      patterns: [
+        # Static assets, except user uploads
+        ~r"priv/static/(?!uploads/).*\.(js|css|png|jpeg|jpg|gif|svg)$"E,
+        # Gettext translations
+        ~r"priv/gettext/.*\.po$"E,
+        # Router, Controllers, LiveViews and LiveComponents
+        ~r"lib/emergency_response_web/router\.ex$"E,
+        ~r"lib/emergency_response_web/(controllers|live|components)/.*\.(ex|heex)$"E
+      ]
+    ]
+end
+
+if config_env() == :prod do
+  database_path =
+    System.get_env("DATABASE_PATH") ||
+      raise """
+      environment variable DATABASE_PATH is missing.
+      For example: /etc/emergency_response/emergency_response.db
+      """
+
+  config :emergency_response, EmergencyResponse.Repo,
+    database: database_path,
+    pool_size: String.to_integer(System.get_env("POOL_SIZE") || "5")
+
+  # Signs the PIN sessions and the phones' check-in. It has to survive a restart,
+  # otherwise every device is logged out in the middle of an event. It is therefore
+  # generated once and kept next to the database, unless it is set explicitly.
+  secret_key_base =
+    System.get_env("SECRET_KEY_BASE") ||
+      (
+        path = Path.join(Path.dirname(database_path), ".emergency_response_secret")
+
+        case File.read(path) do
+          {:ok, secret} ->
+            String.trim(secret)
+
+          {:error, :enoent} ->
+            secret = 48 |> :crypto.strong_rand_bytes() |> Base.encode64()
+            File.mkdir_p!(Path.dirname(path))
+            # Renamed once complete, so a power cut cannot leave an empty key behind.
+            File.touch!(path <> ".new")
+            File.chmod!(path <> ".new", 0o600)
+            File.write!(path <> ".new", secret)
+            File.rename!(path <> ".new", path)
+            secret
+        end
+      )
+
+  host = System.get_env("PHX_HOST") || "example.com"
+  scheme = System.get_env("PUBLIC_SCHEME", "https")
+
+  # Over plain HTTP devices reach the board directly, under any of this computer's
+  # names and addresses (localhost, changing IP): the page's address just has to be
+  # the one it connects to. Behind an HTTPS proxy the address has to be PHX_HOST.
+  check_origin =
+    cond do
+      System.get_env("CHECK_ORIGIN") == "false" -> false
+      scheme == "http" -> :conn
+      true -> true
+    end
+
+  config :emergency_response, :dns_cluster_query, System.get_env("DNS_CLUSTER_QUERY")
+
+  config :emergency_response, EmergencyResponseWeb.Endpoint,
+    # For an HTTP-only command post network set e.g.
+    # PHX_HOST=192.168.1.10 PUBLIC_SCHEME=http PUBLIC_PORT=4000
+    url: [
+      host: host,
+      port: String.to_integer(System.get_env("PUBLIC_PORT", "443")),
+      scheme: scheme
+    ],
+    check_origin: check_origin,
+    http: [
+      # Enable IPv6 and bind on all interfaces.
+      # Set it to  {0, 0, 0, 0, 0, 0, 0, 1} for local network only access.
+      # See the documentation on https://bandit.hexdocs.pm/Bandit.html#t:options/0
+      # for details about using IPv6 vs IPv4 and loopback vs public addresses.
+      ip: {0, 0, 0, 0, 0, 0, 0, 0}
+    ],
+    secret_key_base: secret_key_base
+
+  # ## SSL Support
+  #
+  # To get SSL working, you will need to add the `https` key
+  # to your endpoint configuration:
+  #
+  #     config :emergency_response, EmergencyResponseWeb.Endpoint,
+  #       https: [
+  #         ...,
+  #         port: 443,
+  #         cipher_suite: :strong,
+  #         keyfile: System.get_env("SOME_APP_SSL_KEY_PATH"),
+  #         certfile: System.get_env("SOME_APP_SSL_CERT_PATH")
+  #       ]
+  #
+  # The `cipher_suite` is set to `:strong` to support only the
+  # latest and more secure SSL ciphers. This means old browsers
+  # and clients may not be supported. You can set it to
+  # `:compatible` for wider support.
+  #
+  # `:keyfile` and `:certfile` expect an absolute path to the key
+  # and cert in disk or a relative path inside priv, for example
+  # "priv/ssl/server.key". For all supported SSL configuration
+  # options, see https://plug.hexdocs.pm/Plug.SSL.html#configure/1
+end
+
+# Backups (see EmergencyResponse.Backup). The default folder is next to the database;
+# BACKUP_DIR should point to another disk, e.g. a USB stick, and has to exist.
+if config_env() != :test do
+  backup_dir =
+    case System.get_env("BACKUP_DIR") do
+      dir when dir in [nil, ""] ->
+        database =
+          if config_env() == :prod,
+            do: System.fetch_env!("DATABASE_PATH"),
+            else: Path.expand("../emergency_response_dev.db", __DIR__)
+
+        dir = database |> Path.dirname() |> Path.join("backups")
+        File.mkdir_p!(dir)
+        dir
+
+      dir ->
+        dir
+    end
+
+  config :emergency_response, EmergencyResponse.Backup,
+    dir: backup_dir,
+    interval_minutes: String.to_integer(System.get_env("BACKUP_INTERVAL_MINUTES", "5"))
+end

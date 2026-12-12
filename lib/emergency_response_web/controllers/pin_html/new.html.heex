@@ -1,0 +1,38 @@
+<Layouts.app flash={@flash}>
+  <div class="min-h-dvh grid place-items-center p-6">
+    <form
+      id="pin-form"
+      action={~p"/login"}
+      method="post"
+      class="w-full max-w-sm rounded-2xl border border-base-300 bg-base-100 p-8 shadow-xl space-y-5"
+    >
+      <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
+      <div class="flex items-center gap-3">
+        <div class="grid size-11 place-items-center rounded-xl bg-red-600 text-white">
+          <.icon name="hero-fire" class="size-6" />
+        </div>
+        <div>
+          <h1 class="text-lg font-bold">{gettext("Operations board")}</h1>
+          <p class="text-sm opacity-70">{gettext("Enter the access PIN")}</p>
+        </div>
+      </div>
+      <input
+        id="pin"
+        type="password"
+        name="pin"
+        inputmode="numeric"
+        autocomplete="current-password"
+        autofocus
+        required
+        class="w-full rounded-lg border border-base-300 bg-base-200 px-4 py-3 text-center text-2xl tracking-[0.5em] focus:outline-none focus:ring-2 focus:ring-red-600"
+      />
+      <p :if={@error} class="text-sm font-medium text-red-600">{@error}</p>
+      <button
+        type="submit"
+        class="w-full rounded-lg bg-red-600 px-4 py-3 font-semibold text-white transition hover:bg-red-700 active:scale-[0.98]"
+      >
+        {gettext("Open board")}
+      </button>
+    </form>
+  </div>
+</Layouts.app>

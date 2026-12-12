@@ -1,0 +1,82 @@
+defmodule EmergencyResponseWeb.SettingsDialogTest do
+  use EmergencyResponseWeb.ConnCase, async: false
+
+  import Phoenix.LiveViewTest
+
+  alias EmergencyResponse.{Backup, Operations}
+
+  setup %{conn: conn} do
+    {:ok, station} = Operations.create_station(%{"name" => "Musterdorf"}, "t")
+    {:ok, team} = Operations.create_team(%{"name" => "5 MZF", "station_id" => station.id}, "t")
+    {:ok, incident} = Operations.create_incident(%{"title" => "Keller"}, [team.id], "t")
+    conn = init_test_session(conn, %{"locale" => "de"})
+    %{conn: conn, station: station, team: team, incident: incident}
+  end
+
+  defp configure_backup(dir) do
+    Application.put_env(:emergency_response, Backup, dir: dir)
+    on_exit(fn -> Application.delete_env(:emergency_response, Backup) end)
+  end
+
+  test "every dialog opens and survives a change by somebody else", ctx do
+    {:ok, 1} = Operations.import_members("Kpl Muster Hans", ctx.station.id, "t")
+    [member] = Operations.list_members()
+    [type | _] = Operations.list_incident_types()
+
+    for {path, dialog} <- [
+          {~p"/incidents/new", "#incident-modal"},
+          {~p"/incidents/#{ctx.incident.id}", "#incident-modal"},
+          {~p"/teams/new", "#team-modal"},
+          {~p"/teams/#{ctx.team.id}", "#team-modal"},
+          {~p"/teams/#{ctx.team.id}/crew", "#crew-modal"},
+          {~p"/teams/#{ctx.team.id}/messages", "#messages-modal"},
+          {~p"/members/#{member.id}/messages", "#member-messages-modal"},
+          {~p"/announcements", "#announcements-modal"},
+          {~p"/stations/new", "#station-modal"},
+          {~p"/stations/#{ctx.station.id}", "#station-modal"},
+          {~p"/types/new", "#type-modal"},
+          {~p"/types/#{type.id}", "#type-modal"},
+          {~p"/settings", "#settings-modal"}
+        ] do
+      {:ok, view, _} = live(ctx.conn, path)
+      assert has_element?(view, dialog), path
+      {:ok, _} = Operations.add_note(%{"note" => "x"}, "Andere")
+      assert has_element?(view, dialog), path
+    end
+  end
+
+  test "the board is reset from the settings", ctx do
+    {:ok, view, _} = live(ctx.conn, ~p"/settings")
+    view |> element("#reset-event") |> render_click()
+    assert_patch(view, ~p"/")
+    assert Operations.list_incidents(:all) == []
+  end
+
+  test "nothing is deleted if the archive cannot be written", ctx do
+    configure_backup("/does/not/exist")
+    {:ok, view, _} = live(ctx.conn, ~p"/settings")
+    view |> element("#reset-event") |> render_click()
+
+    assert has_element?(view, "#flash-error")
+    assert [_] = Operations.list_incidents(:all)
+    assert Operations.all_journal() != []
+  end
+
+  @tag :tmp_dir
+  test "a reset leaves an archive behind", %{tmp_dir: dir} do
+    configure_backup(dir)
+    assert {:ok, :reset} = Operations.reset_event("t")
+    assert [archive] = File.ls!(dir)
+    assert archive =~ ~r/^archive-.*\.db$/
+  end
+
+  test "a failed backup is shown on the board", ctx do
+    {:ok, view, _} = live(ctx.conn, ~p"/")
+    refute has_element?(view, "#backup-warning")
+
+    :persistent_term.put(Backup, %{at: nil, error: "no such file or directory"})
+    on_exit(fn -> :persistent_term.erase(Backup) end)
+    send(view.pid, :tick)
+    assert has_element?(view, "#backup-warning")
+  end
+end

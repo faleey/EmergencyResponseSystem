@@ -1,0 +1,102 @@
+defmodule EmergencyResponseWeb.ExportController do
+  @moduledoc "CSV exports (semicolon separated, UTF-8 with BOM so Excel opens them correctly)."
+  use EmergencyResponseWeb, :controller
+
+  alias EmergencyResponse.Operations
+  alias EmergencyResponseWeb.Labels
+
+  def journal(conn, params) do
+    offset = tz_offset(params)
+
+    rows =
+      for entry <- Operations.all_journal() do
+        [
+          Labels.date_time(entry.inserted_at, offset),
+          entry.author,
+          if(entry.event == "note", do: gettext("Note"), else: gettext("System")),
+          Labels.journal_text(entry)
+        ]
+      end
+
+    send_csv(
+      conn,
+      "journal",
+      [gettext("Time"), gettext("Author"), gettext("Kind"), gettext("Entry")],
+      rows
+    )
+  end
+
+  def incidents(conn, params) do
+    offset = tz_offset(params)
+
+    rows =
+      for i <- Operations.list_incidents(:all) |> Enum.sort_by(& &1.number) do
+        [
+          i.number,
+          Labels.incident_type(i.type),
+          i.title,
+          Labels.priority(i.priority),
+          Labels.incident_status(i.status),
+          i.address,
+          i.lat,
+          i.lon,
+          i.contact,
+          i.description,
+          Labels.date_time(i.inserted_at, offset),
+          i.closed_at && Labels.date_time(i.closed_at, offset),
+          Enum.map_join(i.teams, ", ", & &1.name)
+        ]
+      end
+
+    headers = [
+      gettext("No."),
+      gettext("Type"),
+      gettext("Title"),
+      gettext("Priority"),
+      gettext("Status"),
+      gettext("Address"),
+      "Lat",
+      "Lon",
+      gettext("Contact"),
+      gettext("Description"),
+      gettext("Reported"),
+      gettext("Closed"),
+      gettext("Teams")
+    ]
+
+    send_csv(conn, "incidents", headers, rows)
+  end
+
+  defp send_csv(conn, name, headers, rows) do
+    body = ["﻿", Enum.map([headers | rows], &csv_line/1)]
+    stamp = Calendar.strftime(DateTime.utc_now(), "%Y%m%d-%H%M")
+
+    conn
+    |> put_resp_content_type("text/csv")
+    |> put_resp_header("content-disposition", ~s(attachment; filename="#{name}-#{stamp}.csv"))
+    |> send_resp(200, body)
+  end
+
+  defp csv_line(fields), do: [Enum.map_intersperse(fields, ";", &csv_field/1), "\r\n"]
+
+  defp csv_field(nil), do: ""
+
+  defp csv_field(value) do
+    value = to_string(value)
+
+    if String.contains?(value, [";", "\"", "\n", "\r"]) do
+      [?", String.replace(value, "\"", "\"\""), ?"]
+    else
+      value
+    end
+  end
+
+  defp tz_offset(%{"tz" => tz}) do
+    case Integer.parse(tz) do
+      {minutes, _} when minutes in -840..840 -> minutes
+      _ -> 0
+    end
+  end
+
+  defp tz_offset(_), do: 0
+end

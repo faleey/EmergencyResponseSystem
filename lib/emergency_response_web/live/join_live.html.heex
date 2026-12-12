@@ -1,0 +1,431 @@
+<Layouts.app flash={@flash}>
+  <div class="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-5 p-5">
+    <header class="flex items-center gap-3">
+      <div class="grid size-11 shrink-0 place-items-center rounded-xl bg-red-600 text-white">
+        <.icon name="hero-fire" class="size-6" />
+      </div>
+      <div class="min-w-0">
+        <div class="text-xs font-semibold uppercase tracking-wider opacity-60">
+          {gettext("Check-in")}
+        </div>
+        <h1 class="truncate text-xl font-bold">
+          {if @station, do: @station.name, else: "–"}
+        </h1>
+      </div>
+      <nav
+        id="join-locale"
+        class="join-online ml-auto flex shrink-0 overflow-hidden rounded-lg border border-base-300 text-sm font-semibold"
+      >
+        <a
+          :for={locale <- Locale.locales()}
+          id={"join-locale-#{locale}"}
+          href={~p"/join/#{@token}?locale=#{locale}"}
+          lang={locale}
+          aria-current={@locale == locale && "true"}
+          class={[
+            "px-3 py-2.5",
+            if(@locale == locale, do: "bg-base-content text-base-100", else: "hover:bg-base-200")
+          ]}
+        >
+          {String.upcase(locale)}
+        </a>
+      </nav>
+    </header>
+
+    <%= cond do %>
+      <% is_nil(@station) -> %>
+        <p id="join-invalid" class="rounded-2xl border border-base-300 bg-base-100 p-5">
+          {gettext(
+            "This QR code is no longer valid. Please scan the current one at the firehouse."
+          )}
+        </p>
+      <% !@ready -> %>
+        <p class="p-5 text-center opacity-60">{gettext("Connecting…")}</p>
+      <% @phone_state == :taken -> %>
+        <section
+          id="join-taken"
+          class="ers-pop-in space-y-3 rounded-2xl border-2 border-amber-500 bg-base-100 p-6 text-center"
+        >
+          <.icon name="hero-lock-closed" class="mx-auto size-12 text-amber-600" />
+          <p class="text-xl font-bold">{Member.display_name(@member)}</p>
+          <p>
+            {gettext(
+              "Another phone is already connected to this name. If this is your new phone, have it approved at the check-in or the command post."
+            )}
+          </p>
+          <p class="font-mono text-4xl font-bold tracking-widest">{@phone.code}</p>
+        </section>
+      <% @member && present_here?(@member, @station) -> %>
+        <section
+          :if={@phone_state == :pending}
+          id="join-pending"
+          class="flex items-center gap-4 rounded-2xl border-2 border-amber-500 bg-base-100 p-5"
+        >
+          <div class="min-w-0 flex-1">
+            <h2 class="font-bold">{gettext("Have this phone approved")}</h2>
+            <p class="text-sm opacity-80">
+              {gettext(
+                "You are checked in. To report and confirm messages, show this code at the check-in or the command post once."
+              )}
+            </p>
+          </div>
+          <p id="join-code" class="font-mono text-3xl font-bold tracking-widest">{@phone.code}</p>
+        </section>
+        <section
+          :for={m <- @unread}
+          id={"unread-#{m.id}"}
+          class="ers-pulse space-y-3 rounded-2xl bg-amber-400 p-5 text-black shadow-lg"
+        >
+          <h2 class="flex items-center gap-2 text-sm font-bold">
+            <.icon name="hero-megaphone" class="size-5" />
+            {message_title(m)}
+            <span class="ml-auto font-mono">{Labels.clock(m.inserted_at, @tz_offset)}</span>
+          </h2>
+          <p class="text-xl font-semibold break-words whitespace-pre-line">{m.text}</p>
+          <button
+            :if={@phone_state == :approved}
+            type="button"
+            id={"confirm-#{m.id}"}
+            phx-click="confirm"
+            phx-value-id={m.id}
+            class="join-online w-full rounded-xl bg-black px-4 py-4 text-lg font-bold text-white transition active:scale-[0.98]"
+          >
+            {gettext("Understood")}
+          </button>
+        </section>
+        <section
+          :for={a <- @confirmed}
+          id={"confirmed-#{a.id}"}
+          class="rounded-2xl border border-amber-500 bg-base-100 px-5 py-3"
+        >
+          <h2 class="text-xs font-bold opacity-60">
+            {message_title(a)} {Labels.clock(a.inserted_at, @tz_offset)}
+          </h2>
+          <p class="break-words whitespace-pre-line">{a.text}</p>
+        </section>
+
+        <section
+          id="join-present"
+          class="ers-pop-in space-y-1 rounded-2xl bg-emerald-700 p-6 text-center text-white shadow-lg"
+        >
+          <.icon name="hero-check-circle" class="mx-auto size-14" />
+          <p class="text-xl font-bold">{Member.display_name(@member)}</p>
+          <p>
+            {gettext("Checked in since %{time}",
+              time: Labels.clock(@member.checked_in_at, @tz_offset)
+            )}
+          </p>
+        </section>
+
+        <section id="join-crew" class="rounded-2xl border border-base-300 bg-base-100 p-5">
+          <h2 class="text-xs font-bold uppercase tracking-wider opacity-60">{gettext("Crew")}</h2>
+          <%= if @member.team do %>
+            <p class="mt-1 text-2xl font-bold">{@member.team.name}</p>
+            <p :if={@member.team.leader} id="join-leader" class="opacity-80">
+              {gettext("Leader")}: {Member.display_name(@member.team.leader)}
+            </p>
+            <div :if={@member.team.incident} class="mt-3 border-t border-base-300 pt-3">
+              <p class="font-semibold">
+                #{@member.team.incident.number} {Labels.incident_label(@member.team.incident)}
+              </p>
+              <p class="opacity-80">{@member.team.incident.address}</p>
+              <p
+                :if={@member.team.incident.description != ""}
+                class="mt-1 text-sm whitespace-pre-line"
+                phx-no-format
+              >{@member.team.incident.description}</p>
+              <div
+                :if={
+                  @map_config.enabled && @member.team.incident.lat && @member.team.incident.lon
+                }
+                id={"job-map-#{@member.team.incident.id}-#{@member.team.incident.lat}-#{@member.team.incident.lon}"}
+                phx-hook="JobMap"
+                phx-update="ignore"
+                data-config={Jason.encode!(@map_config)}
+                data-lat={@member.team.incident.lat}
+                data-lon={@member.team.incident.lon}
+                data-number={@member.team.incident.number}
+                data-color={Labels.priority_color(@member.team.incident.priority)}
+                aria-label={gettext("Map")}
+                class="relative z-0 mt-3 h-64 w-full overflow-hidden rounded-xl border border-base-300"
+              >
+              </div>
+              <a
+                :if={navigation_link(@member.team.incident)}
+                id="job-navigation"
+                href={navigation_link(@member.team.incident)}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="mt-3 flex items-center justify-center gap-2 rounded-xl bg-base-200 px-4 py-3.5 font-semibold transition hover:bg-base-300 active:scale-[0.98]"
+              >
+                <.icon name="hero-map-pin" class="size-5" /> {gettext("Start navigation")}
+              </a>
+            </div>
+          <% else %>
+            <p class="mt-1">
+              {gettext(
+                "Not assigned yet. This page updates by itself – report to the person in charge."
+              )}
+            </p>
+          <% end %>
+        </section>
+
+        <section
+          :if={@member.team && @phone_state == :approved}
+          id="join-feedback"
+          class="join-online space-y-3 rounded-2xl border border-base-300 bg-base-100 p-5"
+        >
+          <h2 class="text-xs font-bold uppercase tracking-wider opacity-60">
+            {gettext("Feedback to the command post")}
+          </h2>
+          <div :if={@member.team.incident} class="grid grid-cols-2 gap-2">
+            <button
+              :for={status <- ["en_route", "on_site"]}
+              type="button"
+              id={"feedback-#{status}"}
+              phx-click="feedback"
+              phx-value-kind={status}
+              disabled={@member.team.status == status}
+              class={[
+                "rounded-xl px-3 py-4 font-semibold transition active:scale-[0.97]",
+                if(@member.team.status == status,
+                  do: Labels.team_status_classes(status),
+                  else: "bg-base-200 hover:bg-base-300"
+                )
+              ]}
+            >
+              {Labels.team_status(status)}
+            </button>
+          </div>
+          <form id={"feedback-form-#{@feedback_form_no}"} phx-submit="feedback" class="space-y-2">
+            <textarea
+              name="note"
+              rows="3"
+              maxlength="1000"
+              aria-label={gettext("Message")}
+              placeholder={gettext("e.g. what you see, damage, what is needed")}
+              class="w-full rounded-xl border border-base-300 bg-base-100 p-3 text-base focus:border-red-600 focus:outline-none"
+            ></textarea>
+            <button
+              type="submit"
+              name="kind"
+              value="message"
+              class="w-full rounded-xl bg-sky-700 px-3 py-3.5 font-semibold text-white transition hover:bg-sky-800 active:scale-[0.98]"
+            >
+              {gettext("Send message")}
+            </button>
+            <div :if={@member.team.incident} class="grid grid-cols-2 gap-2">
+              <button
+                type="submit"
+                name="kind"
+                value="finished"
+                id="feedback-finished"
+                data-confirm={
+                  if @crew_closes_incidents,
+                    do: gettext("Report the job as finished? Your unit will be available again."),
+                    else: gettext("Report the job as finished to the command post?")
+                }
+                class="rounded-xl bg-emerald-700 px-3 py-3.5 font-semibold text-white transition hover:bg-emerald-800 active:scale-[0.97]"
+              >
+                {Labels.feedback_kind("finished")}
+              </button>
+              <button
+                type="submit"
+                name="kind"
+                value="support"
+                class="rounded-xl bg-red-600 px-3 py-3.5 font-semibold text-white transition hover:bg-red-700 active:scale-[0.97]"
+              >
+                {Labels.feedback_kind("support")}
+              </button>
+            </div>
+          </form>
+          <ul :if={@thread != []} id="join-feedback-list" class="space-y-1.5 text-sm">
+            <%= for entry <- @thread do %>
+              <%= case entry do %>
+                <% %Message{} = m -> %>
+                  <li id={"received-#{m.id}"} class="flex items-start gap-2">
+                    <span class="font-mono text-xs leading-5 opacity-60">
+                      {Labels.clock(m.inserted_at, @tz_offset)}
+                    </span>
+                    <span class="min-w-0 flex-1 break-words">
+                      <b>{gettext("Command post")}:</b> {m.text}
+                    </span>
+                    <span :if={m.receipts != []} class="shrink-0 text-xs leading-5 font-semibold">
+                      ✓ {gettext("understood")}
+                    </span>
+                  </li>
+                <% f -> %>
+                  <li id={"sent-#{f.id}"} class="flex items-start gap-2">
+                    <span class="font-mono text-xs leading-5 opacity-60">
+                      {Labels.clock(f.inserted_at, @tz_offset)}
+                    </span>
+                    <span class="min-w-0 flex-1 break-words">
+                      {Labels.feedback_text(f.kind, f.note)}
+                    </span>
+                    <span class={[
+                      "shrink-0 text-xs leading-5",
+                      f.acknowledged_at && "font-semibold"
+                    ]}>
+                      {if f.acknowledged_at, do: "✓ " <> gettext("seen"), else: gettext("sent")}
+                    </span>
+                  </li>
+              <% end %>
+            <% end %>
+          </ul>
+        </section>
+
+        <section
+          :if={@member.team}
+          id="join-offline"
+          class="join-offline rounded-2xl border-2 border-amber-500 bg-base-100 p-5"
+        >
+          <h2 class="font-bold">{gettext("No connection to the command post")}</h2>
+          <%= if @cp_phone != "" do %>
+            <p class="mt-1 mb-3 text-sm opacity-70">
+              {gettext("Outside the firehouse Wi-Fi, report by SMS or call. Keep this page open.")}
+            </p>
+            <div class="grid grid-cols-2 gap-2">
+              <a
+                :for={
+                  what <-
+                    if(@member.team.incident,
+                      do: [
+                        Labels.team_status("en_route"),
+                        Labels.team_status("on_site"),
+                        Labels.feedback_kind("finished"),
+                        Labels.feedback_kind("support")
+                      ],
+                      else: [Labels.feedback_kind("message")]
+                    )
+                }
+                href={sms_link(@cp_phone, @member, what)}
+                class="rounded-xl bg-base-200 px-3 py-3.5 text-center font-semibold active:scale-[0.97]"
+              >
+                SMS: {what}
+              </a>
+              <a
+                id="call-cp"
+                href={"tel:#{dial(@cp_phone)}"}
+                class="col-span-2 rounded-xl bg-red-600 px-3 py-3.5 text-center font-semibold text-white active:scale-[0.97]"
+              >
+                {gettext("Call the command post")}
+              </a>
+            </div>
+          <% else %>
+            <p class="mt-1 text-sm">{gettext("Report by radio.")}</p>
+          <% end %>
+        </section>
+
+        <button
+          :if={@phone_state == :approved}
+          type="button"
+          id="join-check-out"
+          phx-click="check_out"
+          data-confirm={gettext("Check out %{name}?", name: Member.display_name(@member))}
+          class="rounded-xl border border-base-300 bg-base-100 px-4 py-3 font-semibold transition hover:border-base-content/40 active:scale-[0.98]"
+        >
+          {gettext("Leave")}
+        </button>
+      <% @member -> %>
+        <button
+          type="button"
+          id="join-check-in"
+          phx-click="check_in"
+          phx-disable-with={gettext("Saving…")}
+          class="rounded-2xl bg-red-600 px-5 py-8 text-white shadow-lg transition hover:bg-red-700 active:scale-[0.98]"
+        >
+          <span class="block text-2xl font-bold">
+            {gettext("Check in at %{station}", station: @station.name)}
+          </span>
+          <span class="mt-1 block opacity-90">{Member.display_name(@member)}</span>
+        </button>
+        <p :if={@member.present_station} class="text-center text-sm opacity-70">
+          {gettext("You are currently checked in at %{station}.",
+            station: @member.present_station.name
+          )}
+        </p>
+      <% @register_form -> %>
+        <.form
+          for={@register_form}
+          id="join-register-form"
+          phx-submit="register"
+          class="rounded-2xl border border-base-300 bg-base-100 p-5"
+        >
+          <.input
+            field={@register_form[:name]}
+            type="text"
+            label={gettext("Last name and first name")}
+            autocomplete="name"
+            required
+          />
+          <.input field={@register_form[:rank]} type="text" label={gettext("Rank (optional)")} />
+          <div class="mt-3 flex gap-2">
+            <button
+              type="submit"
+              phx-disable-with={gettext("Saving…")}
+              class="flex-1 rounded-xl bg-red-600 px-4 py-3 font-semibold text-white transition hover:bg-red-700 active:scale-[0.98]"
+            >
+              {gettext("Check in")}
+            </button>
+            <button type="button" phx-click="back" class="rounded-xl px-4 py-3 font-medium">
+              {gettext("Back")}
+            </button>
+          </div>
+        </.form>
+      <% true -> %>
+        <form id="join-search-form" phx-change="search" phx-submit="search" class="space-y-2">
+          <label for="join-search" class="block text-lg font-semibold">
+            {gettext("What is your name?")}
+          </label>
+          <input
+            type="search"
+            name="q"
+            id="join-search"
+            value={@search}
+            phx-debounce="150"
+            autocomplete="off"
+            placeholder={gettext("Type at least 2 letters")}
+            class="w-full rounded-xl border border-base-300 bg-base-100 px-4 py-4 text-lg focus:border-red-600 focus:outline-none"
+          />
+        </form>
+        <div :if={@results != []} id="join-results" class="space-y-2">
+          <button
+            :for={m <- @results}
+            type="button"
+            id={"join-member-#{m.id}"}
+            phx-click="choose"
+            phx-value-id={m.id}
+            class="flex w-full items-center justify-between gap-3 rounded-xl border border-base-300 bg-base-100 px-4 py-4 text-left text-lg font-semibold shadow-sm transition hover:border-red-600 active:scale-[0.98]"
+          >
+            {Member.display_name(m)}
+            <.icon name="hero-chevron-right" class="size-5 shrink-0 opacity-40" />
+          </button>
+        </div>
+        <button
+          :if={searchable?(@search)}
+          type="button"
+          id="join-new-person"
+          phx-click="new_person"
+          class="rounded-xl border border-dashed border-base-300 px-4 py-4 font-medium transition hover:border-base-content/40"
+        >
+          {gettext("My name is not in the list")}
+        </button>
+    <% end %>
+
+    <button
+      :if={@station && @member}
+      type="button"
+      id="join-forget"
+      phx-click="forget"
+      data-confirm={
+        @phone_state == :approved &&
+          gettext("Disconnect this phone from %{name}? It will have to be approved again.",
+            name: Member.display_name(@member)
+          )
+      }
+      class="mt-auto py-2 text-sm opacity-60 hover:underline"
+    >
+      {gettext("Not %{name}?", name: @member.name)}
+    </button>
+  </div>
+</Layouts.app>

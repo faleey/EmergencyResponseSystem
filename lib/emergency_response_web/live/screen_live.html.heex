@@ -1,0 +1,235 @@
+<Layouts.app flash={@flash}>
+  <div id="screen" phx-hook="BigScreen" class="flex min-h-dvh flex-col bg-base-200 lg:h-dvh">
+    <div class="screen-offline bg-red-600 px-4 py-2 text-center text-xl font-bold text-white">
+      {gettext("No connection – this display is out of date")}
+    </div>
+
+    <header class="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-base-300 bg-base-100 px-4 py-2">
+      <div class="flex min-w-0 items-center gap-3">
+        <div class="grid size-10 shrink-0 place-items-center rounded-xl bg-red-600 text-white">
+          <.icon name="hero-fire" class="size-6" />
+        </div>
+        <h1 class="truncate text-xl font-bold">
+          {if @settings.event_name != "", do: @settings.event_name, else: gettext("Situation")}
+        </h1>
+      </div>
+      <div id="screen-stats" class="flex flex-1 flex-wrap justify-center gap-2">
+        <.stat label={gettext("urgent")} value={@stats.urgent} highlight={@stats.urgent > 0} />
+        <.stat label={gettext("open")} value={@stats.open} />
+        <.stat label={gettext("assigned")} value={@stats.assigned} />
+        <.stat label={gettext("in progress")} value={@stats.in_progress} />
+        <.stat label={gettext("done")} value={@stats.done} />
+        <.stat
+          label={gettext("teams available")}
+          value={"#{@stats.teams_available}/#{@stats.teams_total}"}
+        />
+        <.stat label={gettext("people deployed")} value={@stats.deployed_members} />
+        <.stat label={gettext("AdF present")} value={@stats.present} />
+      </div>
+      <div class="ml-auto flex items-center gap-2">
+        <span class="ers-conn size-3 rounded-full" title={gettext("Live connection")}></span>
+        <span
+          id="screen-clock"
+          phx-hook="Clock"
+          phx-update="ignore"
+          class="font-mono text-2xl font-bold tabular-nums"
+        ></span>
+        <button
+          type="button"
+          id="screen-fullscreen"
+          data-fullscreen
+          class="rounded-lg p-1.5 opacity-50 transition hover:bg-base-200 hover:opacity-100"
+          aria-label={gettext("Full screen")}
+          title={gettext("Full screen")}
+        >
+          <.icon name="hero-arrows-pointing-out" class="size-5" />
+        </button>
+      </div>
+    </header>
+
+    <section :if={@announcements != []} id="screen-announcements" class="space-y-2 px-3 pt-3">
+      <p
+        :for={a <- Enum.take(@announcements, 2)}
+        id={"screen-announcement-#{a.id}"}
+        class="line-clamp-2 rounded-xl bg-amber-400 px-4 py-2 text-xl font-bold text-black"
+      >
+        <span class="font-mono">{Labels.clock(a.inserted_at, @tz_offset)}</span> {a.text}
+      </p>
+    </section>
+
+    <section :if={@alerts != []} id="screen-alerts" class="flex gap-2 px-3 pt-3 max-lg:flex-col">
+      <div
+        :for={{team, f} <- @alerts}
+        id={"screen-alert-#{f.id}"}
+        class={[
+          "min-w-0 flex-1 rounded-xl px-4 py-2 text-white shadow",
+          if(f.kind == "support", do: "bg-red-600 ers-pulse", else: "bg-sky-700")
+        ]}
+      >
+        <p class="truncate text-sm font-semibold opacity-90">
+          {Labels.clock(f.inserted_at, @tz_offset)} · {team.name}
+          <span :if={team.incident}>· #{team.incident.number}</span>
+        </p>
+        <p class="line-clamp-2 text-lg leading-snug font-bold">
+          {Labels.feedback_text(f.kind, f.note)}
+        </p>
+      </div>
+      <div
+        :if={@more_alerts > 0}
+        id="screen-more-alerts"
+        class="grid place-items-center rounded-xl bg-base-100 px-4 py-2 text-lg font-bold"
+      >
+        +{@more_alerts}
+      </div>
+    </section>
+
+    <div class={[
+      "grid min-h-0 flex-1 gap-3 p-3",
+      if(@map.config.enabled,
+        do: "lg:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)_minmax(0,1.1fr)]",
+        else: "lg:grid-cols-2"
+      )
+    ]}>
+      <section class="ers-panel">
+        <div class="ers-panel-head">
+          <h2 class="ers-panel-title">{gettext("Teams")}</h2>
+        </div>
+        <div id="screen-teams" phx-hook="AutoPage" class="ers-panel-body space-y-3 p-2.5">
+          <section
+            :for={{station, teams} <- @team_groups}
+            id={"screen-station-#{(station && station.id) || "none"}"}
+          >
+            <div class="mb-1.5 flex items-center justify-between gap-2">
+              <h3 class="truncate text-sm font-bold uppercase tracking-wider">
+                {if station, do: station.name, else: gettext("Without firehouse")}
+              </h3>
+              <%= if station do %>
+                <%= if Operations.remote_station?(station, @settings) do %>
+                  <.report_badge
+                    station={station}
+                    report={@reports[station.id]}
+                    now={@now}
+                    tz={@tz_offset}
+                  />
+                <% else %>
+                  <span class="text-sm whitespace-nowrap opacity-70">
+                    {Map.get(@stats.present_by_station, station.id, 0)} {gettext("present")}
+                  </span>
+                <% end %>
+              <% end %>
+            </div>
+            <div class="space-y-1.5">
+              <article
+                :for={team <- teams}
+                id={"screen-team-#{team.id}"}
+                class={[
+                  "rounded-lg border border-l-8 border-base-300 px-2.5 py-1.5",
+                  Labels.team_status_border(team.status)
+                ]}
+              >
+                <div class="flex items-center justify-between gap-2">
+                  <h4 class="min-w-0 truncate text-base font-bold">{team.name}</h4>
+                  <span class={[
+                    "shrink-0 rounded-md px-2 py-0.5 text-xs font-bold uppercase",
+                    Labels.team_status_classes(team.status)
+                  ]}>
+                    {Labels.team_status(team.status)}
+                  </span>
+                </div>
+                <p :if={team.incident} class="truncate text-sm font-semibold">
+                  → #{team.incident.number} {Labels.incident_label(team.incident)}<span :if={
+                    team.incident.address != ""
+                  }>, {team.incident.address}</span>
+                </p>
+                <p
+                  :if={team.leader || Team.strength(team) > 0}
+                  class="flex gap-3 truncate text-xs opacity-70"
+                >
+                  <span :if={team.leader}>{Member.display_name(team.leader)}</span>
+                  <span :if={Team.strength(team) > 0}>{Team.strength(team)} AdF</span>
+                </p>
+              </article>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section :if={@map.config.enabled} class="ers-panel max-lg:h-[60dvh]">
+        <div
+          id="screen-map"
+          phx-hook="ScreenMap"
+          phx-update="ignore"
+          class="relative z-0 min-h-0 flex-1"
+          aria-label={gettext("Map")}
+        >
+        </div>
+      </section>
+
+      <section class="ers-panel">
+        <div class="ers-panel-head">
+          <h2 class="ers-panel-title">
+            {gettext("Incidents")} <span class="ers-count">{@incident_count}</span>
+          </h2>
+        </div>
+        <div
+          id="screen-incidents"
+          phx-hook="AutoPage"
+          phx-update="stream"
+          class="ers-panel-body space-y-2 p-2.5"
+        >
+          <p id="screen-incidents-empty" class="hidden p-6 text-center opacity-60 only:block">
+            {gettext("No open incidents")}
+          </p>
+          <article
+            :for={{id, i} <- @streams.incidents}
+            id={id}
+            class={[
+              "rounded-lg border border-l-8 border-base-300 px-2.5 py-1.5",
+              Labels.priority_border(i.priority)
+            ]}
+          >
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="min-w-0 text-base leading-snug font-bold">
+                <span class="font-mono">#{i.number}</span>
+                {Labels.type_icon(i.type)} {Labels.incident_label(i)}
+              </h3>
+              <span class={[
+                "shrink-0 rounded-md px-2 py-0.5 text-xs font-bold uppercase",
+                Labels.incident_status_classes(i.status)
+              ]}>
+                {Labels.incident_status(i.status)}
+              </span>
+            </div>
+            <p class="truncate text-sm">
+              <span class="font-mono opacity-70">{Labels.clock(i.inserted_at, @tz_offset)}</span>
+              {i.address}
+              <span :if={@map.config.enabled && is_nil(i.lat)} class="opacity-60">
+                ({gettext("not on the map")})
+              </span>
+            </p>
+            <p :if={i.description != ""} class="line-clamp-1 text-sm opacity-70">
+              {i.description}
+            </p>
+            <div class="mt-1 flex flex-wrap gap-1">
+              <span
+                :for={t <- i.teams}
+                class={[
+                  "max-w-full truncate rounded-md px-1.5 py-0.5 text-xs font-semibold",
+                  Labels.team_status_classes(t.status)
+                ]}
+              >
+                {t.name}
+              </span>
+              <span
+                :if={i.teams == []}
+                class="rounded-md border border-red-600 px-1.5 py-0.5 text-xs font-semibold text-red-600 dark:text-red-400"
+              >
+                {gettext("No unit assigned")}
+              </span>
+            </div>
+          </article>
+        </div>
+      </section>
+    </div>
+  </div>
+</Layouts.app>
