@@ -26,7 +26,8 @@ defmodule EmergencyResponse.Geocoder do
     |> Req.get(
       params: [searchText: query, type: "locations", sr: "4326", limit: 8],
       receive_timeout: 8_000,
-      retry: false
+      retry: false,
+      connect_options: connect_options()
     )
     |> case do
       {:ok, %{status: 200, body: %{"results" => results}}} ->
@@ -49,7 +50,8 @@ defmodule EmergencyResponse.Geocoder do
       params: [q: query, format: "jsonv2", limit: 8],
       headers: [{"user-agent", "EmergencyResponseSystem/0.1 (self-hosted fire brigade board)"}],
       receive_timeout: 8_000,
-      retry: false
+      retry: false,
+      connect_options: connect_options()
     )
     |> case do
       {:ok, %{status: 200, body: results}} when is_list(results) ->
@@ -64,6 +66,25 @@ defmodule EmergencyResponse.Geocoder do
       {:error, reason} ->
         {:error, reason}
     end
+  end
+
+  defp connect_options,
+    do: [transport_opts: [cacerts: readable_certificates(:public_key.cacerts_get())]]
+
+  @doc """
+  The certificates Erlang can decode. A single invalid one among those of the computer
+  otherwise makes every HTTPS request crash, e.g. the one the DYMO label printer software
+  installs (its country is "USA" instead of "US").
+  """
+  def readable_certificates(certificates) do
+    Enum.filter(certificates, fn {:cert, der, _decoded} ->
+      try do
+        :public_key.der_decode(:Certificate, der)
+        true
+      rescue
+        _ -> false
+      end
+    end)
   end
 
   defp strip_tags(label), do: label |> String.replace(~r/<[^>]*>/, "") |> String.trim()
