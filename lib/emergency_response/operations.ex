@@ -287,10 +287,10 @@ defmodule EmergencyResponse.Operations do
   end
 
   @doc """
-  Fields among `changes` (made to `seen`) that somebody else has set to something
-  different in the meantime.
+  Fields among `changes` (made to the incident or team `seen`) that somebody else has
+  set to something different in the meantime.
   """
-  def conflicting_fields(%Incident{} = seen, %Incident{} = current, changes) do
+  def conflicting_fields(seen, current, changes) do
     for {field, value} <- changes,
         field != :status,
         Map.fetch!(current, field) not in [Map.fetch!(seen, field), value],
@@ -431,12 +431,27 @@ defmodule EmergencyResponse.Operations do
   @doc """
   Updates master data and, if `state` contains `:status` and/or
   `:incident_id`, the team's status and assignment.
+
+  `team` is the state the user has been looking at; changes by others since then are
+  treated as in `update_incident/4`. Two people sending a team to different incidents
+  is such a conflict.
   """
   def update_team(%Team{} = team, attrs, state, actor) do
     Repo.transact(fn ->
-      with {:ok, updated} <- team |> Team.changeset(attrs) |> Repo.update() do
-        updated = if map_size(state) > 0, do: do_team_state(updated, state, actor), else: updated
-        {:ok, updated}
+      changeset = Team.changeset(team, attrs)
+      current = get_team(team.id) || Repo.rollback(:not_found)
+      changes = Map.merge(changeset.changes, state)
+
+      cond do
+        not changeset.valid? ->
+          {:error, %{changeset | action: :update}}
+
+        conflicting_fields(team, current, changes) != [] ->
+          {:error, {:conflict, current}}
+
+        true ->
+          updated = current |> Ecto.Changeset.change(changeset.changes) |> Repo.update!()
+          {:ok, if(state == %{}, do: updated, else: do_team_state(updated, state, actor))}
       end
     end)
     |> case do

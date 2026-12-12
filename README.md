@@ -58,7 +58,7 @@ appears on all screens immediately.
   details and assigned teams. Numbered sequentially (#1, #2, …); a deleted incident's
   number is not used again until the board is reset. The button next to the filter
   switches this device to a compact list for many incidents.
-- **Several people on one incident**: an open dialog follows changes by others. If two
+- **Several people on one incident or unit**: an open dialog follows changes by others. If two
   have changed the same field, it shows the other entry before replacing it.
 - **Coordination rules** (in `EmergencyResponse.Operations`):
   assigning a team alerts it and marks the incident as assigned; a team "on site"

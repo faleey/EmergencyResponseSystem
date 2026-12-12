@@ -18,6 +18,17 @@ defmodule EmergencyResponseWeb.BoardLive.Helpers do
 
   def error_message(_), do: gettext("Could not save.")
 
+  @doc "What this user has entered themselves: the form's parameters for the changed fields."
+  def own_params(params, changes),
+    do: Map.take(params, Enum.map(Map.keys(changes), &to_string/1))
+
+  @doc """
+  This user's selection, carried over to what others have selected in the meantime:
+  what they have added and removed since `initial`, applied to `current`.
+  """
+  def merge_ids(current, initial, selected),
+    do: Enum.uniq(current ++ (selected -- initial)) -- (initial -- selected)
+
   @doc "Integer from a form or URL parameter, nil if it is none."
   def parse_int(value) when is_integer(value), do: value
 

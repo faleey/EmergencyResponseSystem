@@ -53,6 +53,46 @@ defmodule EmergencyResponseWeb.BoardComponents do
     """
   end
 
+  ## Changes by others while a dialog is open
+
+  attr :items, :list, required: true, doc: "`{field, label, the other value or nil}`"
+
+  @doc "Fields somebody else has changed as well. Sends `use_theirs` to keep the other entry."
+  def conflicts(assigns) do
+    ~H"""
+    <div
+      :if={@items != []}
+      id="conflicts"
+      role="alert"
+      class="basis-full rounded-lg border border-amber-500 bg-amber-500/10 px-3 py-2 text-sm"
+    >
+      <p class="font-semibold">
+        {gettext("Somebody else has changed this as well. Saving replaces it with your entry.")}
+      </p>
+      <ul class="max-h-32 overflow-y-auto">
+        <li
+          :for={{field, label, value} <- @items}
+          id={"conflict-#{field}"}
+          class="flex items-center gap-2"
+        >
+          <span class="min-w-0 flex-1 break-words">
+            {label}<span :if={value}>: {value}</span>
+          </span>
+          <button
+            type="button"
+            id={"use-theirs-#{field}"}
+            phx-click="use_theirs"
+            phx-value-field={field}
+            class="ers-btn-outline shrink-0"
+          >
+            {gettext("Keep theirs")}
+          </button>
+        </li>
+      </ul>
+    </div>
+    """
+  end
+
   ## Header stats
 
   attr :label, :string, required: true

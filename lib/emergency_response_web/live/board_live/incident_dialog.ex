@@ -201,7 +201,7 @@ defmodule EmergencyResponseWeb.BoardLive.IncidentDialog do
 
     params = form.params || %{}
     changes = Operations.change_incident(seen, params).changes
-    mine = Map.take(params, Enum.map(Map.keys(changes), &to_string/1))
+    mine = own_params(params, changes)
     new_conflicts = Operations.conflicting_fields(seen, current, changes)
     team_ids = Enum.map(current.teams, & &1.id)
 
@@ -215,7 +215,7 @@ defmodule EmergencyResponseWeb.BoardLive.IncidentDialog do
       form: to_form(Operations.change_incident(current, mine)),
       conflicts: Enum.uniq(socket.assigns.conflicts ++ new_conflicts),
       initial_team_ids: team_ids,
-      selected_team_ids: Enum.uniq(team_ids ++ (selected -- initial)) -- (initial -- selected)
+      selected_team_ids: merge_ids(team_ids, initial, selected)
     )
     |> then(&if(moved?, do: show_location(&1, current), else: &1))
   end
@@ -226,13 +226,16 @@ defmodule EmergencyResponseWeb.BoardLive.IncidentDialog do
   defp show_location(socket, _incident), do: push_event(socket, "picker:clear", %{})
 
   # Latitude and longitude are one thing to the user.
-  defp shown_conflicts(conflicts),
-    do: conflicts |> Enum.map(&to_string/1) |> Enum.uniq_by(&Labels.incident_field/1)
+  defp conflict_items(conflicts, incident) do
+    conflicts
+    |> Enum.map(&{to_string(&1), Labels.incident_field(to_string(&1)), their_value(incident, &1)})
+    |> Enum.uniq_by(fn {_field, label, _value} -> label end)
+  end
 
-  defp their_value(_incident, field) when field in ["lat", "lon"], do: nil
+  defp their_value(_incident, field) when field in [:lat, :lon], do: nil
 
   defp their_value(incident, field),
-    do: Labels.incident_value(field, Map.fetch!(incident, String.to_existing_atom(field)))
+    do: Labels.incident_value(to_string(field), Map.fetch!(incident, field))
 
   # "Other" unless it is hidden.
   defp default_type(types) do
@@ -490,39 +493,7 @@ defmodule EmergencyResponseWeb.BoardLive.IncidentDialog do
         </div>
 
         <div class="sticky -bottom-4 z-10 -mx-5 flex flex-wrap items-center gap-2 border-t border-base-300 bg-base-100 px-5 py-3 md:col-span-2">
-          <div
-            :if={@conflicts != []}
-            id="incident-conflicts"
-            role="alert"
-            class="basis-full rounded-lg border border-amber-500 bg-amber-500/10 px-3 py-2 text-sm"
-          >
-            <p class="font-semibold">
-              {gettext("Somebody else has changed this as well. Saving replaces it with your entry.")}
-            </p>
-            <ul class="max-h-32 overflow-y-auto">
-              <li
-                :for={field <- shown_conflicts(@conflicts)}
-                id={"conflict-#{field}"}
-                class="flex items-center gap-2"
-              >
-                <span class="min-w-0 flex-1 break-words">
-                  {Labels.incident_field(field)}<span :if={their_value(@editing, field)}>: {their_value(
-                    @editing,
-                    field
-                  )}</span>
-                </span>
-                <button
-                  type="button"
-                  id={"use-theirs-#{field}"}
-                  phx-click="use_theirs"
-                  phx-value-field={field}
-                  class="ers-btn-outline shrink-0"
-                >
-                  {gettext("Keep theirs")}
-                </button>
-              </li>
-            </ul>
-          </div>
+          <.conflicts items={conflict_items(@conflicts, @editing)} />
           <button
             type="submit"
             id="save-incident"

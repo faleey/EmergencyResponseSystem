@@ -42,7 +42,7 @@ defmodule EmergencyResponseWeb.IncidentDialogTest do
     assert has_element?(view, ~s(#incident-form input[name="incident[contact]"][value="Meier"]))
     assert has_element?(view, ~s(#incident-form input[value="Keller Schule"]))
     assert has_element?(view, ~s(#incident-form input[value="#{ctx.team.id}"][checked]))
-    refute has_element?(view, "#incident-conflicts")
+    refute has_element?(view, "#conflicts")
 
     save(view)
     saved = Operations.get_incident!(ctx.incident.id)
@@ -65,7 +65,7 @@ defmodule EmergencyResponseWeb.IncidentDialogTest do
     {:ok, _} = Operations.update_incident(ctx.incident, %{"description" => "Gas"}, nil, "Andere")
 
     view |> element("#use-theirs-description") |> render_click()
-    refute has_element?(view, "#incident-conflicts")
+    refute has_element?(view, "#conflicts")
     save(view)
     assert Operations.get_incident!(ctx.incident.id).description == "Gas"
   end

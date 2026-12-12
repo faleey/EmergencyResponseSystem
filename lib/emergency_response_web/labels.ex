@@ -61,6 +61,18 @@ defmodule EmergencyResponseWeb.Labels do
   def feedback_text(kind, note) when note in [nil, ""], do: feedback_kind(kind)
   def feedback_text(kind, note), do: "#{feedback_kind(kind)}: #{note}"
 
+  @doc "Name of a team's field, as in the dialog."
+  def team_field("name"), do: gettext("Name")
+  def team_field("kind"), do: gettext("Kind")
+  def team_field("station_id"), do: gettext("Firehouse")
+  def team_field("callsign"), do: gettext("Call sign")
+  def team_field("members"), do: gettext("Crew size (if no crew list)")
+  def team_field("phone"), do: gettext("Phone / radio")
+  def team_field("position"), do: gettext("Sort order")
+  def team_field("note"), do: gettext("Note")
+  def team_field("incident_id"), do: gettext("Incident")
+  def team_field(other), do: other
+
   def team_kind("vehicle"), do: gettext("Vehicle")
   def team_kind("group"), do: gettext("Group")
   def team_kind(other), do: other

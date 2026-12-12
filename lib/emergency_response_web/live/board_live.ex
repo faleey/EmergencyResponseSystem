@@ -27,7 +27,7 @@ defmodule EmergencyResponseWeb.BoardLive do
   @filters ~w(active done all)
   @tabs ~w(teams incidents map journal)
 
-  @incident_events ~w(validate_incident save_incident delete_incident geocode pick_location clear_location toggle_more use_theirs)
+  @incident_events ~w(validate_incident save_incident delete_incident geocode pick_location clear_location toggle_more)
   @team_events ~w(validate_team save_team delete_team toggle_crew choose_leader save_crew)
   @message_events ~w(send_message end_announcement)
   @settings_events ~w(validate_station save_station delete_station clear_station_location validate_type save_type validate_settings save_settings use_map_view reset_event)
@@ -271,6 +271,13 @@ defmodule EmergencyResponseWeb.BoardLive do
   end
 
   ## Dialog events
+
+  def handle_event("use_theirs", params, socket) do
+    case socket.assigns.live_action do
+      :index -> {:noreply, socket}
+      action -> dialog(action).handle_event("use_theirs", params, socket)
+    end
+  end
 
   def handle_event(event, params, socket) when event in @incident_events,
     do: IncidentDialog.handle_event(event, params, socket)
