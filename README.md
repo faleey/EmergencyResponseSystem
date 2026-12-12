@@ -34,8 +34,7 @@ appears on all screens immediately.
   finished" or "support needed"; these stay on the unit's card until somebody taps
   "Gesehen". "Job finished" makes the unit available again and closes the incident
   once no other unit is assigned to it; a setting leaves closing to the command post
-  instead. Without a connection to the board the page offers prepared SMS and a call
-  to the number set in the settings instead.
+  instead. Without a connection to the board the page asks them to report by radio.
 - **Messages**: the command post writes to a unit (speech bubble on its card), to
   single AdF or sends an announcement to everybody checked in. Phones show it until somebody taps
   "Verstanden"; unconfirmed messages stay on the unit's card. This only works with the

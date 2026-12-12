@@ -1373,11 +1373,6 @@ msgstr "per Telefon"
 
 #: lib/emergency_response_web/live/join_live.html.heex
 #, elixir-autogen, elixir-format
-msgid "Call the command post"
-msgstr "KP anrufen"
-
-#: lib/emergency_response_web/live/join_live.html.heex
-#, elixir-autogen, elixir-format
 msgid "Feedback to the command post"
 msgstr "Rückmeldung an den KP"
 
@@ -1398,11 +1393,6 @@ msgstr "Meldung"
 msgid "No connection to the command post"
 msgstr "Keine Verbindung zum KP"
 
-#: lib/emergency_response_web/live/board_live/settings_dialog.ex
-#, elixir-autogen, elixir-format
-msgid "Phone number of this command post, for SMS and calls from crews"
-msgstr "Telefonnummer dieses KP, für SMS und Anrufe der Einheiten"
-
 #: lib/emergency_response_web/live/join_live.ex
 #, elixir-autogen, elixir-format
 msgid "Please enter a text (1000 characters at most)."
@@ -1412,11 +1402,6 @@ msgstr "Bitte einen Text eingeben (höchstens 1000 Zeichen)."
 #, elixir-autogen, elixir-format
 msgid "Recon"
 msgstr "Erkundung"
-
-#: lib/emergency_response_web/live/join_live.html.heex
-#, elixir-autogen, elixir-format
-msgid "Report by radio."
-msgstr "Per Funk melden."
 
 #: lib/emergency_response_web/live/board_components.ex
 #, elixir-autogen, elixir-format
@@ -1894,11 +1879,6 @@ msgstr[1] "Zu viele falsche Versuche. In %{count} Minuten nochmals versuchen."
 
 #: lib/emergency_response_web/live/join_live.html.heex
 #, elixir-autogen, elixir-format
-msgid "Until it is back, report by SMS or call. Keep this page open."
-msgstr "Bis sie wieder da ist, per SMS oder Anruf melden. Diese Seite offen lassen."
-
-#: lib/emergency_response_web/live/join_live.html.heex
-#, elixir-autogen, elixir-format
 msgid "You are checked in. Show this code at the check-in or the command post once. After that you can report and confirm messages."
 msgstr "Du bist eingerückt. Zeige diesen Code einmal beim Einrücken oder im KP. Danach kannst du Meldungen senden und bestätigen."
 
@@ -2069,3 +2049,8 @@ msgstr "Standort auf der Karte geändert"
 #, elixir-autogen, elixir-format
 msgid "This person no longer exists."
 msgstr "Diese Person existiert nicht mehr."
+
+#: lib/emergency_response_web/live/join_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Report by radio until it is back. Keep this page open."
+msgstr "Bis sie wieder da ist, per Funk melden. Diese Seite offen lassen."

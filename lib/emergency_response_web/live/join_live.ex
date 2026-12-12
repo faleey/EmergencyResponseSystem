@@ -295,7 +295,6 @@ defmodule EmergencyResponseWeb.JoinLive do
     settings = Operations.get_settings()
 
     assign(socket,
-      cp_phone: settings.cp_phone,
       crew_closes_incidents: settings.crew_closes_incidents,
       map_config: MapConfig.build(settings)
     )
@@ -311,16 +310,6 @@ defmodule EmergencyResponseWeb.JoinLive do
     "https://www.google.com/maps/dir/?" <>
       URI.encode_query(%{"api" => "1", "destination" => address})
   end
-
-  # Goes over the mobile network, so it also works away from the firehouse.
-  defp sms_link(phone, member, what) do
-    incident = member.team.incident
-    job = if incident, do: " ##{incident.number} #{Labels.incident_label(incident)}", else: ""
-    body = "#{member.team.name}#{job}: #{what} (#{Member.display_name(member)})"
-    "sms:#{dial(phone)}?&body=#{URI.encode(body, &URI.char_unreserved?/1)}"
-  end
-
-  defp dial(phone), do: String.replace(phone, " ", "")
 
   defp reset_search(socket), do: assign(socket, search: "", results: [], register_form: nil)
 

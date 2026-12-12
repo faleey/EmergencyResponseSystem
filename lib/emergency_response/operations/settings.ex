@@ -21,7 +21,6 @@ defmodule EmergencyResponse.Operations.Settings do
     field :map_lon, :float, default: 8.23
     field :map_zoom, :integer, default: 8
     field :geocoder, :string, default: "geoadmin"
-    field :cp_phone, :string, default: ""
     # Whether "job finished" on a crew's phone closes the incident right away.
     field :crew_closes_incidents, :boolean, default: true
 
@@ -45,13 +44,10 @@ defmodule EmergencyResponse.Operations.Settings do
         :map_lon,
         :map_zoom,
         :geocoder,
-        :cp_phone,
         :crew_closes_incidents
       ],
       empty_values: []
     )
-    |> update_change(:cp_phone, &String.trim/1)
-    |> validate_format(:cp_phone, ~r/^(\+?[0-9][0-9 ]{2,24})?$/)
     |> validate_length(:event_name, max: 120)
     |> validate_inclusion(:map_base, @map_bases)
     |> validate_inclusion(:geocoder, @geocoders)

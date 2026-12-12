@@ -284,40 +284,9 @@
           class="join-offline rounded-2xl border-2 border-amber-500 bg-base-100 p-5"
         >
           <h2 class="font-bold">{gettext("No connection to the command post")}</h2>
-          <%= if @cp_phone != "" do %>
-            <p class="mt-1 mb-3 text-sm opacity-70">
-              {gettext("Until it is back, report by SMS or call. Keep this page open.")}
-            </p>
-            <div class="grid grid-cols-2 gap-2">
-              <a
-                :for={
-                  what <-
-                    if(@member.team.incident,
-                      do: [
-                        Labels.team_status("en_route"),
-                        Labels.team_status("on_site"),
-                        Labels.feedback_kind("finished"),
-                        Labels.feedback_kind("support")
-                      ],
-                      else: [Labels.feedback_kind("message")]
-                    )
-                }
-                href={sms_link(@cp_phone, @member, what)}
-                class="rounded-xl bg-base-200 px-3 py-3.5 text-center font-semibold active:scale-[0.97]"
-              >
-                SMS: {what}
-              </a>
-              <a
-                id="call-cp"
-                href={"tel:#{dial(@cp_phone)}"}
-                class="col-span-2 rounded-xl bg-red-600 px-3 py-3.5 text-center font-semibold text-white active:scale-[0.97]"
-              >
-                {gettext("Call the command post")}
-              </a>
-            </div>
-          <% else %>
-            <p class="mt-1 text-sm">{gettext("Report by radio.")}</p>
-          <% end %>
+          <p class="mt-1 text-sm">
+            {gettext("Report by radio until it is back. Keep this page open.")}
+          </p>
         </section>
 
         <button

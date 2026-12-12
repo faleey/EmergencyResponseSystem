@@ -112,17 +112,8 @@ defmodule EmergencyResponseWeb.FeedbackTest do
     assert {:error, :no_team} = Messaging.crew_feedback(ctx.member, "support")
   end
 
-  test "offline buttons are prepared with the command post's number", ctx do
-    {:ok, _} =
-      Operations.update_settings(
-        Operations.get_settings(),
-        %{"cp_phone" => "+41 79 123 45 67"},
-        "t"
-      )
-
-    view = phone(ctx)
-    assert has_element?(view, ~s(#call-cp[href="tel:+41791234567"]))
-    assert has_element?(view, ~s(#join-offline a[href^="sms:+41791234567?&body=5%20MZF"]))
+  test "the notice for a lost connection is ready on the page", ctx do
+    assert has_element?(phone(ctx), "#join-offline")
   end
 
   test "the phone shows the assigned incident on a map once it has a position", ctx do

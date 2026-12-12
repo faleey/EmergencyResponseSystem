@@ -430,12 +430,6 @@ defmodule EmergencyResponseWeb.BoardLive.SettingsDialog do
         />
 
         <.input
-          field={@form[:cp_phone]}
-          type="tel"
-          label={gettext("Phone number of this command post, for SMS and calls from crews")}
-          placeholder="+41 79 123 45 67"
-        />
-        <.input
           field={@form[:crew_closes_incidents]}
           type="checkbox"
           label={gettext("\"Job finished\" on a crew's phone closes the incident")}

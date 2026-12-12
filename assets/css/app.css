@@ -217,8 +217,7 @@ select.ers-tap { height: 2.75rem; }
   .ers-pulse, .ers-fade-in, .ers-pop-in { animation: none; }
 }
 
-/* Crew phone: SMS/call buttons replace the direct feedback while the
-   phone is out of the firehouse Wi-Fi. */
+/* Crew phone: a notice replaces the feedback buttons while there is no connection. */
 .join-offline { display: none; }
 .phx-client-error .join-offline { display: block; }
 .phx-client-error .join-online { display: none; }
