@@ -286,29 +286,23 @@ defmodule EmergencyResponseWeb.BoardLive.SettingsDialog do
           </div>
         </div>
         <div class="flex items-center gap-2 border-t border-base-300 pt-4">
-          <button
-            type="submit"
-            id="save-station"
-            class="rounded-lg bg-red-600 px-5 py-2 font-semibold text-white shadow-sm transition hover:bg-red-700 active:scale-95"
-          >
+          <.button type="submit" id="save-station">
             {gettext("Save")}
-          </button>
-          <.link
-            patch={~p"/settings"}
-            class="rounded-lg px-4 py-2 font-medium transition hover:bg-base-200"
-          >
+          </.button>
+          <.button patch={~p"/settings"} variant="quiet">
             {gettext("Cancel")}
-          </.link>
-          <button
+          </.button>
+          <.button
             :if={@live_action == :edit_station}
             type="button"
             id="delete-station"
             phx-click="delete_station"
             data-confirm={gettext("Remove this firehouse? Its units are kept without firehouse.")}
-            class="ml-auto rounded-lg px-3 py-2 text-sm font-medium text-red-600 transition hover:bg-red-600/10"
+            variant="danger"
+            class="ml-auto"
           >
             <.icon name="hero-trash-micro" class="size-4" /> {gettext("Remove")}
-          </button>
+          </.button>
         </div>
       </.form>
     </.modal>
@@ -359,19 +353,12 @@ defmodule EmergencyResponseWeb.BoardLive.SettingsDialog do
           label={gettext("Can be chosen for new incidents")}
         />
         <div class="mt-2 flex items-center gap-2 border-t border-base-300 pt-4">
-          <button
-            type="submit"
-            id="save-type"
-            class="rounded-lg bg-red-600 px-5 py-2 font-semibold text-white shadow-sm transition hover:bg-red-700 active:scale-95"
-          >
+          <.button type="submit" id="save-type">
             {gettext("Save")}
-          </button>
-          <.link
-            patch={~p"/settings"}
-            class="rounded-lg px-4 py-2 font-medium transition hover:bg-base-200"
-          >
+          </.button>
+          <.button patch={~p"/settings"} variant="quiet">
             {gettext("Cancel")}
-          </.link>
+          </.button>
         </div>
       </.form>
     </.modal>
@@ -522,16 +509,12 @@ defmodule EmergencyResponseWeb.BoardLive.SettingsDialog do
         />
 
         <div class="mt-2 flex gap-2 border-t border-base-300 pt-4">
-          <button
-            type="submit"
-            id="save-settings"
-            class="rounded-lg bg-red-600 px-5 py-2 font-semibold text-white shadow-sm transition hover:bg-red-700 active:scale-95"
-          >
+          <.button type="submit" id="save-settings">
             {gettext("Save")}
-          </button>
-          <.link patch={~p"/"} class="rounded-lg px-4 py-2 font-medium transition hover:bg-base-200">
+          </.button>
+          <.button patch={~p"/"} variant="quiet">
             {gettext("Cancel")}
-          </.link>
+          </.button>
         </div>
       </.form>
 

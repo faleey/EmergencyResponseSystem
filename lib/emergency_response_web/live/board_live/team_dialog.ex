@@ -408,34 +408,30 @@ defmodule EmergencyResponseWeb.BoardLive.TeamDialog do
 
         <div class="mt-2 flex flex-wrap items-center gap-2 border-t border-base-300 pt-4">
           <.conflicts items={conflict_items(@conflicts, @editing)} />
-          <button
-            type="submit"
-            id="save-team"
-            phx-disable-with={gettext("Saving…")}
-            class="rounded-lg bg-red-600 px-5 py-2 font-semibold text-white shadow-sm transition hover:bg-red-700 active:scale-95"
-          >
+          <.button type="submit" id="save-team" phx-disable-with={gettext("Saving…")}>
             {gettext("Save")}
-          </button>
-          <.link patch={~p"/"} class="rounded-lg px-4 py-2 font-medium transition hover:bg-base-200">
+          </.button>
+          <.button patch={~p"/"} variant="quiet">
             {gettext("Cancel")}
-          </.link>
-          <.link
+          </.button>
+          <.button
             :if={@live_action == :edit_team}
             patch={~p"/teams/#{@editing.id}/crew"}
-            class="rounded-lg px-4 py-2 font-medium transition hover:bg-base-200"
+            variant="quiet"
           >
             <.icon name="hero-users-micro" class="size-4" /> {gettext("Crew")}
-          </.link>
-          <button
+          </.button>
+          <.button
             :if={@live_action == :edit_team}
             type="button"
             id="delete-team"
             phx-click="delete_team"
             data-confirm={gettext("Remove this team?")}
-            class="ml-auto rounded-lg px-3 py-2 text-sm font-medium text-red-600 transition hover:bg-red-600/10"
+            variant="danger"
+            class="ml-auto"
           >
             <.icon name="hero-trash-micro" class="size-4" /> {gettext("Remove")}
-          </button>
+          </.button>
         </div>
       </.form>
     </.modal>
@@ -525,17 +521,12 @@ defmodule EmergencyResponseWeb.BoardLive.TeamDialog do
         />
       </form>
       <div class="mt-4 flex items-center gap-2 border-t border-base-300 pt-4">
-        <button
-          type="button"
-          id="save-crew"
-          phx-click="save_crew"
-          class="rounded-lg bg-red-600 px-5 py-2 font-semibold text-white shadow-sm transition hover:bg-red-700 active:scale-95"
-        >
+        <.button type="button" id="save-crew" phx-click="save_crew">
           {gettext("Save")} ({length(@crew_ids)})
-        </button>
-        <.link patch={~p"/"} class="rounded-lg px-4 py-2 font-medium transition hover:bg-base-200">
+        </.button>
+        <.button patch={~p"/"} variant="quiet">
           {gettext("Cancel")}
-        </.link>
+        </.button>
       </div>
     </.modal>
     """

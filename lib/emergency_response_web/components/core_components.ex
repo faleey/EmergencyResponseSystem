@@ -86,27 +86,37 @@ defmodule EmergencyResponseWeb.CoreComponents do
     """
   end
 
+  @button_variants %{
+    "primary" =>
+      "rounded-lg bg-red-600 px-5 py-2 font-semibold text-white shadow-sm transition hover:bg-red-700 active:scale-95",
+    "large" =>
+      "w-full rounded-lg bg-red-600 px-4 py-3 font-semibold text-white transition hover:bg-red-700 active:scale-[0.98]",
+    "quiet" => "rounded-lg px-4 py-2 font-medium transition hover:bg-base-200",
+    "danger" =>
+      "rounded-lg px-3 py-2 text-sm font-medium text-red-600 transition hover:bg-red-600/10"
+  }
+
   @doc """
-  Renders a button with navigation support.
+  Renders a button, or a link that looks like one if it has a destination.
+
+  The variants are `primary` (save, send), `large` (the only button of a page), `quiet`
+  (cancel) and `danger` (delete). `class` adds to the variant, e.g. for its position.
 
   ## Examples
 
-      <.button>Send!</.button>
-      <.button phx-click="go" variant="primary">Send!</.button>
-      <.button navigate={~p"/"}>Home</.button>
+      <.button type="submit">Save</.button>
+      <.button patch={~p"/"} variant="quiet">Cancel</.button>
+      <.button type="button" variant="danger" class="ml-auto" phx-click="delete">Delete</.button>
   """
-  attr :rest, :global, include: ~w(href navigate patch method download name value disabled)
-  attr :class, :any
-  attr :variant, :string, values: ~w(primary)
+  attr :rest, :global,
+    include: ~w(href navigate patch method download name value disabled type form)
+
+  attr :class, :any, default: nil
+  attr :variant, :string, default: "primary", values: ~w(primary large quiet danger)
   slot :inner_block, required: true
 
   def button(%{rest: rest} = assigns) do
-    variants = %{"primary" => "btn-primary", nil => "btn-primary btn-soft"}
-
-    assigns =
-      assign_new(assigns, :class, fn ->
-        ["btn", Map.fetch!(variants, assigns[:variant])]
-      end)
+    assigns = assign(assigns, :class, [@button_variants[assigns.variant], assigns.class])
 
     if rest[:href] || rest[:navigate] || rest[:patch] do
       ~H"""

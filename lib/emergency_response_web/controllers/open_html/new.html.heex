@@ -43,12 +43,9 @@
           </span>
         </label>
         <p :if={@error} id="open-error" class="text-sm font-medium text-red-600">{@error}</p>
-        <button
-          type="submit"
-          class="w-full rounded-lg bg-red-600 px-4 py-3 font-semibold text-white transition hover:bg-red-700 active:scale-[0.98]"
-        >
+        <.button type="submit" variant="large">
           {gettext("Create board")}
-        </button>
+        </.button>
       </form>
       <.link href={~p"/login"} class="block text-center text-sm opacity-70 hover:underline">
         {gettext("Join an existing board")}

@@ -538,18 +538,13 @@ defmodule EmergencyResponseWeb.BoardLive.IncidentDialog do
 
         <div class="sticky -bottom-4 z-10 -mx-5 flex flex-wrap items-center gap-2 border-t border-base-300 bg-base-100 px-5 py-3 md:col-span-2">
           <.conflicts items={conflict_items(@conflicts, @editing)} />
-          <button
-            type="submit"
-            id="save-incident"
-            phx-disable-with={gettext("Saving…")}
-            class="rounded-lg bg-red-600 px-5 py-2 font-semibold text-white shadow-sm transition hover:bg-red-700 active:scale-95"
-          >
+          <.button type="submit" id="save-incident" phx-disable-with={gettext("Saving…")}>
             {gettext("Save")}
-          </button>
-          <.link patch={~p"/"} class="rounded-lg px-4 py-2 font-medium transition hover:bg-base-200">
+          </.button>
+          <.button patch={~p"/"} variant="quiet">
             {gettext("Cancel")}
-          </.link>
-          <button
+          </.button>
+          <.button
             :if={@live_action == :edit_incident}
             type="button"
             id="delete-incident"
@@ -557,10 +552,11 @@ defmodule EmergencyResponseWeb.BoardLive.IncidentDialog do
             data-confirm={
               gettext("Delete this incident? Closing it is usually better – it keeps it in the list.")
             }
-            class="ml-auto rounded-lg px-3 py-2 text-sm font-medium text-red-600 transition hover:bg-red-600/10"
+            variant="danger"
+            class="ml-auto"
           >
             <.icon name="hero-trash-micro" class="size-4" /> {gettext("Delete")}
-          </button>
+          </.button>
         </div>
       </.form>
 
