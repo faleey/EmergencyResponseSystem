@@ -21,6 +21,7 @@ defmodule EmergencyResponseWeb.BoardData do
     end
   end
 
+  @doc "Incidents with a position, in the given order: the map expects the most urgent first."
   def incident_markers(incidents) do
     for %Incident{lat: lat, lon: lon} = i <- incidents, lat != nil and lon != nil do
       %{
@@ -29,6 +30,7 @@ defmodule EmergencyResponseWeb.BoardData do
         lat: lat,
         lon: lon,
         title: Labels.incident_label(i),
+        icon: Labels.type_icon(i.type),
         type: "#{Labels.type_icon(i.type)} #{Labels.incident_type(i.type)}",
         address: i.address,
         status: Labels.incident_status(i.status),

@@ -124,7 +124,11 @@ defmodule EmergencyResponseWeb.FeedbackTest do
     {:ok, _} =
       Operations.update_incident(ctx.incident, %{"lat" => 46.95, "lon" => 7.45}, nil, "t")
 
-    assert has_element?(view, ~s([phx-hook="JobMap"][data-lat="46.95"][data-lon="7.45"]))
+    assert has_element?(
+             view,
+             ~s([phx-hook="JobMap"][data-lat="46.95"][data-lon="7.45"][data-icon])
+           )
+
     assert has_element?(view, ~s(#job-navigation[href$="destination=46.95,7.45"]))
   end
 

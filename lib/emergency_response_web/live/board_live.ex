@@ -339,8 +339,15 @@ defmodule EmergencyResponseWeb.BoardLive do
     }
   end
 
-  defp map_labels,
-    do: %{open: gettext("Open"), teams: gettext("Teams"), station: gettext("Firehouse")}
+  defp map_labels do
+    %{
+      open: gettext("Open incident"),
+      teams: gettext("Teams"),
+      station: gettext("Firehouse"),
+      incidents: gettext("Incidents"),
+      show_all: gettext("Show all incidents")
+    }
+  end
 
   defp with_team(socket, id, fun) do
     case id |> parse_int() |> Operations.get_team() do

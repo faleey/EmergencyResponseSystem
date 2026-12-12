@@ -347,6 +347,7 @@ msgstr ""
 msgid "Incident #%{number} saved"
 msgstr ""
 
+#: lib/emergency_response_web/live/board_live.ex
 #: lib/emergency_response_web/live/board_live.html.heex
 #: lib/emergency_response_web/live/print_live.html.heex
 #: lib/emergency_response_web/live/screen_live.html.heex
@@ -519,7 +520,6 @@ msgid "On site"
 msgstr ""
 
 #: lib/emergency_response_web/labels.ex
-#: lib/emergency_response_web/live/board_live.ex
 #, elixir-autogen, elixir-format
 msgid "Open"
 msgstr ""
@@ -530,6 +530,7 @@ msgid "Open board"
 msgstr ""
 
 #: lib/emergency_response_web/live/board_components.ex
+#: lib/emergency_response_web/live/board_live.ex
 #, elixir-autogen, elixir-format
 msgid "Open incident"
 msgstr ""
@@ -2053,4 +2054,9 @@ msgstr ""
 #: lib/emergency_response_web/live/join_live.html.heex
 #, elixir-autogen, elixir-format
 msgid "Report by radio until it is back. Keep this page open."
+msgstr ""
+
+#: lib/emergency_response_web/live/board_live.ex
+#, elixir-autogen, elixir-format
+msgid "Show all incidents"
 msgstr ""

@@ -347,6 +347,7 @@ msgstr "Einsatz #%{number} erfasst: %{title}"
 msgid "Incident #%{number} saved"
 msgstr "Einsatz #%{number} gespeichert"
 
+#: lib/emergency_response_web/live/board_live.ex
 #: lib/emergency_response_web/live/board_live.html.heex
 #: lib/emergency_response_web/live/print_live.html.heex
 #: lib/emergency_response_web/live/screen_live.html.heex
@@ -519,7 +520,6 @@ msgid "On site"
 msgstr "Vor Ort"
 
 #: lib/emergency_response_web/labels.ex
-#: lib/emergency_response_web/live/board_live.ex
 #, elixir-autogen, elixir-format
 msgid "Open"
 msgstr "Offen"
@@ -530,6 +530,7 @@ msgid "Open board"
 msgstr "Lage öffnen"
 
 #: lib/emergency_response_web/live/board_components.ex
+#: lib/emergency_response_web/live/board_live.ex
 #, elixir-autogen, elixir-format
 msgid "Open incident"
 msgstr "Einsatz öffnen"
@@ -2054,3 +2055,8 @@ msgstr "Diese Person existiert nicht mehr."
 #, elixir-autogen, elixir-format
 msgid "Report by radio until it is back. Keep this page open."
 msgstr "Bis sie wieder da ist, per Funk melden. Diese Seite offen lassen."
+
+#: lib/emergency_response_web/live/board_live.ex
+#, elixir-autogen, elixir-format
+msgid "Show all incidents"
+msgstr "Alle Einsätze zeigen"

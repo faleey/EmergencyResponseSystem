@@ -34,14 +34,43 @@ const watchSize = (hook) => {
   hook.resizeObserver.observe(hook.el)
 }
 
+// What kind of incident, in a ring coloured by priority, with its number.
+const pinHtml = (m) =>
+  `<div class="ers-pin${m.done ? " ers-pin-done" : ""}" style="--pin:${escapeHtml(m.color)}"><span>${escapeHtml(m.icon)}</span></div>` +
+  `<b class="ers-pin-number">${escapeHtml(m.number)}</b>`
+
 const incidentIcon = (m) =>
   L.divIcon({
     className: "ers-marker",
-    html: `<div class="ers-pin${m.done ? " ers-pin-done" : ""}" style="--pin:${escapeHtml(m.color)}"><span>${escapeHtml(m.number)}</span></div>`,
-    iconSize: [32, 32],
-    iconAnchor: [16, 16],
-    popupAnchor: [0, -16],
+    html: pinHtml(m),
+    iconSize: [36, 36],
+    iconAnchor: [18, 40],
+    popupAnchor: [0, -38],
   })
+
+// Several incidents too close to each other for a pin each, in the most urgent one's colour.
+const groupHtml = (group) =>
+  `<div class="ers-group" style="--pin:${escapeHtml(group[0].color)}">${group.length}</div>`
+
+const groupIcon = (group) =>
+  L.divIcon({className: "ers-marker", html: groupHtml(group), iconSize: [42, 42], iconAnchor: [21, 21], popupAnchor: [0, -20]})
+
+// Incidents come most urgent first. Each one joins the first group within `distance`
+// pixels, so a group stands where its most urgent incident is, and groups never overlap.
+const groupIncidents = (map, incidents, distance, zoom = map.getZoom()) => {
+  const groups = []
+  for (const m of incidents) {
+    const at = map.project([m.lat, m.lon], zoom)
+    const near = groups.find((g) => g.done === !!m.done && g.at.distanceTo(at) < distance)
+    if (near) near.incidents.push(m)
+    else groups.push({at, done: !!m.done, incidents: [m]})
+  }
+  return groups.map((g) => g.incidents)
+}
+
+const GROUP_DISTANCE = 44
+// From here on zooming in further does not help to tell neighbours apart.
+const CLOSEST_ZOOM = 18
 
 const stationIcon = (s) =>
   L.divIcon({
@@ -61,16 +90,39 @@ const popupHtml = (m, labels) => `
     <button type="button" class="ers-popup-btn" data-open-incident="${escapeHtml(m.id)}">${escapeHtml(labels.open)}</button>
   </div>`
 
+const groupPopupHtml = (group, labels) => `
+  <div class="ers-popup">
+    <div class="ers-popup-head">${group.length} ${escapeHtml(labels.incidents)}</div>
+    ${group
+      .map(
+        (m) => `<button type="button" class="ers-popup-row" style="--pin:${escapeHtml(m.color)}" data-open-incident="${escapeHtml(m.id)}">
+          <strong>#${escapeHtml(m.number)}</strong> ${escapeHtml(m.icon)} ${escapeHtml(m.title)}</button>`,
+      )
+      .join("")}
+  </div>`
+
+// Shows all open incidents and follows new ones, until somebody moves the map.
 export const OpsMap = {
   mounted() {
-    this.markers = new Map()
-    this.markerKeys = new Map()
+    this.incidents = []
+    this.shown = new Map()
     this.layers = []
     this.layerKey = null
-    this.labels = {open: "Open", teams: "Teams"}
+    this.labels = {}
+    this.following = true
     this.map = L.map(this.el, {zoomSnap: 0.5})
-    watchSize(this)
 
+    // The map has no size while its tab is hidden on a phone.
+    this.resizeObserver = new ResizeObserver(() => {
+      this.map.invalidateSize()
+      this.follow()
+    })
+    this.resizeObserver.observe(this.el)
+
+    this.map.on("movestart zoomstart", () => {
+      if (!this.fitting) this.setFollowing(false)
+    })
+    this.map.on("zoomend", () => this.drawIncidents())
     this.map.on(
       "moveend",
       debounce(() => {
@@ -90,43 +142,120 @@ export const OpsMap = {
   },
 
   update({config, markers, stations, labels}) {
-    if (labels) this.labels = labels
+    this.labels = labels
+    this.incidents = markers
     this.applyConfig(config)
+    this.addShowAll()
     this.updateStations(stations || [])
+    this.drawIncidents()
 
-    const seen = new Set()
-    for (const m of markers) {
-      seen.add(m.id)
-      const key = JSON.stringify(m)
-      let marker = this.markers.get(m.id)
-      if (!marker) {
-        marker = L.marker([m.lat, m.lon], {icon: incidentIcon(m), zIndexOffset: m.done ? -1000 : 0})
-          .bindPopup(popupHtml(m, this.labels))
-          .addTo(this.map)
-        this.markers.set(m.id, marker)
-      } else if (this.markerKeys.get(m.id) !== key) {
-        marker.setLatLng([m.lat, m.lon])
-        marker.setIcon(incidentIcon(m))
-        marker.setZIndexOffset(m.done ? -1000 : 0)
-        marker.setPopupContent(popupHtml(m, this.labels))
-      }
-      this.markerKeys.set(m.id, key)
+    const placesKey = JSON.stringify(markers.map((m) => [m.lat, m.lon, m.done]))
+    if (placesKey !== this.placesKey) {
+      this.placesKey = placesKey
+      this.follow()
     }
+  },
 
-    for (const [id, marker] of this.markers) {
+  // Only what has changed is replaced, so that an open popup stays open.
+  drawIncidents() {
+    const groups = groupIncidents(this.map, this.incidents, GROUP_DISTANCE)
+    const seen = new Set()
+    groups.forEach((group, i) => {
+      const id = group.map((m) => m.id).join("-")
+      const key = JSON.stringify(group)
+      seen.add(id)
+      let shown = this.shown.get(id)
+      if (!shown) {
+        shown = {group, marker: L.marker([group[0].lat, group[0].lon], {icon: groupIcon(group)}).addTo(this.map)}
+        shown.marker.on("click", () => this.separate(shown.group))
+        this.shown.set(id, shown)
+      }
+      const {marker} = shown
+      marker.setZIndexOffset((groups.length - i) * 1000)
+      if (shown.key === key) return
+      shown.key = key
+      shown.group = group
+      marker.setLatLng([group[0].lat, group[0].lon])
+      if (group.length === 1) {
+        marker.setIcon(incidentIcon(group[0]))
+        this.setPopup(marker, popupHtml(group[0], this.labels))
+      } else {
+        marker.setIcon(groupIcon(group))
+        if (!this.separable(group)) this.setPopup(marker, groupPopupHtml(group, this.labels))
+      }
+    })
+
+    for (const [id, {marker}] of this.shown) {
       if (!seen.has(id)) {
         marker.remove()
-        this.markers.delete(id)
-        this.markerKeys.delete(id)
+        this.shown.delete(id)
       }
     }
+  },
 
-    // On first load, show all incidents if there are any.
-    if (!this.fitted && markers.length > 0) {
-      this.fitted = true
-      const bounds = L.latLngBounds(markers.map((m) => [m.lat, m.lon]))
-      this.map.fitBounds(bounds.pad(0.2), {maxZoom: 16})
+  setPopup(marker, html) {
+    if (marker.getPopup()) marker.setPopupContent(html)
+    else marker.bindPopup(html, {maxHeight: 260})
+  },
+
+  separable(group) {
+    return groupIncidents(this.map, group, GROUP_DISTANCE, CLOSEST_ZOOM).length > 1
+  },
+
+  // Zooms in on a group until it falls apart.
+  separate(group) {
+    if (group.length === 1 || !this.separable(group)) return
+    this.setFollowing(false)
+    const bounds = L.latLngBounds(group.map((m) => [m.lat, m.lon]))
+    let zoom = Math.min(this.map.getBoundsZoom(bounds.pad(0.2)), CLOSEST_ZOOM)
+    while (zoom < CLOSEST_ZOOM && groupIncidents(this.map, group, GROUP_DISTANCE, zoom).length === 1) zoom += 0.5
+    this.map.setView(bounds.getCenter(), zoom)
+  },
+
+  setFollowing(following) {
+    this.following = following
+    this.showAll?.classList.toggle("ers-show-all-on", following)
+  },
+
+  follow() {
+    const {x, y} = this.map.getSize()
+    if (!this.following || !this.viewSet || !x || !y) return
+    const open = this.incidents.filter((m) => !m.done)
+    const places = open.length ? open : this.incidents
+    if (!places.length) return
+    this.fitting = true
+    // Room for the pins, which stand above their place
+    this.map.fitBounds(L.latLngBounds(places.map((m) => [m.lat, m.lon])), {
+      paddingTopLeft: [30, 50],
+      paddingBottomRight: [30, 25],
+      maxZoom: 16,
+      animate: false,
+    })
+    this.fitting = false
+  },
+
+  addShowAll() {
+    if (this.showAll) return
+    const control = L.control({position: "topleft"})
+    control.onAdd = () => {
+      const bar = L.DomUtil.create("div", "leaflet-bar")
+      const button = L.DomUtil.create("button", "ers-show-all", bar)
+      button.type = "button"
+      button.id = "map-show-all"
+      button.title = this.labels.show_all
+      button.setAttribute("aria-label", this.labels.show_all)
+      button.innerHTML = `<span class="hero-arrows-pointing-out size-4"></span>`
+      L.DomEvent.disableClickPropagation(bar)
+      button.addEventListener("click", () => {
+        this.map.closePopup()
+        this.setFollowing(true)
+        this.follow()
+      })
+      this.showAll = button
+      return bar
     }
+    control.addTo(this.map)
+    this.setFollowing(this.following)
   },
 
   updateStations(stations) {
@@ -146,8 +275,10 @@ export const OpsMap = {
   applyConfig(config) {
     const key = JSON.stringify([config.base, config.overlay])
     if (!this.viewSet) {
-      this.viewSet = true
+      this.fitting = true
       this.map.setView(config.center, config.zoom)
+      this.fitting = false
+      this.viewSet = true
     }
     if (key === this.layerKey) return
     this.layerKey = key
@@ -156,11 +287,14 @@ export const OpsMap = {
   },
 
   focus(id) {
-    const marker = this.markers.get(id)
-    if (!marker) return
+    const m = this.incidents.find((m) => m.id === id)
+    if (!m) return
+    const shown = () => [...this.shown.values()].find(({group}) => group.some((g) => g.id === id))
+    this.setFollowing(false)
     this.map.invalidateSize()
-    this.map.setView(marker.getLatLng(), Math.max(this.map.getZoom(), 16))
-    marker.openPopup()
+    this.map.setView([m.lat, m.lon], Math.max(this.map.getZoom(), 16), {animate: false})
+    if (shown().group.length > 1) this.map.setView([m.lat, m.lon], CLOSEST_ZOOM, {animate: false})
+    shown().marker.openPopup()
   },
 
   destroyed() {
@@ -238,11 +372,11 @@ export const LocationPicker = {
 // element id contains the position, so a new job or place mounts a new map.
 export const JobMap = {
   mounted() {
-    const {config, lat, lon, color, number} = this.el.dataset
+    const {config, lat, lon, color, number, icon} = this.el.dataset
     const at = [parseFloat(lat), parseFloat(lon)]
     this.map = L.map(this.el, {zoomSnap: 0.5}).setView(at, 16)
     addLayers(this.map, JSON.parse(config))
-    L.marker(at, {icon: incidentIcon({number, color, done: false}), interactive: false}).addTo(this.map)
+    L.marker(at, {icon: incidentIcon({number, color, icon, done: false}), interactive: false}).addTo(this.map)
     watchSize(this)
   },
   destroyed() {
@@ -253,8 +387,12 @@ export const JobMap = {
 
 // Map on the big screen: incidents with the units assigned to them, and
 // firehouses with their available units. Zooms so that everything is visible.
+const MAX_UNITS = 4
 const unitChips = (units) =>
-  units.map((u) => `<span class="tv-unit" style="--unit:${escapeHtml(u.color)}">${escapeHtml(u.name)}</span>`).join("")
+  units
+    .slice(0, MAX_UNITS)
+    .map((u) => `<span class="tv-unit" style="--unit:${escapeHtml(u.color)}">${escapeHtml(u.name)}</span>`)
+    .join("") + (units.length > MAX_UNITS ? `<span class="tv-unit">+${units.length - MAX_UNITS}</span>` : "")
 
 const screenIcon = (head, units) =>
   L.divIcon({
@@ -267,6 +405,7 @@ export const ScreenMap = {
   mounted() {
     this.map = L.map(this.el, {zoomSnap: 0.25, zoomControl: false})
     this.markers = L.layerGroup().addTo(this.map)
+    this.map.on("zoomend", () => this.draw())
     this.resizeObserver = new ResizeObserver(() => {
       this.map.invalidateSize()
       this.fit()
@@ -290,15 +429,9 @@ export const ScreenMap = {
     const markerKey = JSON.stringify([incidents, stations])
     if (markerKey !== this.markerKey) {
       this.markerKey = markerKey
-      this.markers.clearLayers()
-      for (const s of stations) {
-        const head = `<div class="ers-station">${escapeHtml(s.short || s.name.slice(0, 2))}</div>`
-        L.marker([s.lat, s.lon], {icon: screenIcon(head, s.teams), zIndexOffset: -500, interactive: false}).addTo(this.markers)
-      }
-      for (const m of incidents) {
-        const head = `<div class="ers-pin" style="--pin:${escapeHtml(m.color)}"><span>${escapeHtml(m.number)}</span></div>`
-        L.marker([m.lat, m.lon], {icon: screenIcon(head, m.teams), interactive: false}).addTo(this.markers)
-      }
+      this.incidents = incidents
+      this.stations = stations
+      this.draw()
     }
 
     // Only when places change, so somebody can move the map in between.
@@ -308,6 +441,24 @@ export const ScreenMap = {
       this.placesKey = placesKey
       this.fit()
     }
+  },
+
+  draw() {
+    if (!this.incidents) return
+    this.markers.clearLayers()
+    for (const s of this.stations) {
+      const head = `<div class="ers-station">${escapeHtml(s.short || s.name.slice(0, 2))}</div>`
+      L.marker([s.lat, s.lon], {icon: screenIcon(head, s.teams), zIndexOffset: -500, interactive: false}).addTo(this.markers)
+    }
+    // The page is scaled to the TV, and so are the pins.
+    const distance = 3 * parseFloat(getComputedStyle(document.documentElement).fontSize)
+    const groups = groupIncidents(this.map, this.incidents, distance)
+    groups.forEach((group, i) => {
+      const [m] = group
+      const head = group.length > 1 ? groupHtml(group) : `<div class="tv-pin">${pinHtml(m)}</div>`
+      const icon = screenIcon(head, group.flatMap((m) => m.teams))
+      L.marker([m.lat, m.lon], {icon, zIndexOffset: (groups.length - i) * 1000, interactive: false}).addTo(this.markers)
+    })
   },
 
   fit() {

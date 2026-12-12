@@ -65,6 +65,9 @@ appears on all screens immediately.
 - **Map** (Leaflet) with swisstopo national map (colour/grey), SWISSIMAGE,
   OpenStreetMap or any XYZ tile URL, plus an optional overlay (e.g. a hazard map
   layer from map.geo.admin.ch). Address search via geo.admin.ch or Nominatim.
+  Pins show the type of incident in a ring coloured by priority, with its number. Close
+  ones are grouped in the colour of the most urgent; tap a group to take it apart. The map
+  follows new incidents until somebody moves it, the button below the zoom resumes that.
 - **German / English** UI and light/dark theme (settings → "This device").
 - Optional **access PIN** for all devices.
 - Mobile layout with bottom tabs.

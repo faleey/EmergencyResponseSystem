@@ -46,7 +46,7 @@ defmodule EmergencyResponseWeb.ScreenLiveTest do
     incident(%{"lat" => 46.95, "lon" => 7.45}, [team.id])
 
     assert_push_event view, "screen:map", %{
-      incidents: [%{lat: 46.95, teams: [%{name: "4 PTF"}]}],
+      incidents: [%{lat: 46.95, icon: "🌳", teams: [%{name: "4 PTF"}]}],
       stations: [%{teams: []}]
     }
   end

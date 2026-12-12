@@ -150,6 +150,7 @@
                 data-lon={@member.team.incident.lon}
                 data-number={@member.team.incident.number}
                 data-color={Labels.priority_color(@member.team.incident.priority)}
+                data-icon={Labels.type_icon(@member.team.incident.type)}
                 aria-label={gettext("Map")}
                 class="relative z-0 mt-3 h-64 w-full overflow-hidden rounded-xl border border-base-300"
               >
