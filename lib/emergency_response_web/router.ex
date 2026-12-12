@@ -25,6 +25,8 @@ defmodule EmergencyResponseWeb.Router do
     get "/login", PinController, :new
     post "/login", PinController, :create
     delete "/logout", PinController, :delete
+    get "/open", OpenController, :new
+    post "/open", OpenController, :create
 
     # Opened by scanning a firehouse's QR code; deliberately without PIN.
     live_session :join, on_mount: {EmergencyResponseWeb.LiveHooks, :public} do
@@ -35,6 +37,8 @@ defmodule EmergencyResponseWeb.Router do
   scope "/", EmergencyResponseWeb do
     pipe_through [:browser, :protected]
 
+    get "/access", OpenController, :show
+    post "/access/password", OpenController, :renew
     get "/export/journal.csv", ExportController, :journal
     get "/export/incidents.csv", ExportController, :incidents
     get "/export/backup.db", ExportController, :backup

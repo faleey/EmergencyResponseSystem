@@ -74,8 +74,8 @@ defmodule EmergencyResponseWeb.SettingsDialogTest do
     {:ok, view, _} = live(ctx.conn, ~p"/")
     refute has_element?(view, "#backup-warning")
 
-    :persistent_term.put(Backup, %{at: nil, error: "no such file or directory"})
-    on_exit(fn -> :persistent_term.erase(Backup) end)
+    :persistent_term.put({Backup, nil}, %{at: nil, error: "no such file or directory"})
+    on_exit(fn -> :persistent_term.erase({Backup, nil}) end)
     send(view.pid, :tick)
     assert has_element?(view, "#backup-warning")
   end

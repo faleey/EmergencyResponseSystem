@@ -11,18 +11,21 @@ defmodule EmergencyResponse.Operations.IncidentTypes do
 
   @doc "All types including hidden ones, in display order."
   def all do
-    if cache?(), do: :persistent_term.get(__MODULE__, nil) || refresh(), else: load()
+    if cache?(), do: :persistent_term.get(cache_key(), nil) || refresh(), else: load()
   end
 
   def get(key), do: Enum.find(all(), &(&1.key == key))
 
   def refresh do
     types = load()
-    if cache?(), do: :persistent_term.put(__MODULE__, types)
+    if cache?(), do: :persistent_term.put(cache_key(), types)
     types
   end
 
   defp load, do: Repo.all(from t in IncidentType, order_by: [t.position, t.id])
+
+  # Every board has its own types.
+  defp cache_key, do: {__MODULE__, EmergencyResponse.Boards.current()}
 
   defp cache?, do: Application.get_env(:emergency_response, :cache_incident_types, true)
 end

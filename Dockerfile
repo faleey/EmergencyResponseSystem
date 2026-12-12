@@ -25,7 +25,7 @@ RUN mix release
 FROM debian:trixie-20261123-slim
 
 RUN apt-get update \
-  && apt-get install -y --no-install-recommends ca-certificates libncurses6 libstdc++6 openssl tzdata \
+  && apt-get install -y --no-install-recommends ca-certificates libncurses6 libsctp1 libstdc++6 openssl tzdata \
   && rm -rf /var/lib/apt/lists/*
 
 RUN useradd --system --uid 1000 --home-dir /app board \
@@ -34,7 +34,7 @@ WORKDIR /app
 COPY --from=build --chown=board:board /app/_build/prod/rel/emergency_response ./
 
 USER board
-ENV LANG=C.UTF-8 PHX_SERVER=true RELEASE_DISTRIBUTION=none DATABASE_PATH=/data/board.db
+ENV LANG=C.UTF-8 PHX_SERVER=true RELEASE_DISTRIBUTION=none PUBLIC_SCHEME=https DATA_DIR=/data
 VOLUME /data
 EXPOSE 4000
 CMD ["bin/emergency_response", "start"]

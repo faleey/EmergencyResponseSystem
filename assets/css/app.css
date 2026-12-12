@@ -339,3 +339,9 @@ select.ers-tap { height: 2.75rem; }
 @media print {
   html, body { background: #fff; }
 }
+
+@media print {
+  #flash-group {
+    display: none;
+  }
+}

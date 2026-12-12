@@ -24,6 +24,7 @@ defmodule EmergencyResponseWeb.PrintLive do
      socket
      |> assign(
        page_title: gettext("Print situation"),
+       board_name: EmergencyResponse.Boards.current_name(),
        tz_offset: tz_offset(connect_params),
        blank_rows: @blank_rows
      )

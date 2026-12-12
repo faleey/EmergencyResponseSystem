@@ -13,7 +13,7 @@ defmodule EmergencyResponseWeb.BoardLive do
   import EmergencyResponseWeb.BoardComponents
   import EmergencyResponseWeb.BoardLive.Helpers
 
-  alias EmergencyResponse.{Backup, Operations}
+  alias EmergencyResponse.{Backup, Boards, Operations}
   alias EmergencyResponse.Operations.Incident
   alias EmergencyResponseWeb.{BoardData, Labels, MapConfig}
 
@@ -49,6 +49,7 @@ defmodule EmergencyResponseWeb.BoardLive do
       socket
       |> assign(
         actor: actor,
+        board_name: Boards.current_name(),
         ask_name: connected?(socket) and actor == "",
         name_form: to_form(%{"name" => actor}, as: :user),
         tz_offset: tz_offset(connect_params),

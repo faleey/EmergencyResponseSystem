@@ -9,8 +9,8 @@ import Config
 
 config :emergency_response,
   ecto_repos: [EmergencyResponse.Repo],
-  # Set in runtime.exs, see EmergencyResponse.internet?/0
-  internet: false,
+  # Set in runtime.exs to have several boards, see EmergencyResponse.Boards
+  boards_dir: nil,
   generators: [timestamp_type: :utc_datetime]
 
 # Configure the endpoint
@@ -55,6 +55,9 @@ config :tailwind,
 config :logger, :default_formatter,
   format: "$time $metadata[$level] $message\n",
   metadata: [:request_id]
+
+# Never in the logs
+config :phoenix, :filter_parameters, ["password", "pin", "opening_code", "token"]
 
 # Use Jason for JSON parsing in Phoenix
 config :phoenix, :json_library, Jason

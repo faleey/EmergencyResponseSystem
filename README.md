@@ -99,7 +99,7 @@ PHX_SERVER=true MIX_ENV=prod mix phx.server
 
 | Variable | Purpose |
 | --- | --- |
-| `ACCESS_PIN` | Shared PIN every device must enter once (all envs). Empty = open. At least 10 characters with HTTPS. Changing it logs all devices out. |
+| `ACCESS_PIN` | Shared PIN every device must enter once (all envs). Empty = open. Changing it logs all devices out. Not used on the internet. |
 | `DATABASE_PATH` | SQLite file, the whole record. Do not copy it while the board is running, use the backups. |
 | `BACKUP_DIR` | Existing folder for backups, ideally on a USB stick. Default: `backups` next to the database. |
 | `BACKUP_INTERVAL_MINUTES` | Time between backups, default 5. The newest 288 are kept. |
@@ -115,67 +115,91 @@ coordination keep working; only the map background and search are missing.
 
 ## Run on the internet
 
-One server for all command posts of a fire brigade; phones reach it over the mobile
-network. Several fire brigades can share the server: each has a **board of its own** with
-its own address, PIN, database and backups, and sees nothing of the others.
+One server for all command posts; phones reach it over the mobile network. Several fire
+brigades can use the same server: each opens its own **board**, with a database of its own,
+and sees nothing of the others.
 
 Needed are a Linux server with Docker (2 GB memory for the build), ports 80 and 443 open,
-and for every board a host name (e.g. `north.example.com`) whose DNS entry points to it.
+and a domain name whose DNS entry points to it.
 
 ```sh
-git clone <this repository> boards && cd boards
-cp boards/board.env.example boards/north.env   # one file per fire brigade: PHX_HOST, ACCESS_PIN
-./boards.sh up                                 # start, or update after git pull
-./boards.sh list
-./boards.sh north logs app                     # docker compose for a single board
+git clone <this repository> board && cd board
+cp .env.example .env            # fill in PHX_HOST and OPENING_CODE
+docker compose up -d --build    # also to update, after git pull
+docker compose logs app
 ```
 
-Another fire brigade is another file in `boards/` and `./boards.sh up <name>`. Updating
-restarts a board, which takes a few seconds; `./boards.sh up north` leaves the others
-alone, e.g. while one of them is in use. Caddy gets the HTTPS certificates by itself.
+Caddy gets the HTTPS certificate by itself. An update restarts all boards, which takes a
+few seconds; pages reconnect by themselves.
 
-To remove a board for good: `./boards.sh north down -v` **deletes its data including the
-backups**; then delete `boards/north.env` and run `./boards.sh up`.
+### Boards
 
-Whoever runs the server can read the data of all boards.
+- **Open** (`/open`): once per fire brigade, with its name and the `OPENING_CODE` you gave
+  it. The board gets a six-digit code and a password, both generated.
+- **Join** (`/login`): every device enters code and password once. Settings → "Access data"
+  shows them again, with a link and for printing. A new password created there logs all
+  other devices out.
+- **Check-in** by QR code needs neither.
 
-What is different from the command post's own network (`PUBLIC_SCHEME=https`):
+The board stays for all events: firehouses, vehicles, people, settings and approved phones
+are entered once. "Reset board" clears incidents and journal after an event.
 
-- The board does not start without an `ACCESS_PIN` of at least 10 characters.
+For the operator of the server, who can also read the data of all boards:
+
+```sh
+docker compose exec app bin/emergency_response eval 'EmergencyResponse.Boards.print_list()'
+# if a fire brigade has lost its password
+docker compose exec app bin/emergency_response eval 'EmergencyResponse.Boards.print_new_password("482913")'
+docker compose restart app      # closes pages still open with the old password
+# delete a board with its backups, for good
+docker compose stop app
+docker compose run --rm --no-deps app rm -r /data/boards/482913
+docker compose up -d
+```
+
+Everything is in the volume `boards` (`docker compose down -v` would delete it), including
+`.emergency_response_secret`. Without this key the passwords cannot be read any more and
+have to be renewed as above, so back it up as well.
+
+### What is different from the command post's own network
+
 - A phone that is not approved yet shows neither the job nor messages, as a photo of the
   QR code is enough to get that far. The code also allows searching names: do not post it
   publicly, and renew it (check-in page → "QR-Code") if it got around.
 - The visitor's address is taken from `X-Forwarded-For`. With another proxy than the
   supplied Caddy, have it overwrite this header instead of appending to it, and keep
-  port 4000 closed to the outside. Otherwise the limit for wrong PINs can be evaded.
+  port 4000 closed to the outside. Otherwise the limit for wrong passwords can be evaded.
 
-In every mode, ten wrong PINs block an address for ten minutes. Devices that are already
-logged in carry on, but a new one at the same command post has to wait as well.
+In every mode, ten wrong attempts block an address for ten minutes. Devices that are
+already logged in carry on, but a new one at the same command post has to wait as well.
 
-**Bring an existing board along**, or restore a backup. This replaces the data of the
-board `north`:
+### Backups on the server
+
+Every board writes to its own folder `/data/boards/<code>/backups` on the same server. Have
+the hosting provider back up the server, or regularly copy everything elsewhere:
+`docker compose cp app:/data ./copy`.
+
+Restore a backup, or bring a board from a laptop along. This replaces the board's data:
 
 ```sh
-./boards.sh north stop app
-./boards.sh north run --rm --no-deps -T app \
-  sh -c 'rm -f /data/board.db-*; cat > /data/board.db' < backup.db
-./boards.sh north up -d
+docker compose stop app
+docker compose run --rm --no-deps -T app \
+  sh -c 'cd /data/boards/482913 && rm -f board.db-* && cat > board.db' < backup.db
+docker compose up -d
 ```
 
-**Backups** are written to `/data/backups` in the board's volume on the same server. Have the hosting provider
-back up the server, or regularly copy them elsewhere:
-`./boards.sh north cp app:/data/backups ./backups/north`.
+### If the internet fails at a command post
 
-**If the internet fails at a command post**, its board stops, while the others continue.
-Prepare for it: a mobile phone as hotspot, a current printout (`/print`), and a laptop with
-this software installed. Settings → "Download copy" saves the whole board as a file; the
-laptop continues from it as described under "Run at the command post", with `DATABASE_PATH`
-pointing to the file. The two boards cannot be merged again: afterwards use only one.
+Its board stops, while the others continue. Prepare for it: a mobile phone as hotspot, a
+current printout (`/print`), and a laptop with this software installed. Settings →
+"Download copy" saves the whole board as a file; the laptop continues from it as described
+under "Run at the command post", with `DATABASE_PATH` pointing to the file. The two boards
+cannot be merged again: afterwards use only one.
 
-### Backups
+## Backups
 
 While the board is running, it writes `backup-<time>.db` to the backup folder every
-few minutes. If that fails (e.g. the stick was pulled out), the board shows "Backup failed".
+few minutes if something has changed. If that fails (e.g. the stick was pulled out), the board shows "Backup failed".
 Before "Reset board" the state is written to `archive-<time>.db`; archives are never
 deleted, and without a successful archive nothing is reset.
 
@@ -198,7 +222,8 @@ custom base map or as overlay.
 - `lib/emergency_response/operations.ex` – context: all writes, rules, journal, PubSub
 - `lib/emergency_response/operations/*` – schemas (incident, team, journal entry, settings)
 - `lib/emergency_response/backup.ex` – regular backups and archives of the database
-- `lib/emergency_response_web/login_limiter.ex`, `plugs/` – access PIN and operation behind a proxy
+- `lib/emergency_response/boards.ex` – several separate boards in one installation
+- `lib/emergency_response_web/plugs/`, `login_limiter.ex` – login and operation behind a proxy
 - `lib/emergency_response/geocoder.ex` – geo.admin.ch / Nominatim search
 - `lib/emergency_response_web/live/board_live.*` – the board LiveView and template
 - `lib/emergency_response_web/live/board_live/*_dialog.ex` – the dialogs on the board with their events

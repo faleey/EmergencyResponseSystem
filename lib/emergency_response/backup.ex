@@ -21,22 +21,32 @@ defmodule EmergencyResponse.Backup do
 
   require Logger
 
-  alias EmergencyResponse.Repo
+  alias EmergencyResponse.{Boards, Repo}
   alias Exqlite.Sqlite3
 
   # One day at the default interval.
   @keep 288
 
-  def start_link(opts), do: GenServer.start_link(__MODULE__, opts, name: __MODULE__)
+  @doc "Backups of the only board, or with `board: code` of one of several."
+  def start_link(opts) do
+    opts = List.wrap(opts)
+    server = if opts[:board], do: [], else: [name: __MODULE__]
+    GenServer.start_link(__MODULE__, opts[:board], server)
+  end
 
   @doc "Folder for the backups, or nil if they are switched off."
-  def dir, do: config()[:dir]
+  def dir do
+    case Boards.current() do
+      nil -> config()[:dir]
+      code -> code |> Boards.path() |> Path.join("backups")
+    end
+  end
 
   @doc """
   Result of the last scheduled backup: `%{at: time of the last good one or nil,
   error: text or nil}`.
   """
-  def status, do: :persistent_term.get(__MODULE__, %{at: nil, error: nil})
+  def status, do: :persistent_term.get(status_key(), %{at: nil, error: nil})
 
   @doc "Keeps the current state for good. `{:ok, nil}` if backups are switched off."
   def archive do
@@ -92,27 +102,46 @@ defmodule EmergencyResponse.Backup do
   ## Schedule
 
   @impl true
-  def init(_opts) do
+  def init(board) do
+    if board do
+      Boards.enter_from_supervisor(board)
+      File.mkdir_p!(dir())
+    end
+
     if dir(), do: Process.send_after(self(), :backup, :timer.seconds(10))
     {:ok, nil}
   end
 
   @impl true
-  def handle_info(:backup, state) do
-    run()
+  def handle_info(:backup, last_run) do
+    started = System.os_time(:second)
+    if unchanged?(last_run), do: put_status(%{status() | at: now()}), else: run()
     Process.send_after(self(), :backup, :timer.minutes(config()[:interval_minutes] || 5))
-    {:noreply, state}
+    {:noreply, started}
+  end
+
+  # Most of the time nothing happens. Without this, the copies of the last event would
+  # be pushed out by identical ones within a day.
+  defp unchanged?(last_run) do
+    last_run != nil and status().error == nil and
+      dir() |> Path.join("backup-*.db") |> Path.wildcard() != [] and
+      Enum.all?([database(), database() <> "-wal"], fn file ->
+        case File.stat(file, time: :posix) do
+          {:ok, %{mtime: changed}} -> changed < last_run
+          {:error, _} -> true
+        end
+      end)
   end
 
   defp run do
     case write(database(), dir(), "backup") do
       {:ok, _path} ->
         prune(dir())
-        :persistent_term.put(__MODULE__, %{at: DateTime.utc_now(:second), error: nil})
+        put_status(%{at: now(), error: nil})
 
       {:error, reason} ->
         Logger.error("Backup to #{dir()} failed: #{reason}")
-        :persistent_term.put(__MODULE__, %{status() | error: reason})
+        put_status(%{status() | error: reason})
     end
   end
 
@@ -120,7 +149,16 @@ defmodule EmergencyResponse.Backup do
 
   defp config, do: Application.get_env(:emergency_response, __MODULE__, [])
 
-  defp database, do: Repo.config()[:database]
+  defp status_key, do: {__MODULE__, Boards.current()}
+  defp put_status(status), do: :persistent_term.put(status_key(), status)
+  defp now, do: DateTime.utc_now(:second)
+
+  defp database do
+    case Boards.current() do
+      nil -> Repo.config()[:database]
+      code -> code |> Boards.path() |> Path.join("board.db")
+    end
+  end
 
   defp check_dir(dir), do: if(File.dir?(dir), do: :ok, else: {:error, :enoent})
 

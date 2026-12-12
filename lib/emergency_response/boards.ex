@@ -1,0 +1,329 @@
+defmodule EmergencyResponse.Boards do
+  @moduledoc """
+  Several separate boards in one installation, one per fire brigade. Used on the
+  internet; in a command post's own network there is just one board and no code.
+
+  Every board has a folder named after its six-digit code:
+
+      <boards_dir>/482913/board.json   name and (encrypted) password
+      <boards_dir>/482913/board.db     its own database
+      <boards_dir>/482913/backups/
+
+  A process (request, LiveView) works on the one board it has entered with `enter/1`.
+  From then on `EmergencyResponse.Repo` uses that board's database. The shared
+  default database is not running in this mode, so code that forgets to enter a board
+  fails instead of reading the data of another one.
+  """
+  require Logger
+
+  alias EmergencyResponse.{Backup, Repo}
+  alias Exqlite.Sqlite3
+
+  # Without characters that are easily confused: 0/o, 1/l/i.
+  @alphabet ~c"abcdefghjkmnpqrstuvwxyz23456789"
+  @max_name 80
+
+  defmodule Board do
+    @moduledoc "Name and access data of a board."
+    @enforce_keys [:code, :name, :password]
+    defstruct [:code, :name, :password]
+  end
+
+  ## Supervision
+
+  def child_spec(_opts) do
+    children = [
+      {Registry, keys: :unique, name: __MODULE__.Registry},
+      {DynamicSupervisor, name: __MODULE__.Running},
+      %{id: :start_all, start: {__MODULE__, :start_all, []}}
+    ]
+
+    %{
+      id: __MODULE__,
+      type: :supervisor,
+      start: {Supervisor, :start_link, [children, [strategy: :one_for_all]]}
+    }
+  end
+
+  @doc false
+  def start_all do
+    File.mkdir_p!(dir())
+
+    for %Board{code: code} <- list(), {:error, reason} <- [ensure_running(code)] do
+      # The others have to work nevertheless.
+      Logger.error("Board #{code} could not be started: #{inspect(reason)}")
+    end
+
+    :ignore
+  end
+
+  # Starting happens one after the other in the DynamicSupervisor.
+  defp ensure_running(code) do
+    if repo = running_repo(code) do
+      {:ok, repo}
+    else
+      spec = %{
+        id: code,
+        type: :supervisor,
+        # Started again when somebody opens the board; must not take the others down.
+        restart: :temporary,
+        start:
+          {Supervisor, :start_link,
+           [
+             [
+               %{id: :repo, type: :supervisor, start: {__MODULE__, :start_repo, [code]}},
+               {Backup, board: code}
+             ],
+             [strategy: :rest_for_one, name: {:via, Registry, {__MODULE__.Registry, code}}]
+           ]}
+      }
+
+      case DynamicSupervisor.start_child(__MODULE__.Running, spec) do
+        {:ok, _} -> {:ok, running_repo(code)}
+        {:error, {:already_started, _}} -> {:ok, running_repo(code)}
+        {:error, reason} -> {:error, reason}
+      end
+    end
+  end
+
+  @doc false
+  def start_repo(code) do
+    database = Path.join(path(code), "board.db")
+    :ok = create_database(database)
+
+    opts = [
+      name: nil,
+      database: database,
+      pool: DBConnection.ConnectionPool,
+      pool_size: 3
+    ]
+
+    with {:ok, pid} <- Repo.start_link(opts) do
+      Ecto.Migrator.run(Repo, migrations(), :up, all: true, dynamic_repo: pid, log: false)
+      :persistent_term.put({__MODULE__, code}, pid)
+      {:ok, pid}
+    end
+  end
+
+  # The connections of the pool would otherwise get in each other's way when all of
+  # them switch a new file to write-ahead logging.
+  defp create_database(path) do
+    with {:ok, conn} <- Sqlite3.open(path) do
+      result = Sqlite3.execute(conn, "PRAGMA journal_mode = WAL")
+      _ = Sqlite3.close(conn)
+      result
+    end
+  end
+
+  # Loaded once, as Ecto would otherwise compile the files again for every new board.
+  defp migrations do
+    key = {__MODULE__, :migrations}
+
+    with nil <- :persistent_term.get(key, nil) do
+      migrations =
+        for file <-
+              Repo |> Ecto.Migrator.migrations_path() |> Path.join("*.exs") |> Path.wildcard(),
+            {version, _} <- [file |> Path.basename() |> Integer.parse()] do
+          [{module, _} | _] = Code.compile_file(file)
+          {version, module}
+        end
+
+      :persistent_term.put(key, migrations)
+      migrations
+    end
+  end
+
+  defp running_repo(code) do
+    pid = :persistent_term.get({__MODULE__, code}, nil)
+    if pid && Process.alive?(pid), do: pid
+  end
+
+  ## The board of the current process
+
+  @doc "Makes this process work on the board."
+  def enter(code) do
+    with %Board{} <- get(code),
+         {:ok, repo} when is_pid(repo) <- ensure_running(code) do
+      put_current(code, repo)
+    else
+      nil ->
+        {:error, :not_found}
+
+      other ->
+        Logger.error("Board #{code} is not available: #{inspect(other)}")
+        {:error, :not_available}
+    end
+  end
+
+  @doc false
+  def enter_from_supervisor(code), do: put_current(code, running_repo(code))
+
+  defp put_current(code, repo) do
+    Repo.put_dynamic_repo(repo)
+    Process.put(__MODULE__, code)
+    :ok
+  end
+
+  @doc """
+  Forgets the board. A connection's process answers the requests of several visitors
+  one after the other, so this has to happen before each of them.
+  """
+  def leave do
+    Process.delete(__MODULE__)
+    Repo.put_dynamic_repo(Repo)
+    :ok
+  end
+
+  @doc "Code of the board this process works on; nil if there is only one board."
+  def current, do: Process.get(__MODULE__)
+
+  @doc "Name of the current board, nil if there is only one board."
+  def current_name do
+    case get(current()) do
+      %Board{name: name} -> name
+      nil -> nil
+    end
+  end
+
+  ## Opening and access
+
+  @doc "Whether this installation has several boards."
+  def enabled?, do: dir() != nil
+
+  defp dir, do: Application.get_env(:emergency_response, :boards_dir)
+
+  @doc "Folder of a board."
+  def path(code), do: Path.join(dir(), code)
+
+  def list do
+    for path <- dir() |> Path.join("*/board.json") |> Path.wildcard(),
+        %Board{} = board <- [path |> Path.dirname() |> Path.basename() |> get()],
+        do: board
+  end
+
+  def get(code) when is_binary(code) do
+    with true <- code =~ ~r/\A\d{6}\z/,
+         {:ok, json} <- code |> path() |> Path.join("board.json") |> File.read(),
+         {:ok, %{"name" => name, "password" => encrypted}} <- Jason.decode(json),
+         {:ok, password} <- decrypt(encrypted) do
+      %Board{code: code, name: name, password: password}
+    else
+      _ -> nil
+    end
+  end
+
+  def get(_), do: nil
+
+  @doc "Creates an empty board with a new code and password."
+  def open(name) do
+    name = name |> to_string() |> String.trim()
+
+    if name == "" or String.length(name) > @max_name do
+      {:error, :invalid_name}
+    else
+      code = reserve_code()
+
+      case ensure_running(code) do
+        {:ok, _repo} ->
+          board = %Board{code: code, name: name, password: generate_password()}
+          # Written last: without this file the board does not exist.
+          write!(board)
+          {:ok, board}
+
+        {:error, reason} ->
+          Logger.error("Could not create a board: #{inspect(reason)}")
+          File.rm_rf(path(code))
+          {:error, :not_available}
+      end
+    end
+  end
+
+  @doc "The board if code and password match. Spaces, hyphens and upper case do not matter."
+  def authenticate(code, password) when is_binary(code) and is_binary(password) do
+    board = code |> String.replace(~r/\D/, "") |> get()
+
+    if board && Plug.Crypto.secure_compare(normalize(password), normalize(board.password)),
+      do: {:ok, board},
+      else: :error
+  end
+
+  def authenticate(_, _), do: :error
+
+  @doc "Replaces the password, which logs all devices out."
+  def renew_password(code) do
+    case get(code) do
+      nil ->
+        {:error, :not_found}
+
+      board ->
+        board = %{board | password: generate_password()}
+        write!(board)
+        {:ok, board}
+    end
+  end
+
+  ## Commands for the operator of the server, see README.md
+
+  # These run beside the board's own process, where nothing has been started.
+  def print_list do
+    {:ok, _} = Application.ensure_all_started(:plug_crypto)
+    Enum.each(list(), &IO.puts("#{&1.code}  #{&1.name}"))
+  end
+
+  def print_new_password(code) do
+    {:ok, _} = Application.ensure_all_started(:plug_crypto)
+
+    case renew_password(code) do
+      {:ok, board} -> IO.puts("#{board.name}: code #{board.code}, password #{board.password}")
+      {:error, :not_found} -> IO.puts("There is no board #{code}.")
+    end
+  end
+
+  ## Helpers
+
+  defp reserve_code do
+    code = (:rand.uniform(900_000) + 99_999) |> to_string()
+
+    case File.mkdir(path(code)) do
+      :ok -> code
+      {:error, :eexist} -> reserve_code()
+      {:error, reason} -> raise File.Error, reason: reason, action: "create", path: path(code)
+    end
+  end
+
+  # About 59 bits, in groups that can be read out on the phone.
+  defp generate_password do
+    Enum.map_join(1..3, "-", fn _ -> for _ <- 1..4, into: "", do: <<random_character()>> end)
+  end
+
+  # From the operating system's generator. Values beyond a multiple of the alphabet's
+  # size are dropped, so every character is equally likely.
+  defp random_character do
+    case :crypto.strong_rand_bytes(1) do
+      <<n>> when n < 248 -> Enum.at(@alphabet, rem(n, 31))
+      _ -> random_character()
+    end
+  end
+
+  defp normalize(password), do: password |> String.downcase() |> String.replace(~r/[\s-]/, "")
+
+  defp write!(board) do
+    file = board.code |> path() |> Path.join("board.json")
+    json = Jason.encode!(%{name: board.name, password: encrypt(board.password)})
+    File.write!(file <> ".new", json)
+    File.rename!(file <> ".new", file)
+  end
+
+  # Encrypted rather than hashed: whoever is logged in can look the password up, to
+  # let another command post in during an event.
+  defp encrypt(password), do: Plug.Crypto.encrypt(secret(), "board password", password)
+
+  defp decrypt(encrypted),
+    do: Plug.Crypto.decrypt(secret(), "board password", encrypted, max_age: :infinity)
+
+  defp secret do
+    :emergency_response
+    |> Application.fetch_env!(EmergencyResponseWeb.Endpoint)
+    |> Keyword.fetch!(:secret_key_base)
+  end
+end

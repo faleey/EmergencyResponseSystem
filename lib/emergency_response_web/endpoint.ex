@@ -8,7 +8,9 @@ defmodule EmergencyResponseWeb.Endpoint do
     store: :cookie,
     key: "_emergency_response_key",
     signing_salt: "BSlTlO5V",
-    same_site: "Lax"
+    same_site: "Lax",
+    # Every device logs in once, also if its browser was closed in the meantime.
+    max_age: 180 * 24 * 60 * 60
   ]
 
   socket "/live", Phoenix.LiveView.Socket,

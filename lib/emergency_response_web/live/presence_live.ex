@@ -62,7 +62,8 @@ defmodule EmergencyResponseWeb.PresenceLive do
       station ->
         assign(socket,
           station: station,
-          join_url: JoinLink.url(socket.assigns.uri, station.join_token, socket.assigns.locale),
+          join_url:
+            JoinLink.url(socket.assigns.uri, JoinLink.token(station), socket.assigns.locale),
           page_title: gettext("Check-in %{station}", station: station.name)
         )
     end
@@ -86,7 +87,8 @@ defmodule EmergencyResponseWeb.PresenceLive do
       station ->
         assign(socket,
           station: station,
-          join_url: JoinLink.url(socket.assigns.uri, station.join_token, socket.assigns.locale)
+          join_url:
+            JoinLink.url(socket.assigns.uri, JoinLink.token(station), socket.assigns.locale)
         )
     end
   end

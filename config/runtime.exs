@@ -46,24 +46,58 @@ if config_env() == :dev do
 end
 
 if config_env() == :prod do
-  database_path =
-    System.get_env("DATABASE_PATH") ||
-      raise """
-      environment variable DATABASE_PATH is missing.
-      For example: /etc/emergency_response/emergency_response.db
-      """
+  scheme = System.get_env("PUBLIC_SCHEME", "https")
 
-  config :emergency_response, EmergencyResponse.Repo,
-    database: database_path,
-    pool_size: String.to_integer(System.get_env("POOL_SIZE") || "5")
+  # With HTTPS this is taken to be on the internet, with a separate board for every fire
+  # brigade (see EmergencyResponse.Boards). In the command post's own network (http)
+  # there is just one board.
+  data_dir =
+    if scheme == "https" do
+      if System.get_env("PHX_HOST") in [nil, ""] do
+        raise "environment variable PHX_HOST is missing, e.g. board.example.com"
+      end
+
+      opening_code = System.get_env("OPENING_CODE", "")
+
+      if String.length(opening_code) < 10 do
+        raise """
+        With PUBLIC_SCHEME=https this is on the internet and needs an OPENING_CODE of at
+        least 10 characters, which is asked for when somebody opens a new board. For a
+        command post network without HTTPS set PUBLIC_SCHEME=http.
+        """
+      end
+
+      dir =
+        System.get_env("DATA_DIR") ||
+          raise "environment variable DATA_DIR is missing, the folder for all boards, e.g. /data"
+
+      config :emergency_response,
+        opening_code: opening_code,
+        boards_dir: Path.join(dir, "boards")
+
+      dir
+    else
+      database_path =
+        System.get_env("DATABASE_PATH") ||
+          raise """
+          environment variable DATABASE_PATH is missing.
+          For example: /etc/emergency_response/emergency_response.db
+          """
+
+      config :emergency_response, EmergencyResponse.Repo,
+        database: database_path,
+        pool_size: String.to_integer(System.get_env("POOL_SIZE") || "5")
+
+      Path.dirname(database_path)
+    end
 
   # Signs the PIN sessions and the phones' check-in. It has to survive a restart,
   # otherwise every device is logged out in the middle of an event. It is therefore
-  # generated once and kept next to the database, unless it is set explicitly.
+  # generated once and kept with the data, unless it is set explicitly.
   secret_key_base =
     System.get_env("SECRET_KEY_BASE") ||
       (
-        path = Path.join(Path.dirname(database_path), ".emergency_response_secret")
+        path = Path.join(data_dir, ".emergency_response_secret")
 
         case File.read(path) do
           {:ok, secret} ->
@@ -82,25 +116,6 @@ if config_env() == :prod do
       )
 
   host = System.get_env("PHX_HOST") || "example.com"
-  scheme = System.get_env("PUBLIC_SCHEME", "https")
-
-  # With HTTPS the board is taken to be on the internet, where anybody can try to log
-  # in. It does not start unprotected there.
-  if scheme == "https" do
-    if System.get_env("PHX_HOST") in [nil, ""] do
-      raise "environment variable PHX_HOST is missing, e.g. board.example.com"
-    end
-
-    if String.length(System.get_env("ACCESS_PIN", "")) < 10 do
-      raise """
-      With PUBLIC_SCHEME=https the board is on the internet and needs an ACCESS_PIN of
-      at least 10 characters, e.g. several words. For a command post network without
-      HTTPS set PUBLIC_SCHEME=http.
-      """
-    end
-  end
-
-  config :emergency_response, :internet, scheme == "https"
 
   # Over plain HTTP devices reach the board directly, under any of this computer's
   # names and addresses (localhost, changing IP): the page's address just has to be
@@ -160,8 +175,14 @@ end
 # Backups (see EmergencyResponse.Backup). The default folder is next to the database;
 # BACKUP_DIR should point to another disk, e.g. a USB stick, and has to exist.
 if config_env() != :test do
+  # Several boards keep their backups in their own folders.
+  several? = config_env() == :prod and System.get_env("PUBLIC_SCHEME", "https") == "https"
+
   backup_dir =
     case System.get_env("BACKUP_DIR") do
+      _ when several? ->
+        nil
+
       dir when dir in [nil, ""] ->
         database =
           if config_env() == :prod,

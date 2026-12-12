@@ -8,6 +8,8 @@ defmodule EmergencyResponseWeb.JoinLink do
   that the phone shows the same one.
   """
 
+  alias EmergencyResponse.Boards
+
   @local_hosts ~w(localhost 127.0.0.1 ::1)
 
   @doc "Full check-in URL, or nil if this computer has no network address."
@@ -27,6 +29,24 @@ defmodule EmergencyResponseWeb.JoinLink do
         query: URI.encode_query(%{"locale" => locale})
       })
     end
+  end
+
+  @doc "The firehouse's token for the link. With several boards it also names the board."
+  def token(station) do
+    case Boards.current() do
+      nil -> station.join_token
+      code -> code <> "-" <> station.join_token
+    end
+  end
+
+  @doc "The firehouse's token without the board."
+  def station_token(token), do: token |> String.split("-") |> List.last()
+
+  @doc "Makes the current process work on the board of the link."
+  def enter_board(token) do
+    if Boards.enabled?(),
+      do: token |> String.split("-") |> hd() |> Boards.enter(),
+      else: :ok
   end
 
   @doc "QR code as an inline SVG that scales with its container."

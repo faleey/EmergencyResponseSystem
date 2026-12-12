@@ -7,19 +7,19 @@ defmodule EmergencyResponse.Application do
 
   @impl true
   def start(_type, _args) do
-    children = [
-      EmergencyResponseWeb.Telemetry,
-      EmergencyResponse.Repo,
-      {Ecto.Migrator,
-       repos: Application.fetch_env!(:emergency_response, :ecto_repos), skip: skip_migrations?()},
-      {DNSCluster,
-       query: Application.get_env(:emergency_response, :dns_cluster_query) || :ignore},
-      {Phoenix.PubSub, name: EmergencyResponse.PubSub},
-      EmergencyResponse.Backup,
-      EmergencyResponseWeb.LoginLimiter,
-      # Start to serve requests, typically the last entry
-      EmergencyResponseWeb.Endpoint
-    ]
+    children =
+      [
+        EmergencyResponseWeb.Telemetry,
+        {DNSCluster,
+         query: Application.get_env(:emergency_response, :dns_cluster_query) || :ignore},
+        {Phoenix.PubSub, name: EmergencyResponse.PubSub}
+      ] ++
+        data() ++
+        [
+          EmergencyResponseWeb.LoginLimiter,
+          # Start to serve requests, typically the last entry
+          EmergencyResponseWeb.Endpoint
+        ]
 
     # See https://elixir.hexdocs.pm/Supervisor.html
     # for other strategies and supported options
@@ -33,6 +33,19 @@ defmodule EmergencyResponse.Application do
   def config_change(changed, _new, removed) do
     EmergencyResponseWeb.Endpoint.config_change(changed, removed)
     :ok
+  end
+
+  defp data do
+    if EmergencyResponse.Boards.enabled?() do
+      [EmergencyResponse.Boards]
+    else
+      [
+        EmergencyResponse.Repo,
+        {Ecto.Migrator,
+         repos: Application.fetch_env!(:emergency_response, :ecto_repos), skip: skip_migrations?()},
+        EmergencyResponse.Backup
+      ]
+    end
   end
 
   defp skip_migrations?() do

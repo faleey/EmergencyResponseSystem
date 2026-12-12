@@ -1,0 +1,58 @@
+<Layouts.app flash={@flash}>
+  <div class="grid min-h-dvh place-items-center p-6">
+    <div class="w-full max-w-sm space-y-4">
+      <form
+        id="open-board-form"
+        action={~p"/open"}
+        method="post"
+        class="space-y-5 rounded-2xl border border-base-300 bg-base-100 p-8 shadow-xl"
+      >
+        <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
+        <div>
+          <h1 class="text-lg font-bold">{gettext("Open a new board")}</h1>
+          <p class="text-sm opacity-70">
+            {gettext("Needed once per fire brigade. The board stays and is used for every event.")}
+          </p>
+        </div>
+        <label class="block space-y-1">
+          <span class="text-sm font-semibold">{gettext("Name of the fire brigade")}</span>
+          <input
+            id="board-name"
+            type="text"
+            name="name"
+            value={@name}
+            autocomplete="organization"
+            maxlength="80"
+            autofocus
+            required
+            class="w-full rounded-lg border border-base-300 bg-base-200 px-4 py-3 text-lg focus:outline-none focus:ring-2 focus:ring-red-600"
+          />
+        </label>
+        <label class="block space-y-1">
+          <span class="text-sm font-semibold">{gettext("Opening code")}</span>
+          <input
+            id="opening-code"
+            type="password"
+            name="opening_code"
+            autocomplete="off"
+            required
+            class="w-full rounded-lg border border-base-300 bg-base-200 px-4 py-3 text-lg focus:outline-none focus:ring-2 focus:ring-red-600"
+          />
+          <span class="block text-xs opacity-70">
+            {gettext("You get it from the operator of this server.")}
+          </span>
+        </label>
+        <p :if={@error} id="open-error" class="text-sm font-medium text-red-600">{@error}</p>
+        <button
+          type="submit"
+          class="w-full rounded-lg bg-red-600 px-4 py-3 font-semibold text-white transition hover:bg-red-700 active:scale-[0.98]"
+        >
+          {gettext("Create board")}
+        </button>
+      </form>
+      <.link href={~p"/login"} class="block text-center text-sm opacity-70 hover:underline">
+        {gettext("Join an existing board")}
+      </.link>
+    </div>
+  </div>
+</Layouts.app>

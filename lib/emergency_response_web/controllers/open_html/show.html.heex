@@ -1,0 +1,71 @@
+<Layouts.app flash={@flash}>
+  <div class="mx-auto max-w-lg space-y-4 p-6">
+    <section
+      id="access-data"
+      class="space-y-5 rounded-2xl border border-base-300 bg-base-100 p-8 shadow-xl print:border-0 print:shadow-none"
+    >
+      <div>
+        <p class="text-sm opacity-70">{gettext("Access data")}</p>
+        <h1 class="text-2xl font-bold break-words">{@board.name}</h1>
+      </div>
+      <dl class="space-y-4">
+        <div>
+          <dt class="text-sm font-semibold">{gettext("Board code")}</dt>
+          <dd id="access-code" class="font-mono text-4xl font-bold tracking-widest">
+            {grouped(@board.code)}
+          </dd>
+        </div>
+        <div>
+          <dt class="text-sm font-semibold">{gettext("Password")}</dt>
+          <dd id="access-password" class="font-mono text-2xl font-bold tracking-wider">
+            {@board.password}
+          </dd>
+        </div>
+        <div>
+          <dt class="text-sm font-semibold">{gettext("Address")}</dt>
+          <dd id="access-link" class="font-mono text-sm break-all">{@link}</dd>
+        </div>
+      </dl>
+      <p class="text-sm opacity-80">
+        {gettext(
+          "Print this page or write the data down and keep it at every command post. Every device enters it once. Whoever has it can see and change everything; people checking in only need the QR code."
+        )}
+      </p>
+    </section>
+
+    <div class="flex flex-wrap gap-2 print:hidden">
+      <.link
+        href={~p"/"}
+        id="to-board"
+        class="ers-tap inline-flex flex-1 items-center justify-center rounded-lg bg-red-600 px-5 font-semibold whitespace-nowrap text-white transition hover:bg-red-700 active:scale-95"
+      >
+        {gettext("To the board")}
+      </.link>
+      <button
+        type="button"
+        id="print-access"
+        data-print
+        class="ers-tap inline-flex items-center gap-2 rounded-lg border border-base-300 bg-base-100 px-5 font-semibold transition hover:border-red-600"
+      >
+        <.icon name="hero-printer" class="size-5" /> {gettext("Print")}
+      </button>
+    </div>
+
+    <p class="pt-4 text-sm print:hidden">
+      <.link
+        href={~p"/access/password"}
+        method="post"
+        id="renew-password"
+        data-confirm={
+          gettext(
+            "Create a new password? All other devices are logged out immediately and need the new one."
+          )
+        }
+        class="font-semibold text-red-600 hover:underline"
+      >
+        {gettext("Create a new password")}
+      </.link>
+      <span class="opacity-70">{gettext("if the current one got into the wrong hands.")}</span>
+    </p>
+  </div>
+</Layouts.app>

@@ -384,6 +384,15 @@ defmodule EmergencyResponseWeb.BoardLive.SettingsDialog do
   def settings_modal(assigns) do
     ~H"""
     <.modal id="settings-modal" title={gettext("Settings")}>
+      <.link
+        :if={EmergencyResponse.internet?()}
+        href={~p"/access"}
+        id="access-link"
+        class="mb-4 flex items-center gap-2 rounded-lg border border-base-300 px-3 py-2.5 text-sm font-semibold transition hover:border-red-600"
+      >
+        <.icon name="hero-key" class="size-5" />
+        {gettext("Access data: let another device or command post in")}
+      </.link>
       <.form
         for={@form}
         id="settings-form"
@@ -624,7 +633,7 @@ defmodule EmergencyResponseWeb.BoardLive.SettingsDialog do
           {gettext("Reset board")}
         </button>
 
-        <div :if={EmergencyResponseWeb.Plugs.RequirePin.pin_configured?()} class="pt-2">
+        <div :if={EmergencyResponseWeb.Plugs.RequirePin.login_required?()} class="pt-2">
           <.link href={~p"/logout"} method="delete" class="text-sm opacity-70 hover:underline">
             {gettext("Log out this device")}
           </.link>

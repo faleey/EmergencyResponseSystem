@@ -1,12 +1,13 @@
 defmodule EmergencyResponseWeb.LoginLimiter do
   @moduledoc """
-  Stops guessing of the access PIN: after a number of wrong attempts an address has
+  Stops guessing of the access PIN or a board's password: after a number of wrong attempts an address has
   to wait. Devices that are already logged in are not affected.
 
   All devices at the command post usually share one address, so the limit leaves
   room for a few people mistyping at the same time.
   """
   use GenServer
+  use Gettext, backend: EmergencyResponseWeb.Gettext
 
   @max_attempts 10
   @window_seconds 600
@@ -36,6 +37,15 @@ defmodule EmergencyResponseWeb.LoginLimiter do
   def reset(ip), do: :ets.delete(__MODULE__, key(ip))
 
   def max_attempts, do: @max_attempts
+
+  @doc "What to tell somebody who has to wait."
+  def message(seconds) do
+    ngettext(
+      "Too many wrong attempts. Try again in one minute.",
+      "Too many wrong attempts. Try again in %{count} minutes.",
+      ceil(seconds / 60)
+    )
+  end
 
   defp remaining(key, now) do
     case :ets.lookup(__MODULE__, key) do

@@ -18,7 +18,7 @@
   <div id="print-sheet" class="print-sheet mx-auto max-w-[277mm] p-6 print:max-w-none print:p-0">
     <header class="flex items-end justify-between gap-4 border-b-2 border-black pb-2">
       <div>
-        <p class="text-xs">{gettext("Situation")}</p>
+        <p class="text-xs">{@board_name || gettext("Situation")}</p>
         <h1 class="text-xl font-bold">
           {if @settings.event_name != "", do: @settings.event_name, else: gettext("No event name")}
         </h1>

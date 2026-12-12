@@ -73,6 +73,11 @@ window.addEventListener("ers:copy", async (e) => {
 
 window.addEventListener("ers:print", () => window.print())
 
+// The same for pages without LiveView.
+document.addEventListener("click", (e) => {
+  if (e.target.closest?.("[data-print]")) window.print()
+})
+
 // Enter in an input with data-enter-click clicks the given button instead of
 // submitting the surrounding form (used for the address search).
 document.addEventListener("keydown", (e) => {

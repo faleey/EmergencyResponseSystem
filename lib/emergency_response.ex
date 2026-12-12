@@ -5,8 +5,9 @@ defmodule EmergencyResponse do
   """
 
   @doc """
-  Whether the board is reachable from the internet, i.e. runs behind a proxy with
-  HTTPS (`PUBLIC_SCHEME=https`), and not only in the command post's own network.
+  Whether this runs on the internet, i.e. behind a proxy with HTTPS
+  (`PUBLIC_SCHEME=https`), and not in the command post's own network. There it has
+  several separate boards, see `EmergencyResponse.Boards`.
   """
-  def internet?, do: Application.get_env(:emergency_response, :internet, false)
+  def internet?, do: EmergencyResponse.Boards.enabled?()
 end

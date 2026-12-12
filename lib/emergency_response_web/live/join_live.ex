@@ -11,9 +11,9 @@ defmodule EmergencyResponseWeb.JoinLive do
   """
   use EmergencyResponseWeb, :live_view
 
-  alias EmergencyResponse.Operations
+  alias EmergencyResponse.{Boards, Operations}
   alias EmergencyResponse.Operations.{Member, Message, Phone}
-  alias EmergencyResponseWeb.{Endpoint, Labels, MapConfig}
+  alias EmergencyResponseWeb.{Endpoint, JoinLink, Labels, MapConfig}
   alias EmergencyResponseWeb.Plugs.Locale
 
   # The token names the phone, not the person, so access can be withdrawn.
@@ -31,7 +31,7 @@ defmodule EmergencyResponseWeb.JoinLive do
      |> assign(
        token: token,
        page_title: gettext("Check-in"),
-       station: Operations.get_station_by_join_token(token),
+       station: station(token),
        ready: connected?(socket),
        tz_offset: tz_offset(connect_params)
      )
@@ -46,12 +46,15 @@ defmodule EmergencyResponseWeb.JoinLive do
   def handle_info({Operations, {:changed, meta}}, socket) do
     {:noreply,
      socket
-     |> assign(station: Operations.get_station_by_join_token(socket.assigns.token))
+     |> assign(station: station(socket.assigns.token))
      |> reload_phone()
      |> load_settings()
      |> load_feedback()
      |> signal_message(meta)}
   end
+
+  defp station(token),
+    do: token |> JoinLink.station_token() |> Operations.get_station_by_join_token()
 
   defp assign_phone(socket, nil),
     do: assign(socket, phone: nil, phone_state: nil, details?: false, member: nil)
@@ -244,16 +247,24 @@ defmodule EmergencyResponseWeb.JoinLive do
   end
 
   @doc "Token with which a phone identifies itself. It is withdrawn by removing the phone."
-  def sign(%Phone{id: id}), do: Phoenix.Token.sign(Endpoint, @token_salt, id)
+  def sign(%Phone{id: id}) do
+    # The numbers of the phones repeat on every board.
+    data = if board = Boards.current(), do: {board, id}, else: id
+    Phoenix.Token.sign(Endpoint, @token_salt, data)
+  end
 
   defp remembered_phone(token) when is_binary(token) and token != "" do
     case Phoenix.Token.verify(Endpoint, @token_salt, token, max_age: :infinity) do
-      {:ok, id} -> Operations.get_phone(id)
+      {:ok, data} -> data |> phone_id(Boards.current()) |> Operations.get_phone()
       {:error, _} -> nil
     end
   end
 
   defp remembered_phone(_), do: nil
+
+  defp phone_id({board, id}, board), do: id
+  defp phone_id(id, nil) when is_integer(id), do: id
+  defp phone_id(_of_another_board, _board), do: nil
 
   # The exchange with the command post, and what this person has to confirm.
   defp load_feedback(%{assigns: %{member: %Member{} = member, details?: true}} = socket) do

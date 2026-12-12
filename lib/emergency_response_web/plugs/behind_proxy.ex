@@ -14,6 +14,9 @@ defmodule EmergencyResponseWeb.Plugs.BehindProxy do
   def init(opts), do: opts
 
   def call(conn, _opts) do
+    # This process may just have answered somebody from another fire brigade.
+    EmergencyResponse.Boards.leave()
+
     if EmergencyResponse.internet?() do
       conn
       |> Plug.RewriteOn.call(@rewrite_on)

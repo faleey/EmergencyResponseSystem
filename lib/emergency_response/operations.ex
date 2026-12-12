@@ -4,7 +4,7 @@ defmodule EmergencyResponse.Operations do
 
   All writes run in a transaction, write their journal entries in the same
   transaction and broadcast `{EmergencyResponse.Operations, {:changed, meta}}`
-  on the "operations" PubSub topic once committed, so every connected
+  on the PubSub topic of the current board once committed, so every connected
   LiveView updates live.
 
   Built-in rules (kept here, not in the UI):
@@ -21,7 +21,7 @@ defmodule EmergencyResponse.Operations do
 
   import Ecto.Query, warn: false
 
-  alias EmergencyResponse.{Backup, Repo}
+  alias EmergencyResponse.{Backup, Boards, Repo}
 
   alias EmergencyResponse.Operations.{
     Incident,
@@ -39,21 +39,22 @@ defmodule EmergencyResponse.Operations do
     TeamFeedback
   }
 
-  @topic "operations"
   @pubsub EmergencyResponse.PubSub
 
   @max_pending_phones 100
 
   ## PubSub
 
-  def subscribe, do: Phoenix.PubSub.subscribe(@pubsub, @topic)
+  def subscribe, do: Phoenix.PubSub.subscribe(@pubsub, topic())
+
+  defp topic, do: "operations:#{Boards.current()}"
 
   defp broadcast(result, actor, extra \\ %{})
 
   defp broadcast({:ok, _} = result, actor, extra) do
     Phoenix.PubSub.broadcast(
       @pubsub,
-      @topic,
+      topic(),
       {__MODULE__, {:changed, Map.put(extra, :actor, actor)}}
     )
 

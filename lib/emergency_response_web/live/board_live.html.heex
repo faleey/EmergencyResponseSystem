@@ -7,8 +7,11 @@
           <.icon name="hero-fire" class="size-5" />
         </div>
         <div class="min-w-0 leading-tight">
-          <div class="text-[11px] font-semibold uppercase tracking-wider opacity-60">
-            {gettext("Operations board")}
+          <div
+            id="board-title"
+            class="truncate text-[11px] font-semibold uppercase tracking-wider opacity-60"
+          >
+            {@board_name || gettext("Operations board")}
           </div>
           <div class="truncate text-sm font-bold">
             {if @settings.event_name != "",
