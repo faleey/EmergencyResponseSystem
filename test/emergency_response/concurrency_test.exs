@@ -5,7 +5,7 @@ defmodule EmergencyResponse.ConcurrencyTest do
   """
   use ExUnit.Case, async: false
 
-  alias EmergencyResponse.{Boards, Operations}
+  alias EmergencyResponse.{Boards, Operations, Personnel}
 
   @moduletag :tmp_dir
   @at_once 5
@@ -48,14 +48,14 @@ defmodule EmergencyResponse.ConcurrencyTest do
   test "everybody checking in at the same time is present", %{board: board, station: station} do
     members =
       for n <- 1..40 do
-        {:ok, member} = Operations.create_member(%{"name" => "Muster #{n}"}, "test")
+        {:ok, member} = Personnel.create_member(%{"name" => "Muster #{n}"}, "test")
         member
       end
 
     {tablet, phones} = Enum.split(members, 20)
-    results = at_once(board, tablet, &Operations.check_in(&1, station.id, "Tablet"))
+    results = at_once(board, tablet, &Personnel.check_in(&1, station.id, "Tablet"))
     assert Enum.all?(results, &match?({:ok, _}, &1))
-    results = at_once(board, phones, &Operations.register_phone(&1, station))
+    results = at_once(board, phones, &Personnel.register_phone(&1, station))
     assert Enum.all?(results, &match?({:ok, _}, &1))
 
     assert Operations.stats().present == 40

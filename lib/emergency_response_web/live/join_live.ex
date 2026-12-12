@@ -11,7 +11,7 @@ defmodule EmergencyResponseWeb.JoinLive do
   """
   use EmergencyResponseWeb, :live_view
 
-  alias EmergencyResponse.{Boards, Operations}
+  alias EmergencyResponse.{Boards, Messaging, Operations, Personnel}
   alias EmergencyResponse.Operations.{Member, Message, Phone}
   alias EmergencyResponseWeb.{Endpoint, JoinLink, Labels, MapConfig}
   alias EmergencyResponseWeb.Plugs.Locale
@@ -60,20 +60,20 @@ defmodule EmergencyResponseWeb.JoinLive do
     do: assign(socket, phone: nil, phone_state: nil, details?: false, member: nil)
 
   defp assign_phone(socket, %Phone{} = phone) do
-    state = Operations.phone_state(phone)
+    state = Personnel.phone_state(phone)
 
     assign(socket,
       phone: phone,
       phone_state: state,
       details?: state == :approved or (state == :pending and not EmergencyResponse.internet?()),
-      member: Operations.get_member(phone.member_id)
+      member: Personnel.get_member(phone.member_id)
     )
   end
 
   defp reload_phone(%{assigns: %{phone: nil}} = socket), do: socket
 
   defp reload_phone(%{assigns: %{phone: phone}} = socket) do
-    case Operations.get_phone(phone.id) do
+    case Personnel.get_phone(phone.id) do
       nil ->
         socket
         |> forget_phone()
@@ -135,8 +135,8 @@ defmodule EmergencyResponseWeb.JoinLive do
 
   def handle_event("choose", %{"id" => id}, socket) do
     with {id, ""} <- Integer.parse(id),
-         %Member{active: true} = member <- Operations.get_member(id) do
-      case Operations.register_phone(member, socket.assigns.station) do
+         %Member{active: true} = member <- Personnel.get_member(id) do
+      case Personnel.register_phone(member, socket.assigns.station) do
         {:ok, phone} -> {:noreply, remember(socket, phone)}
         {:error, :too_many_phones} -> {:noreply, too_many_phones(socket)}
         {:error, _} -> {:noreply, failed(socket)}
@@ -147,14 +147,14 @@ defmodule EmergencyResponseWeb.JoinLive do
   end
 
   def handle_event("new_person", _params, socket) do
-    changeset = Operations.change_member(%Member{}, %{"name" => socket.assigns.search})
+    changeset = Personnel.change_member(%Member{}, %{"name" => socket.assigns.search})
     {:noreply, assign(socket, register_form: to_form(changeset))}
   end
 
   def handle_event("back", _params, socket), do: {:noreply, assign(socket, register_form: nil)}
 
   def handle_event("register", %{"member" => params}, socket) do
-    case Operations.self_register(socket.assigns.station, params) do
+    case Personnel.self_register(socket.assigns.station, params) do
       {:ok, phone} ->
         {:noreply, remember(socket, phone)}
 
@@ -171,9 +171,9 @@ defmodule EmergencyResponseWeb.JoinLive do
 
   def handle_event("forget", _params, %{assigns: %{phone: %Phone{} = phone}} = socket) do
     # Forgotten first, so the broadcast is not taken for a removal by somebody else.
-    actor = Operations.self_actor(socket.assigns.member)
+    actor = Personnel.self_actor(socket.assigns.member)
     socket = forget_phone(socket)
-    _ = Operations.remove_phone(phone.id, actor)
+    _ = Personnel.remove_phone(phone.id, actor)
     {:noreply, socket}
   end
 
@@ -184,8 +184,8 @@ defmodule EmergencyResponseWeb.JoinLive do
   defp phone_event("check_in", _params, socket), do: check_in(socket, socket.assigns.member)
 
   defp phone_event("check_out", _params, %{assigns: %{member: %Member{} = member}} = socket) do
-    case Operations.check_out(member, Operations.self_actor(member)) do
-      {:ok, _} -> {:noreply, assign(socket, member: Operations.get_member(member.id))}
+    case Personnel.check_out(member, Personnel.self_actor(member)) do
+      {:ok, _} -> {:noreply, assign(socket, member: Personnel.get_member(member.id))}
       {:error, _} -> {:noreply, failed(socket)}
     end
   end
@@ -196,11 +196,11 @@ defmodule EmergencyResponseWeb.JoinLive do
          %{assigns: %{member: %Member{} = member}} = socket
        )
        when kind in ~w(en_route on_site message finished support) do
-    case Operations.crew_feedback(member, kind, params["note"] || "") do
+    case Messaging.crew_feedback(member, kind, params["note"] || "") do
       {:ok, _} ->
         {:noreply,
          socket
-         |> assign(member: Operations.get_member(member.id))
+         |> assign(member: Personnel.get_member(member.id))
          # A new form id empties the text field, even while it has the focus.
          |> update(:feedback_form_no, &(&1 + 1))
          |> load_feedback()
@@ -219,7 +219,7 @@ defmodule EmergencyResponseWeb.JoinLive do
 
   defp phone_event("confirm", %{"id" => id}, %{assigns: %{member: %Member{} = member}} = socket) do
     case Integer.parse(id) do
-      {id, ""} -> Operations.confirm_message(member, id)
+      {id, ""} -> Messaging.confirm_message(member, id)
       _ -> :ignore
     end
 
@@ -231,7 +231,7 @@ defmodule EmergencyResponseWeb.JoinLive do
   defp check_in(socket, member) do
     station = socket.assigns.station
 
-    case Operations.check_in(member, station.id, Operations.self_actor(member)) do
+    case Personnel.check_in(member, station.id, Personnel.self_actor(member)) do
       {:ok, _} -> {:noreply, socket |> reload_phone() |> load_feedback()}
       {:error, _} -> {:noreply, failed(socket)}
     end
@@ -255,7 +255,7 @@ defmodule EmergencyResponseWeb.JoinLive do
 
   defp remembered_phone(token) when is_binary(token) and token != "" do
     case Phoenix.Token.verify(Endpoint, @token_salt, token, max_age: :infinity) do
-      {:ok, data} -> data |> phone_id(Boards.current()) |> Operations.get_phone()
+      {:ok, data} -> data |> phone_id(Boards.current()) |> Personnel.get_phone()
       {:error, _} -> nil
     end
   end
@@ -268,14 +268,14 @@ defmodule EmergencyResponseWeb.JoinLive do
 
   # The exchange with the command post, and what this person has to confirm.
   defp load_feedback(%{assigns: %{member: %Member{} = member, details?: true}} = socket) do
-    thread = if member.team_id, do: Operations.team_thread(member.team_id, 8), else: []
+    thread = if member.team_id, do: Messaging.team_thread(member.team_id, 8), else: []
     unread = for %Message{receipts: []} = m <- thread, do: m
 
     {personal_new, personal_seen} =
-      member.id |> Operations.member_messages(10) |> Enum.split_with(&(&1.receipts == []))
+      member.id |> Messaging.member_messages(10) |> Enum.split_with(&(&1.receipts == []))
 
     {confirmed, new} =
-      Enum.split_with(Operations.active_announcements(), fn a ->
+      Enum.split_with(Messaging.active_announcements(), fn a ->
         Enum.any?(a.receipts, &(&1.member_id == member.id))
       end)
 
@@ -341,7 +341,7 @@ defmodule EmergencyResponseWeb.JoinLive do
     if searchable?(q) do
       words = q |> String.downcase() |> String.split()
 
-      Operations.list_members()
+      Personnel.list_members()
       |> Enum.filter(fn m ->
         name = String.downcase(m.name)
         m.active and Enum.all?(words, &String.contains?(name, &1))

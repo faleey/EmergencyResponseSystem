@@ -3,13 +3,13 @@ defmodule EmergencyResponseWeb.PresenceLiveTest do
 
   import Phoenix.LiveViewTest
 
-  alias EmergencyResponse.Operations
+  alias EmergencyResponse.{Operations, Personnel}
 
   setup %{conn: conn} do
     {:ok, north} = Operations.create_station(%{"name" => "Musterdorf"}, "t")
     {:ok, team} = Operations.create_team(%{"name" => "1 TLF", "station_id" => north.id}, "t")
-    {:ok, 1} = Operations.import_members("Kpl Muster Hans", north.id, "t")
-    [member] = Operations.list_members()
+    {:ok, 1} = Personnel.import_members("Kpl Muster Hans", north.id, "t")
+    [member] = Personnel.list_members()
 
     %{
       conn: init_test_session(conn, %{"locale" => "de"}),
@@ -39,7 +39,7 @@ defmodule EmergencyResponseWeb.PresenceLiveTest do
     |> form("#place-form-#{m.id}", %{"member_id" => m.id, "team_id" => team.id})
     |> render_change()
 
-    assert Operations.get_member(m.id).team_id == team.id
+    assert Personnel.get_member(m.id).team_id == team.id
   end
 
   test "imports AdF from pasted text", %{conn: conn} do
@@ -51,7 +51,7 @@ defmodule EmergencyResponseWeb.PresenceLiveTest do
     )
     |> render_submit()
 
-    assert length(Operations.list_members()) == 3
+    assert length(Personnel.list_members()) == 3
     assert render(view) =~ "Gfr Beispiel Anna"
   end
 

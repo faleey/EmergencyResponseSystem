@@ -3,7 +3,7 @@ defmodule EmergencyResponseWeb.ScreenLiveTest do
 
   import Phoenix.LiveViewTest
 
-  alias EmergencyResponse.Operations
+  alias EmergencyResponse.{Messaging, Operations, Personnel}
 
   setup do
     {:ok, station} =
@@ -53,19 +53,19 @@ defmodule EmergencyResponseWeb.ScreenLiveTest do
 
   test "crew feedback shows until acknowledged, support first", %{conn: conn, team: team} = ctx do
     incident(%{}, [team.id])
-    {:ok, 1} = Operations.import_members("Kpl Muster Hans", ctx.station.id, "t")
-    {:ok, member} = Operations.place_member(hd(Operations.list_members()), team.id, "t")
+    {:ok, 1} = Personnel.import_members("Kpl Muster Hans", ctx.station.id, "t")
+    {:ok, member} = Personnel.place_member(hd(Personnel.list_members()), team.id, "t")
 
     {:ok, view, _} = live(conn, ~p"/screen")
     refute has_element?(view, "#screen-alerts")
 
-    for n <- 1..3, do: {:ok, _} = Operations.crew_feedback(member, "message", "Meldung #{n}")
-    {:ok, support} = Operations.crew_feedback(member, "support", "Pumpe")
+    for n <- 1..3, do: {:ok, _} = Messaging.crew_feedback(member, "message", "Meldung #{n}")
+    {:ok, support} = Messaging.crew_feedback(member, "support", "Pumpe")
 
     assert has_element?(view, "#screen-alert-#{support.id}:first-child", "Pumpe")
     assert has_element?(view, "#screen-more-alerts", "+1")
 
-    for f <- Operations.recent_feedback(team.id), do: Operations.acknowledge_feedback(f.id, "t")
+    for f <- Messaging.recent_feedback(team.id), do: Messaging.acknowledge_feedback(f.id, "t")
     refute has_element?(view, "#screen-alerts")
   end
 end

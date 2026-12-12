@@ -220,7 +220,10 @@ custom base map or as overlay.
 
 ## Code map
 
-- `lib/emergency_response/operations.ex` – context: all writes, rules, journal, PubSub
+- `lib/emergency_response/operations.ex` – incidents, teams, their rules, journal, settings
+- `lib/emergency_response/personnel.ex` – AdF, presence, crews and personal phones
+- `lib/emergency_response/messaging.ex` – messages to crews and their feedback
+- `lib/emergency_response/operations/changes.ex` – journal entry and PubSub notice of every write
 - `lib/emergency_response/operations/*` – schemas (incident, team, journal entry, settings)
 - `lib/emergency_response/backup.ex` – regular backups and archives of the database
 - `lib/emergency_response/boards.ex` – several separate boards in one installation

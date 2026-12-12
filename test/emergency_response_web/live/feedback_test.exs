@@ -3,7 +3,7 @@ defmodule EmergencyResponseWeb.FeedbackTest do
 
   import Phoenix.LiveViewTest
 
-  alias EmergencyResponse.Operations
+  alias EmergencyResponse.{Messaging, Operations, Personnel}
 
   setup %{conn: conn} do
     {:ok, north} = Operations.create_station(%{"name" => "Musterdorf"}, "t")
@@ -12,9 +12,9 @@ defmodule EmergencyResponseWeb.FeedbackTest do
     {:ok, incident} =
       Operations.create_incident(%{"type" => "recon", "address" => "Dorfweg"}, [team.id], "t")
 
-    {:ok, 1} = Operations.import_members("Kpl Muster Hans", north.id, "t")
-    [member] = Operations.list_members()
-    {:ok, member} = Operations.place_member(member, team.id, "t")
+    {:ok, 1} = Personnel.import_members("Kpl Muster Hans", north.id, "t")
+    [member] = Personnel.list_members()
+    {:ok, member} = Personnel.place_member(member, team.id, "t")
     conn = init_test_session(conn, %{"locale" => "de"})
 
     %{conn: conn, north: north, team: team, incident: incident, member: member}
@@ -108,8 +108,8 @@ defmodule EmergencyResponseWeb.FeedbackTest do
   end
 
   test "nothing is sent for somebody who was just taken off the crew", ctx do
-    {:ok, _} = Operations.place_member(ctx.member, nil, "t")
-    assert {:error, :no_team} = Operations.crew_feedback(ctx.member, "support")
+    {:ok, _} = Personnel.place_member(ctx.member, nil, "t")
+    assert {:error, :no_team} = Messaging.crew_feedback(ctx.member, "support")
   end
 
   test "offline buttons are prepared with the command post's number", ctx do
@@ -143,8 +143,8 @@ defmodule EmergencyResponseWeb.FeedbackTest do
   end
 
   test "reset clears feedback", ctx do
-    {:ok, _} = Operations.crew_feedback(ctx.member, "message", "x")
+    {:ok, _} = Messaging.crew_feedback(ctx.member, "message", "x")
     {:ok, :reset} = Operations.reset_event("t")
-    assert Operations.recent_feedback(ctx.team.id) == []
+    assert Messaging.recent_feedback(ctx.team.id) == []
   end
 end

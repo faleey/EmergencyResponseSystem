@@ -8,7 +8,7 @@ defmodule EmergencyResponseWeb.PresenceLive do
 
   import EmergencyResponseWeb.BoardComponents, only: [modal: 1]
 
-  alias EmergencyResponse.Operations
+  alias EmergencyResponse.{Operations, Personnel}
   alias EmergencyResponse.Operations.{Member, Station}
   alias EmergencyResponseWeb.{JoinLink, Labels}
 
@@ -95,26 +95,26 @@ defmodule EmergencyResponseWeb.PresenceLive do
   end
 
   def handle_event("check_in", %{"id" => id}, socket) do
-    with_member(socket, id, &Operations.check_in(&1, socket.assigns.station.id, actor(socket)))
+    with_member(socket, id, &Personnel.check_in(&1, socket.assigns.station.id, actor(socket)))
   end
 
   def handle_event("check_out", %{"id" => id}, socket) do
-    with_member(socket, id, &Operations.check_out(&1, actor(socket)))
+    with_member(socket, id, &Personnel.check_out(&1, actor(socket)))
   end
 
   def handle_event("place", %{"member_id" => id, "team_id" => team_id}, socket) do
     team_id = if team_id == "", do: nil, else: String.to_integer(team_id)
-    with_member(socket, id, &Operations.place_member(&1, team_id, actor(socket)))
+    with_member(socket, id, &Personnel.place_member(&1, team_id, actor(socket)))
   end
 
   def handle_event("approve_phone", %{"id" => id}, socket) do
     # Already decided on another device or withdrawn: nothing left to do.
-    _ = Operations.approve_phone(String.to_integer(id), actor(socket))
+    _ = Personnel.approve_phone(String.to_integer(id), actor(socket))
     {:noreply, socket}
   end
 
   def handle_event("remove_phone", %{"id" => id}, socket) do
-    _ = Operations.remove_phone(String.to_integer(id), actor(socket))
+    _ = Personnel.remove_phone(String.to_integer(id), actor(socket))
     {:noreply, socket}
   end
 
@@ -134,7 +134,7 @@ defmodule EmergencyResponseWeb.PresenceLive do
       ) do
     station_id = if station_id == "", do: nil, else: String.to_integer(station_id)
 
-    case Operations.import_members(text, station_id, actor(socket)) do
+    case Personnel.import_members(text, station_id, actor(socket)) do
       {:ok, count} ->
         {:noreply,
          socket
@@ -152,13 +152,13 @@ defmodule EmergencyResponseWeb.PresenceLive do
   end
 
   def handle_event("edit_member", %{"id" => id}, socket) do
-    case Operations.get_member(String.to_integer(id)) do
+    case Personnel.get_member(String.to_integer(id)) do
       nil ->
         {:noreply, socket}
 
       member ->
         {:noreply,
-         assign(socket, editing: member, member_form: to_form(Operations.change_member(member)))}
+         assign(socket, editing: member, member_form: to_form(Personnel.change_member(member)))}
     end
   end
 
@@ -169,29 +169,29 @@ defmodule EmergencyResponseWeb.PresenceLive do
   def handle_event("validate_member", %{"member" => params}, socket) do
     changeset =
       socket.assigns.editing
-      |> Operations.change_member(params)
+      |> Personnel.change_member(params)
       |> Map.put(:action, :validate)
 
     {:noreply, assign(socket, member_form: to_form(changeset))}
   end
 
   def handle_event("save_member", %{"member" => params}, socket) do
-    case Operations.update_member(socket.assigns.editing, params, actor(socket)) do
+    case Personnel.update_member(socket.assigns.editing, params, actor(socket)) do
       {:ok, _} -> {:noreply, assign(socket, editing: nil, member_form: nil)}
       {:error, changeset} -> {:noreply, assign(socket, member_form: to_form(changeset))}
     end
   end
 
   def handle_event("delete_member", _params, socket) do
-    {:ok, _} = Operations.delete_member(socket.assigns.editing, actor(socket))
+    {:ok, _} = Personnel.delete_member(socket.assigns.editing, actor(socket))
     {:noreply, assign(socket, editing: nil, member_form: nil)}
   end
 
   ## Helpers
 
   defp load(socket) do
-    members = Operations.list_members()
-    {pending, approved} = Enum.split_with(Operations.list_phones(), &is_nil(&1.approved_at))
+    members = Personnel.list_members()
+    {pending, approved} = Enum.split_with(Personnel.list_phones(), &is_nil(&1.approved_at))
 
     assign(socket,
       pending_phones: pending,
@@ -205,7 +205,7 @@ defmodule EmergencyResponseWeb.PresenceLive do
   end
 
   defp with_member(socket, id, fun) do
-    case id |> String.to_integer() |> Operations.get_member() do
+    case id |> String.to_integer() |> Personnel.get_member() do
       nil ->
         {:noreply, socket}
 

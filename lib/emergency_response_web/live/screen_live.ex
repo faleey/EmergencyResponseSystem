@@ -10,7 +10,7 @@ defmodule EmergencyResponseWeb.ScreenLive do
 
   import EmergencyResponseWeb.BoardComponents, only: [stat: 1]
 
-  alias EmergencyResponse.Operations
+  alias EmergencyResponse.{Messaging, Operations}
   alias EmergencyResponse.Operations.{Member, Team}
   alias EmergencyResponseWeb.{BoardData, Labels, MapConfig}
 
@@ -54,7 +54,7 @@ defmodule EmergencyResponseWeb.ScreenLive do
     socket
     |> assign(
       settings: settings,
-      announcements: Enum.filter(Operations.active_announcements(), & &1.on_screen),
+      announcements: Enum.filter(Messaging.active_announcements(), & &1.on_screen),
       stats: Operations.stats(),
       team_groups: BoardData.team_groups(stations, teams),
       incident_count: length(incidents),

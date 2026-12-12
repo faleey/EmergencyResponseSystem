@@ -13,7 +13,7 @@ defmodule EmergencyResponseWeb.BoardLive do
   import EmergencyResponseWeb.BoardComponents
   import EmergencyResponseWeb.BoardLive.Helpers
 
-  alias EmergencyResponse.{Backup, Boards, Operations}
+  alias EmergencyResponse.{Backup, Boards, Messaging, Operations, Personnel}
   alias EmergencyResponse.Operations.Incident
   alias EmergencyResponseWeb.{BoardData, Labels, MapConfig}
 
@@ -188,7 +188,7 @@ defmodule EmergencyResponseWeb.BoardLive do
 
   def handle_event("acknowledge", %{"id" => id}, socket) do
     # Already acknowledged on another device or deleted: nothing left to do.
-    _ = Operations.acknowledge_feedback(parse_int(id), socket.assigns.actor)
+    _ = Messaging.acknowledge_feedback(parse_int(id), socket.assigns.actor)
     {:noreply, socket}
   end
 
@@ -314,16 +314,16 @@ defmodule EmergencyResponseWeb.BoardLive do
       teams: teams,
       teams_empty?: teams == [],
       stations: stations,
-      announcements: Operations.active_announcements(),
-      present_members: Operations.present_members(),
-      unconfirmed_member_ids: Operations.unconfirmed_member_ids(),
+      announcements: Messaging.active_announcements(),
+      present_members: Personnel.present_members(),
+      unconfirmed_member_ids: Messaging.unconfirmed_member_ids(),
       incident_types: Operations.list_incident_types(),
       team_groups: BoardData.team_groups(stations, teams),
       station_markers: BoardData.station_markers(stations),
       incidents_empty?: incidents == [],
       active_incidents: Operations.list_incidents(:active),
       backup: Backup.status(),
-      pending_phones: Operations.count_pending_phones(),
+      pending_phones: Personnel.count_pending_phones(),
       now: DateTime.utc_now()
     )
     |> stream(:incidents, incidents, reset: true)

@@ -3,7 +3,7 @@ defmodule EmergencyResponseWeb.TeamDialogTest do
 
   import Phoenix.LiveViewTest
 
-  alias EmergencyResponse.Operations
+  alias EmergencyResponse.{Operations, Personnel}
 
   setup %{conn: conn} do
     {:ok, team} = Operations.create_team(%{"name" => "Gruppe 1"}, "test")
@@ -22,7 +22,7 @@ defmodule EmergencyResponseWeb.TeamDialogTest do
   defp save(view), do: view |> form("#team-form") |> render_submit()
 
   defp member!(name) do
-    {:ok, member} = Operations.create_member(%{"name" => name}, "test")
+    {:ok, member} = Personnel.create_member(%{"name" => name}, "test")
     member
   end
 
@@ -77,7 +77,7 @@ defmodule EmergencyResponseWeb.TeamDialogTest do
     {:ok, view, _html} = live(ctx.conn, ~p"/teams/#{ctx.team.id}/crew")
 
     view |> element(~s([phx-click="toggle_crew"][phx-value-id="#{anna.id}"])) |> render_click()
-    {:ok, _} = Operations.place_member(beat, ctx.team.id, "Andere")
+    {:ok, _} = Personnel.place_member(beat, ctx.team.id, "Andere")
     view |> element(~s([phx-click="save_crew"])) |> render_click()
 
     assert crew(ctx.team) == ~w(Anna Beat)

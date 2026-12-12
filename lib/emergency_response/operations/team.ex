@@ -21,7 +21,7 @@ defmodule EmergencyResponse.Operations.Team do
 
     belongs_to :incident, EmergencyResponse.Operations.Incident
     belongs_to :station, EmergencyResponse.Operations.Station
-    # Always one of the crew; set through `Operations.set_crew/4`.
+    # Always one of the crew; set through `Personnel.set_crew/4`.
     belongs_to :leader, EmergencyResponse.Operations.Member
     has_many :crew, EmergencyResponse.Operations.Member
     has_many :messages, EmergencyResponse.Operations.Message

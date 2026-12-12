@@ -10,7 +10,7 @@ defmodule EmergencyResponseWeb.BoardsTest do
   import Phoenix.LiveViewTest
   import Plug.Conn
 
-  alias EmergencyResponse.{Backup, Boards, Operations, Repo}
+  alias EmergencyResponse.{Backup, Boards, Messaging, Operations, Personnel, Repo}
   alias EmergencyResponse.Operations.IncidentTypes
 
   @endpoint EmergencyResponseWeb.Endpoint
@@ -261,7 +261,7 @@ defmodule EmergencyResponseWeb.BoardsTest do
       for board <- [ctx.north, ctx.south] do
         on(board, fn ->
           {:ok, station} = Operations.create_station(%{"name" => "Musterdorf"}, "t")
-          {:ok, 1} = Operations.import_members("Kpl Muster Hans", station.id, "t")
+          {:ok, 1} = Personnel.import_members("Kpl Muster Hans", station.id, "t")
         end)
       end
 
@@ -281,8 +281,8 @@ defmodule EmergencyResponseWeb.BoardsTest do
 
       {:ok, phone, _} = live(ctx.conn, ~p"/join/#{ctx.token}")
       choose_hans(phone)
-      assert on(ctx.north, &Operations.count_pending_phones/0) == 1
-      assert on(ctx.south, &Operations.count_pending_phones/0) == 0
+      assert on(ctx.north, &Personnel.count_pending_phones/0) == 1
+      assert on(ctx.south, &Personnel.count_pending_phones/0) == 0
     end
 
     test "a code for another or no board is refused", ctx do
@@ -298,13 +298,13 @@ defmodule EmergencyResponseWeb.BoardsTest do
     test "an approved phone is not recognised on another board", ctx do
       {token, south_token} =
         {on(ctx.north, fn ->
-           {:ok, phone} = Operations.register_phone(hd(Operations.list_members()), ctx.station)
-           {:ok, _} = Operations.approve_phone(phone.id, "t")
+           {:ok, phone} = Personnel.register_phone(hd(Personnel.list_members()), ctx.station)
+           {:ok, _} = Personnel.approve_phone(phone.id, "t")
            EmergencyResponseWeb.JoinLive.sign(phone)
          end),
          on(ctx.south, fn ->
            station = hd(Operations.list_stations())
-           {:ok, _} = Operations.register_phone(hd(Operations.list_members()), station)
+           {:ok, _} = Personnel.register_phone(hd(Personnel.list_members()), station)
            "#{ctx.south.code}-#{station.join_token}"
          end)}
 
@@ -324,8 +324,8 @@ defmodule EmergencyResponseWeb.BoardsTest do
         on(ctx.north, fn ->
           {:ok, team} = Operations.create_team(%{"name" => "1 TLF"}, "t")
           {:ok, _} = Operations.create_incident(%{"title" => "Keller"}, [team.id], "t")
-          {:ok, _} = Operations.place_member(hd(Operations.list_members()), team.id, "t")
-          {:ok, message} = Operations.send_message(nil, %{"text" => "Sammeln"}, "t")
+          {:ok, _} = Personnel.place_member(hd(Personnel.list_members()), team.id, "t")
+          {:ok, message} = Messaging.send_message(nil, %{"text" => "Sammeln"}, "t")
           message
         end)
 
@@ -335,7 +335,7 @@ defmodule EmergencyResponseWeb.BoardsTest do
       refute has_element?(view, "#unread-#{message.id}")
 
       on(ctx.north, fn ->
-        {:ok, _} = Operations.approve_phone(hd(Operations.list_phones()).id, "t")
+        {:ok, _} = Personnel.approve_phone(hd(Personnel.list_phones()).id, "t")
       end)
 
       assert has_element?(view, "#join-crew", "Keller")
@@ -344,12 +344,12 @@ defmodule EmergencyResponseWeb.BoardsTest do
 
     test "limits the phones waiting for approval", ctx do
       on(ctx.north, fn ->
-        hans = hd(Operations.list_members())
-        for _ <- 1..100, do: {:ok, _} = Operations.register_phone(hans, ctx.station)
-        assert {:error, :too_many_phones} = Operations.register_phone(hans, ctx.station)
+        hans = hd(Personnel.list_members())
+        for _ <- 1..100, do: {:ok, _} = Personnel.register_phone(hans, ctx.station)
+        assert {:error, :too_many_phones} = Personnel.register_phone(hans, ctx.station)
 
         assert {:error, :too_many_phones} =
-                 Operations.self_register(ctx.station, %{"name" => "Neu Nora"})
+                 Personnel.self_register(ctx.station, %{"name" => "Neu Nora"})
       end)
     end
   end

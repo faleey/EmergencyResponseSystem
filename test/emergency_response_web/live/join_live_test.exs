@@ -3,13 +3,13 @@ defmodule EmergencyResponseWeb.JoinLiveTest do
 
   import Phoenix.LiveViewTest
 
-  alias EmergencyResponse.Operations
+  alias EmergencyResponse.{Operations, Personnel}
 
   setup %{conn: conn} do
     {:ok, north} = Operations.create_station(%{"name" => "Musterdorf"}, "t")
     {:ok, south} = Operations.create_station(%{"name" => "Beispielwil"}, "t")
-    {:ok, 1} = Operations.import_members("Kpl Müller Änni", north.id, "t")
-    [member] = Operations.list_members()
+    {:ok, 1} = Personnel.import_members("Kpl Müller Änni", north.id, "t")
+    [member] = Personnel.list_members()
 
     %{
       conn: init_test_session(conn, %{"locale" => "de"}),
@@ -28,18 +28,18 @@ defmodule EmergencyResponseWeb.JoinLiveTest do
     view |> element("#join-member-#{ctx.member.id}") |> render_click()
 
     assert has_element?(view, "#join-present")
-    assert Operations.get_member(ctx.member.id).present_station_id == ctx.south.id
+    assert Personnel.get_member(ctx.member.id).present_station_id == ctx.south.id
     assert_push_event(view, "store-member", %{token: token})
 
     # The same phone is recognised at the other firehouse.
     conn = put_connect_params(ctx.conn, %{"member_token" => token})
     {:ok, view, _} = live(conn, ~p"/join/#{ctx.north.join_token}")
     view |> element("#join-check-in") |> render_click()
-    assert Operations.get_member(ctx.member.id).present_station_id == ctx.north.id
+    assert Personnel.get_member(ctx.member.id).present_station_id == ctx.north.id
 
-    {:ok, _} = Operations.approve_phone(hd(Operations.list_phones()).id, "EL")
+    {:ok, _} = Personnel.approve_phone(hd(Personnel.list_phones()).id, "EL")
     view |> element("#join-check-out") |> render_click()
-    assert Operations.get_member(ctx.member.id).present_station_id == nil
+    assert Personnel.get_member(ctx.member.id).present_station_id == nil
   end
 
   test "names are not listed before two letters are typed", ctx do
@@ -59,18 +59,18 @@ defmodule EmergencyResponseWeb.JoinLiveTest do
     |> render_submit()
 
     assert has_element?(view, "#join-present")
-    nina = Enum.find(Operations.list_members(), &(&1.name == "Neu Nina"))
+    nina = Enum.find(Personnel.list_members(), &(&1.name == "Neu Nina"))
     assert {nina.present_station_id, nina.home_station_id} == {ctx.north.id, ctx.north.id}
   end
 
   test "registering an existing name creates no duplicate", ctx do
-    {:ok, phone} = Operations.self_register(ctx.north, %{"name" => "änni  MÜLLER"})
+    {:ok, phone} = Personnel.self_register(ctx.north, %{"name" => "änni  MÜLLER"})
     assert phone.member_id == ctx.member.id
-    assert length(Operations.list_members()) == 1
+    assert length(Personnel.list_members()) == 1
   end
 
   test "registering needs a name", ctx do
-    assert {:error, %Ecto.Changeset{}} = Operations.self_register(ctx.north, %{"name" => " "})
+    assert {:error, %Ecto.Changeset{}} = Personnel.self_register(ctx.north, %{"name" => " "})
   end
 
   test "the link sets the language, which can be changed on the phone" do
@@ -92,7 +92,7 @@ defmodule EmergencyResponseWeb.JoinLiveTest do
     search(view, "müller")
     view |> element("#join-member-#{ctx.member.id}") |> render_click()
 
-    {:ok, _} = Operations.place_member(Operations.get_member(ctx.member.id), team.id, "EL")
+    {:ok, _} = Personnel.place_member(Personnel.get_member(ctx.member.id), team.id, "EL")
     assert has_element?(view, "#join-crew", "1 TLF")
   end
 

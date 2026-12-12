@@ -7,7 +7,7 @@ defmodule EmergencyResponseWeb.BoardLive.MessageDialog do
   import EmergencyResponseWeb.BoardComponents
   import EmergencyResponseWeb.BoardLive.Helpers
 
-  alias EmergencyResponse.Operations
+  alias EmergencyResponse.{Messaging, Operations, Personnel}
   alias EmergencyResponse.Operations.{Member, Team}
   alias EmergencyResponseWeb.Labels
 
@@ -21,20 +21,20 @@ defmodule EmergencyResponseWeb.BoardLive.MessageDialog do
       team ->
         socket
         |> assign(page_title: gettext("Messages %{team}", team: team.name), editing: team)
-        |> assign(thread: Operations.team_thread(team.id))
+        |> assign(thread: Messaging.team_thread(team.id))
         |> new_message_form()
     end
   end
 
   def open(socket, :member_messages, %{"id" => id}) do
-    case id |> parse_int() |> Operations.get_member() do
+    case id |> parse_int() |> Personnel.get_member() do
       nil ->
         gone(socket, gettext("This person is no longer in the list."))
 
       member ->
         socket
         |> assign(page_title: Member.display_name(member), editing: member)
-        |> assign(thread: Operations.member_messages(member.id))
+        |> assign(thread: Messaging.member_messages(member.id))
         |> new_message_form()
     end
   end
@@ -48,14 +48,14 @@ defmodule EmergencyResponseWeb.BoardLive.MessageDialog do
   def refresh(%{assigns: %{live_action: :messages, editing: %Team{id: id}}} = socket) do
     case Operations.get_team(id) do
       nil -> socket
-      team -> assign(socket, editing: team, thread: Operations.team_thread(id))
+      team -> assign(socket, editing: team, thread: Messaging.team_thread(id))
     end
   end
 
   def refresh(%{assigns: %{live_action: :member_messages, editing: %Member{id: id}}} = socket) do
-    case Operations.get_member(id) do
+    case Personnel.get_member(id) do
       nil -> socket
-      member -> assign(socket, editing: member, thread: Operations.member_messages(id))
+      member -> assign(socket, editing: member, thread: Messaging.member_messages(id))
     end
   end
 
@@ -64,14 +64,14 @@ defmodule EmergencyResponseWeb.BoardLive.MessageDialog do
   ## Events
 
   def handle_event("send_message", %{"message" => params}, socket) do
-    case Operations.send_message(socket.assigns.editing, params, socket.assigns.actor) do
+    case Messaging.send_message(socket.assigns.editing, params, socket.assigns.actor) do
       {:ok, _} -> {:noreply, new_message_form(socket)}
       {:error, changeset} -> {:noreply, assign(socket, form: to_form(changeset))}
     end
   end
 
   def handle_event("end_announcement", %{"id" => id}, socket) do
-    _ = Operations.end_announcement(parse_int(id), socket.assigns.actor)
+    _ = Messaging.end_announcement(parse_int(id), socket.assigns.actor)
     {:noreply, socket}
   end
 
@@ -80,7 +80,7 @@ defmodule EmergencyResponseWeb.BoardLive.MessageDialog do
   # A new form id empties the text field, even while it has the focus.
   defp new_message_form(socket) do
     socket
-    |> assign(form: to_form(Operations.change_message()))
+    |> assign(form: to_form(Messaging.change_message()))
     |> update(:message_form_no, &(&1 + 1))
   end
 

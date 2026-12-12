@@ -8,7 +8,7 @@ defmodule EmergencyResponseWeb.BoardLive.TeamDialog do
   import EmergencyResponseWeb.BoardComponents
   import EmergencyResponseWeb.BoardLive.Helpers
 
-  alias EmergencyResponse.Operations
+  alias EmergencyResponse.{Operations, Personnel}
   alias EmergencyResponse.Operations.{Member, Team}
   alias EmergencyResponseWeb.Labels
 
@@ -55,7 +55,7 @@ defmodule EmergencyResponseWeb.BoardLive.TeamDialog do
           form: nil,
           crew_ids: crew_ids(team),
           leader_id: team.leader_id,
-          crew_candidates: crew_candidates(team, Operations.list_members())
+          crew_candidates: crew_candidates(team, Personnel.list_members())
         )
     end
   end
@@ -82,7 +82,7 @@ defmodule EmergencyResponseWeb.BoardLive.TeamDialog do
           editing: team,
           crew_ids: crew_ids,
           leader_id: if(leader_id in crew_ids, do: leader_id),
-          crew_candidates: crew_candidates(team, Operations.list_members())
+          crew_candidates: crew_candidates(team, Personnel.list_members())
         )
     end
   end
@@ -179,7 +179,7 @@ defmodule EmergencyResponseWeb.BoardLive.TeamDialog do
   def handle_event("save_crew", _params, socket) do
     %{editing: team, crew_ids: ids, leader_id: leader_id, actor: actor} = socket.assigns
 
-    case Operations.set_crew(team, ids, actor, leader_id: leader_id) do
+    case Personnel.set_crew(team, ids, actor, leader_id: leader_id) do
       {:ok, team} ->
         {:noreply,
          socket

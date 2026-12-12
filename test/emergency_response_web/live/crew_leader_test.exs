@@ -3,12 +3,12 @@ defmodule EmergencyResponseWeb.CrewLeaderTest do
 
   import Phoenix.LiveViewTest
 
-  alias EmergencyResponse.Operations
+  alias EmergencyResponse.{Operations, Personnel}
 
   setup do
     {:ok, team} = Operations.create_team(%{"name" => "5 MZF"}, "t")
-    {:ok, 2} = Operations.import_members("Kpl Muster Hans\nGfr Beispiel Anna", nil, "t")
-    [anna, hans] = Operations.list_members()
+    {:ok, 2} = Personnel.import_members("Kpl Muster Hans\nGfr Beispiel Anna", nil, "t")
+    [anna, hans] = Personnel.list_members()
     %{team: team, anna: anna, hans: hans}
   end
 
@@ -26,12 +26,12 @@ defmodule EmergencyResponseWeb.CrewLeaderTest do
     assert has_element?(view, "#team-details-#{ctx.team.id}")
 
     assert has_element?(view, "#leader-#{ctx.team.id}", "Kpl Muster Hans")
-    assert Operations.get_member(ctx.hans.id).team.leader.id == ctx.hans.id
+    assert Personnel.get_member(ctx.hans.id).team.leader.id == ctx.hans.id
   end
 
   test "deselecting the leader clears the choice", %{conn: conn} = ctx do
     ids = [ctx.hans.id, ctx.anna.id]
-    {:ok, _} = Operations.set_crew(ctx.team, ids, "t", leader_id: ctx.hans.id)
+    {:ok, _} = Personnel.set_crew(ctx.team, ids, "t", leader_id: ctx.hans.id)
     {:ok, view, _} = live(conn, ~p"/teams/#{ctx.team.id}/crew")
     assert has_element?(view, ~s(#crew-leader option[selected][value="#{ctx.hans.id}"]))
 

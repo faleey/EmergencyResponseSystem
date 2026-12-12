@@ -3,7 +3,7 @@ defmodule EmergencyResponseWeb.SettingsDialogTest do
 
   import Phoenix.LiveViewTest
 
-  alias EmergencyResponse.{Backup, Operations}
+  alias EmergencyResponse.{Backup, Operations, Personnel}
 
   setup %{conn: conn} do
     {:ok, station} = Operations.create_station(%{"name" => "Musterdorf"}, "t")
@@ -19,8 +19,8 @@ defmodule EmergencyResponseWeb.SettingsDialogTest do
   end
 
   test "every dialog opens and survives a change by somebody else", ctx do
-    {:ok, 1} = Operations.import_members("Kpl Muster Hans", ctx.station.id, "t")
-    [member] = Operations.list_members()
+    {:ok, 1} = Personnel.import_members("Kpl Muster Hans", ctx.station.id, "t")
+    [member] = Personnel.list_members()
     [type | _] = Operations.list_incident_types()
 
     for {path, dialog} <- [
