@@ -77,15 +77,13 @@ defmodule EmergencyResponseWeb.BoardLive.TeamDialog do
 
       team ->
         %{editing: seen, crew_ids: selected, leader_id: leader_id} = socket.assigns
-        crew_ids = merge_ids(crew_ids(team), crew_ids(seen), selected)
-        leader_id = if leader_id == seen.leader_id, do: team.leader_id, else: leader_id
 
-        assign(socket,
+        socket
+        |> assign(
           editing: team,
-          crew_ids: crew_ids,
-          leader_id: if(leader_id in crew_ids, do: leader_id),
           crew_candidates: crew_candidates(team, Personnel.list_members())
         )
+        |> merge_crew({crew_ids(seen), seen.leader_id}, {selected, leader_id})
     end
   end
 
@@ -148,6 +146,25 @@ defmodule EmergencyResponseWeb.BoardLive.TeamDialog do
     {:noreply, assign(socket, leader_id: if(id in socket.assigns.crew_ids, do: id))}
   end
 
+  # The selection is kept here and not in the browser, so after a lost connection the
+  # dialog starts with the saved crew. The browser then sends what it had shown.
+  def handle_event(
+        "recover_crew",
+        %{"crew" => %{"base" => base, "selected" => ids}} = params,
+        socket
+      ) do
+    with {:ok, %{"crew_ids" => seen_ids, "leader_id" => seen_leader_id}} <- Jason.decode(base),
+         {:ok, selected} <- Jason.decode(ids) do
+      known = MapSet.new(socket.assigns.crew_candidates, & &1.id)
+      selected = selected |> parse_ids() |> Enum.filter(&(&1 in known))
+      leader_id = parse_int(params["leader_id"])
+
+      {:noreply, merge_crew(socket, {parse_ids(seen_ids), seen_leader_id}, {selected, leader_id})}
+    else
+      _ -> {:noreply, socket}
+    end
+  end
+
   def handle_event("save_crew", _params, socket) do
     %{editing: team, crew_ids: ids, leader_id: leader_id, actor: actor} = socket.assigns
 
@@ -169,6 +186,18 @@ defmodule EmergencyResponseWeb.BoardLive.TeamDialog do
   ## Helpers
 
   defp crew_ids(%Team{crew: crew}), do: Enum.map(crew, & &1.id)
+
+  # Applies what this user has changed, from the crew and leader they have `seen` to the
+  # `chosen` ones, to the crew as it is now.
+  defp merge_crew(socket, {seen_ids, seen_leader_id}, {selected, leader_id}) do
+    team = socket.assigns.editing
+    crew_ids = merge_ids(crew_ids(team), seen_ids, selected)
+    leader_id = if leader_id == seen_leader_id, do: team.leader_id, else: leader_id
+    assign(socket, crew_ids: crew_ids, leader_id: if(leader_id in crew_ids, do: leader_id))
+  end
+
+  defp crew_base(team),
+    do: Jason.encode!(%{crew_ids: crew_ids(team), leader_id: team.leader_id})
 
   # Takes over what the browser has sent. Returns whether it collides with changes the
   # form did not know about yet.
@@ -471,8 +500,21 @@ defmodule EmergencyResponseWeb.BoardLive.TeamDialog do
           </span>
         </button>
       </div>
-      <form :if={@crew_ids != []} id="crew-leader-form" phx-change="choose_leader" class="mt-4">
+      <form
+        id="crew-leader-form"
+        phx-change="choose_leader"
+        phx-auto-recover="recover_crew"
+        class="mt-4"
+      >
+        <input type="hidden" id="crew-base" name="crew[base]" value={crew_base(@editing)} />
+        <input
+          type="hidden"
+          id="crew-selected"
+          name="crew[selected]"
+          value={Jason.encode!(@crew_ids)}
+        />
         <.input
+          :if={@crew_ids != []}
           type="select"
           id="crew-leader"
           name="leader_id"

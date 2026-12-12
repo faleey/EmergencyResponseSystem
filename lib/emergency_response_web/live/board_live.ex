@@ -28,7 +28,7 @@ defmodule EmergencyResponseWeb.BoardLive do
   @tabs ~w(teams incidents map journal)
 
   @incident_events ~w(validate_incident save_incident delete_incident geocode pick_location clear_location toggle_more)
-  @team_events ~w(validate_team save_team delete_team toggle_crew choose_leader save_crew)
+  @team_events ~w(validate_team save_team delete_team toggle_crew choose_leader recover_crew save_crew)
   @message_events ~w(send_message end_announcement)
   @settings_events ~w(validate_station save_station delete_station clear_station_location validate_type save_type validate_settings save_settings use_map_view reset_event)
 

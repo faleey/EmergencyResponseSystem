@@ -107,4 +107,76 @@ defmodule EmergencyResponseWeb.TeamDialogTest do
 
     assert id == ctx.tree.id
   end
+
+  describe "crew selection after a lost connection" do
+    defp hidden(view, id) do
+      view
+      |> render()
+      |> LazyHTML.from_fragment()
+      |> LazyHTML.query(id)
+      |> LazyHTML.attribute("value")
+      |> hd()
+    end
+
+    defp toggle(view, member),
+      do: view |> element("#crew-member-#{member.id}") |> render_click()
+
+    # What the browser sends by itself, see phx-auto-recover.
+    defp drop_and_reconnect(view, ctx, leader_id, meanwhile) do
+      crew = %{"base" => hidden(view, "#crew-base"), "selected" => hidden(view, "#crew-selected")}
+      GenServer.stop(view.pid)
+      meanwhile.()
+
+      {:ok, view, _html} = live(ctx.conn, ~p"/teams/#{ctx.team.id}/crew")
+      assert has_element?(view, ~s(#crew-leader-form[phx-auto-recover="recover_crew"]))
+      render_change(view, "recover_crew", %{"crew" => crew, "leader_id" => leader_id})
+      view
+    end
+
+    setup ctx do
+      [anna, beat, carla] = Enum.map(~w(Anna Beat Carla), &member!/1)
+      {:ok, _} = Personnel.set_crew(ctx.team, [anna.id], "t", leader_id: anna.id)
+      {:ok, view, _html} = live(ctx.conn, ~p"/teams/#{ctx.team.id}/crew")
+      %{view: view, anna: anna, beat: beat, carla: carla}
+    end
+
+    test "keeps the ticks and the leader, and what others have added", ctx do
+      toggle(ctx.view, ctx.beat)
+
+      view =
+        drop_and_reconnect(ctx.view, ctx, "#{ctx.beat.id}", fn ->
+          {:ok, _} = Personnel.place_member(ctx.carla, ctx.team.id, "Andere")
+        end)
+
+      view |> element("#save-crew") |> render_click()
+      assert crew(ctx.team) == ~w(Anna Beat Carla)
+      assert Operations.get_team!(ctx.team.id).leader_id == ctx.beat.id
+    end
+
+    test "also if everybody was removed", ctx do
+      toggle(ctx.view, ctx.anna)
+      view = drop_and_reconnect(ctx.view, ctx, nil, fn -> :ok end)
+      view |> element("#save-crew") |> render_click()
+      assert crew(ctx.team) == []
+    end
+
+    test "somebody others have removed does not come back", ctx do
+      toggle(ctx.view, ctx.beat)
+
+      view =
+        drop_and_reconnect(ctx.view, ctx, "#{ctx.anna.id}", fn ->
+          {:ok, _} = Personnel.place_member(Personnel.get_member(ctx.anna.id), nil, "Andere")
+        end)
+
+      view |> element("#save-crew") |> render_click()
+      assert crew(ctx.team) == ~w(Beat)
+    end
+
+    test "unusable values are ignored", ctx do
+      for crew <- [%{"base" => "x", "selected" => "[]"}, %{"base" => "{}", "selected" => "[]"}] do
+        render_change(ctx.view, "recover_crew", %{"crew" => crew})
+        assert has_element?(ctx.view, ~s(#crew-leader option[value="#{ctx.anna.id}"]))
+      end
+    end
+  end
 end
