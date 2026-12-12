@@ -15,10 +15,6 @@ defmodule EmergencyResponseWeb.Router do
     plug EmergencyResponseWeb.Plugs.RequirePin
   end
 
-  pipeline :api do
-    plug :accepts, ["json"]
-  end
-
   scope "/", EmergencyResponseWeb do
     pipe_through :browser
 
@@ -66,11 +62,6 @@ defmodule EmergencyResponseWeb.Router do
       live "/print", PrintLive, :show
     end
   end
-
-  # Other scopes may use custom stacks.
-  # scope "/api", EmergencyResponseWeb do
-  #   pipe_through :api
-  # end
 
   # Enable LiveDashboard in development
   if Application.compile_env(:emergency_response, :dev_routes) do

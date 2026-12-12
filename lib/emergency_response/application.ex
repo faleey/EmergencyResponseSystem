@@ -10,8 +10,6 @@ defmodule EmergencyResponse.Application do
     children =
       [
         EmergencyResponseWeb.Telemetry,
-        {DNSCluster,
-         query: Application.get_env(:emergency_response, :dns_cluster_query) || :ignore},
         {Phoenix.PubSub, name: EmergencyResponse.PubSub}
       ] ++
         data() ++

@@ -46,11 +46,6 @@ msgstr "%{name} von #%{number} abgezogen"
 msgid "%{name}: %{from} → %{to}"
 msgstr "%{name}: %{from} → %{to}"
 
-#: lib/emergency_response_web/components/core_components.ex
-#, elixir-autogen, elixir-format
-msgid "Actions"
-msgstr "Aktionen"
-
 #: lib/emergency_response_web/live/board_live.html.heex
 #: lib/emergency_response_web/live/presence_live.html.heex
 #, elixir-autogen, elixir-format

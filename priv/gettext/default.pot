@@ -46,11 +46,6 @@ msgstr ""
 msgid "%{name}: %{from} → %{to}"
 msgstr ""
 
-#: lib/emergency_response_web/components/core_components.ex
-#, elixir-autogen, elixir-format
-msgid "Actions"
-msgstr ""
-
 #: lib/emergency_response_web/live/board_live.html.heex
 #: lib/emergency_response_web/live/presence_live.html.heex
 #, elixir-autogen, elixir-format

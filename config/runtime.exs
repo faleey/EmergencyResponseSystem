@@ -127,8 +127,6 @@ if config_env() == :prod do
       true -> true
     end
 
-  config :emergency_response, :dns_cluster_query, System.get_env("DNS_CLUSTER_QUERY")
-
   config :emergency_response, EmergencyResponseWeb.Endpoint,
     # For an HTTP-only command post network set e.g.
     # PHX_HOST=192.168.1.10 PUBLIC_SCHEME=http PUBLIC_PORT=4000
