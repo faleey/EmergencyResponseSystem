@@ -8,7 +8,7 @@ defmodule EmergencyResponseWeb.ScreenLive do
   """
   use EmergencyResponseWeb, :live_view
 
-  import EmergencyResponseWeb.BoardComponents, only: [stat: 1, report_badge: 1]
+  import EmergencyResponseWeb.BoardComponents, only: [stat: 1]
 
   alias EmergencyResponse.Operations
   alias EmergencyResponse.Operations.{Member, Team}
@@ -57,7 +57,6 @@ defmodule EmergencyResponseWeb.ScreenLive do
       announcements: Enum.filter(Operations.active_announcements(), & &1.on_screen),
       stats: Operations.stats(),
       team_groups: BoardData.team_groups(stations, teams),
-      reports: Operations.latest_reports(),
       incident_count: length(incidents),
       alerts: Enum.take(alerts, @max_alerts),
       more_alerts: max(length(alerts) - @max_alerts, 0),

@@ -123,26 +123,6 @@ defmodule EmergencyResponseWeb.MessagesTest do
     refute has_element?(screen, "#screen-announcements")
   end
 
-  test "units of the other command post cannot be messaged", ctx do
-    {:ok, home} = Operations.create_station(%{"name" => "Musterdorf"}, "t")
-
-    {:ok, _} =
-      Operations.update_settings(
-        Operations.get_settings(),
-        %{"home_station_id" => home.id},
-        "t"
-      )
-
-    {:ok, board, _} = live(ctx.conn, ~p"/")
-    board |> element("#toggle-team-#{ctx.team.id}") |> render_click()
-    assert has_element?(board, "#team-details-#{ctx.team.id}")
-    refute has_element?(board, "#messages-#{ctx.team.id}")
-
-    # Somebody of the crew checked in here, so their phone is connected to us.
-    {:ok, _} = Operations.check_in(ctx.hans, home.id, "t")
-    assert has_element?(board, "#messages-#{ctx.team.id}")
-  end
-
   test "nothing is shown after checking out, and a reset clears messages", ctx do
     {:ok, message} = Operations.send_message(nil, %{"text" => "Test"}, "t")
     {:ok, hans} = Operations.check_out(ctx.hans, "t")

@@ -64,7 +64,6 @@
           {gettext("%{count} present", count: length(present_here(assigns)))}
         </span>
         <.link
-          :if={!remote?(assigns)}
           patch={~p"/presence/#{@station.id}/qr"}
           id="show-qr"
           class="ers-btn-outline"
@@ -84,23 +83,6 @@
           />
         </form>
       </div>
-
-      <p
-        :if={remote?(assigns)}
-        id="remote-hint"
-        class="rounded-xl border border-amber-500 bg-amber-500/10 p-4 text-sm"
-      >
-        {gettext(
-          "%{station} has its own command post. Its people check in there, and you get the numbers as a report.",
-          station: @station.name
-        )}
-        <.link
-          navigate={~p"/report/receive?station=#{@station.id}"}
-          class="font-semibold underline"
-        >
-          {gettext("Record report")}
-        </.link>
-      </p>
 
       <section
         :if={@pending_phones != []}

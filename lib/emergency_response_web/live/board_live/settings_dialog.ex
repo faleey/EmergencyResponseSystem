@@ -438,18 +438,6 @@ defmodule EmergencyResponseWeb.BoardLive.SettingsDialog do
         />
 
         <.input
-          field={@form[:home_station_id]}
-          type="select"
-          label={gettext("This command post is in")}
-          prompt={gettext("– one command post for all firehouses –")}
-          options={for st <- @stations, do: {st.name, st.id}}
-        />
-        <.input
-          field={@form[:report_email]}
-          type="email"
-          label={gettext("Mail address of the other command post (optional)")}
-        />
-        <.input
           field={@form[:cp_phone]}
           type="tel"
           label={gettext("Phone number of this command post, for SMS and calls from crews")}

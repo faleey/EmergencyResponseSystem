@@ -119,7 +119,6 @@ defmodule EmergencyResponseWeb.BoardComponents do
   attr :team, Team, required: true
   attr :open, :boolean, default: false, doc: "shows details and the status buttons"
   attr :tz, :integer, default: 0
-  attr :messages, :boolean, default: true, doc: "false if the crew's phones cannot be reached"
 
   @doc """
   A unit as one line with its incident, so that all units fit on the screen.
@@ -248,7 +247,6 @@ defmodule EmergencyResponseWeb.BoardComponents do
             <% end %>
           </.link>
           <.link
-            :if={@messages}
             patch={~p"/teams/#{@team.id}/messages"}
             id={"messages-#{@team.id}"}
             class="ers-tap grid shrink-0 place-items-center rounded-lg border border-base-300 px-2.5 transition hover:border-base-content/40"
@@ -405,37 +403,6 @@ defmodule EmergencyResponseWeb.BoardComponents do
         {gettext("Seen")}
       </button>
     </li>
-    """
-  end
-
-  attr :station, :map, required: true
-  attr :report, :any, required: true, doc: "latest StationReport or nil"
-  attr :now, DateTime, required: true
-  attr :tz, :integer, required: true
-
-  @doc "Numbers last reported by the other command post; amber once over an hour old."
-  def report_badge(assigns) do
-    ~H"""
-    <.link
-      navigate={~p"/report/receive?station=#{@station.id}"}
-      id={"report-badge-#{@station.id}"}
-      class={[
-        "rounded-md px-1.5 py-0.5 text-xs font-medium transition hover:bg-base-300",
-        (is_nil(@report) or DateTime.diff(@now, @report.reported_at, :minute) > 60) &&
-          "bg-amber-500/20"
-      ]}
-      title={gettext("Record report")}
-    >
-      <.icon name="hero-phone-arrow-down-left-micro" class="size-3.5" />
-      <%= if @report do %>
-        {@report.present} AdF, {@report.free} {gettext("free")} · {Labels.clock(
-          @report.reported_at,
-          @tz
-        )}
-      <% else %>
-        {gettext("No report yet")}
-      <% end %>
-    </.link>
     """
   end
 

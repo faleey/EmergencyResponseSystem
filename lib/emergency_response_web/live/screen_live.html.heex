@@ -103,20 +103,9 @@
               <h3 class="truncate text-sm font-bold uppercase tracking-wider">
                 {if station, do: station.name, else: gettext("Without firehouse")}
               </h3>
-              <%= if station do %>
-                <%= if Operations.remote_station?(station, @settings) do %>
-                  <.report_badge
-                    station={station}
-                    report={@reports[station.id]}
-                    now={@now}
-                    tz={@tz_offset}
-                  />
-                <% else %>
-                  <span class="text-sm whitespace-nowrap opacity-70">
-                    {Map.get(@stats.present_by_station, station.id, 0)} {gettext("present")}
-                  </span>
-                <% end %>
-              <% end %>
+              <span :if={station} class="text-sm whitespace-nowrap opacity-70">
+                {Map.get(@stats.present_by_station, station.id, 0)} {gettext("present")}
+              </span>
             </div>
             <div class="space-y-1.5">
               <article

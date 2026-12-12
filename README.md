@@ -27,12 +27,8 @@ appears on all screens immediately.
   check out; the check-in itself counts immediately. One phone per person: another one can take over a name only by being approved. Approvals
   are kept for later events, so do this at an exercise. Disconnect a lost phone under
   `/people` → edit. The check-in tablet can approve too, so do not leave it unattended.
-- **Several command posts on one board**: if the board runs on the internet, all command
-  posts open the same address. Leave "Dieser KP steht in" empty in the settings.
-- **Two unconnected command posts**: without a common server each firehouse runs its own installation and
-  sets "Dieser KP steht in" in the settings. `/report` shows the own situation report
-  to read out or mail; `/report/receive` records the other one's (paste the mail or
-  type it in on the phone). The board then counts the reported numbers.
+- **Several command posts on one board**: all command posts open the same address, so the
+  board has to run where all of them reach it, usually on the internet.
 - **Crew phones**: after the QR check-in the phone shows the assigned incident with
   map and navigation. Crews set "en route"/"on site" and send messages, "job
   finished" or "support needed"; these stay on the unit's card until somebody taps

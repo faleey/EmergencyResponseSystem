@@ -36,7 +36,6 @@ defmodule EmergencyResponse.Operations do
     Phone,
     Settings,
     Station,
-    StationReport,
     Team,
     TeamFeedback
   }
@@ -183,7 +182,6 @@ defmodule EmergencyResponse.Operations do
       )
       |> Repo.all()
       |> Map.new()
-      |> Map.merge(reported_present())
 
     %{
       open: Map.get(incidents, "open", 0),
@@ -633,7 +631,6 @@ defmodule EmergencyResponse.Operations do
       Repo.update_all(Member, set: [present_station_id: nil, checked_in_at: nil, team_id: nil])
       Repo.delete_all(TeamFeedback)
       Repo.delete_all(Message)
-      Repo.delete_all(StationReport)
       # Approved phones stay connected for the next event.
       Repo.delete_all(from p in Phone, where: is_nil(p.approved_at))
       Repo.delete_all(JournalEntry)
@@ -700,136 +697,6 @@ defmodule EmergencyResponse.Operations do
       IncidentTypes.refresh()
       broadcast(ok, actor)
     end
-  end
-
-  ## Reports between command posts
-
-  @doc """
-  True if the station has its own command post, i.e. its numbers reach this
-  installation as reports. Without a configured home station none is remote.
-  """
-  def remote_station?(%Station{id: id}, %Settings{home_station_id: home}),
-    do: home != nil and id != home
-
-  @doc """
-  Whether messages can reach the team's crew on their phones: not if it belongs to
-  the other command post, unless somebody of the crew is checked in here.
-  Expects the station and crew to be loaded.
-  """
-  def reachable?(%Team{} = team, %Settings{home_station_id: home} = settings) do
-    is_nil(team.station) or not remote_station?(team.station, settings) or
-      Enum.any?(team.crew, &(&1.present_station_id == home))
-  end
-
-  @doc "The latest received report per station: `%{station_id => report}`."
-  def latest_reports do
-    StationReport
-    |> order_by([r], asc: r.reported_at, asc: r.id)
-    |> Repo.all()
-    |> Map.new(&{&1.station_id, &1})
-  end
-
-  def list_reports(%Station{id: id}, limit \\ 10) do
-    StationReport
-    |> where([r], r.station_id == ^id)
-    |> order_by([r], desc: r.reported_at, desc: r.id)
-    |> limit(^limit)
-    |> Repo.all()
-  end
-
-  def change_report(attrs \\ %{}), do: StationReport.changeset(%StationReport{}, attrs)
-
-  # At the other firehouses the reported number counts, not our check-in list.
-  defp reported_present do
-    home = get_settings().home_station_id
-
-    for {station_id, report} <- latest_reports(),
-        home != nil and station_id != home,
-        into: %{},
-        do: {station_id, report.present}
-  end
-
-  @doc """
-  Records a report received from another command post and updates that
-  station's units. `units` is a list of maps with `:team_id` (nil creates a new
-  group), `:name`, `:status` and `:members`. Units of other stations are ignored.
-  """
-  def record_report(%Station{} = station, attrs, units, actor) do
-    Repo.transact(fn ->
-      with {:ok, report} <-
-             %StationReport{station_id: station.id}
-             |> StationReport.changeset(attrs)
-             |> Repo.insert() do
-        journal(
-          "station_report",
-          %{
-            "station" => station.name,
-            "present" => report.present,
-            "free" => report.free,
-            "available" => Enum.count(units, &(&1.status == "available")),
-            "reporter" => report.reporter,
-            "channel" => report.channel,
-            "note" => report.note
-          },
-          actor
-        )
-
-        Enum.each(units, &apply_reported_unit(&1, station, actor))
-        {:ok, report}
-      end
-    end)
-    |> broadcast(actor)
-  end
-
-  defp apply_reported_unit(%{team_id: nil} = unit, station, actor) do
-    position = (Repo.one(from t in Team, select: max(t.position)) || 0) + 1
-
-    attrs = %{
-      "name" => unit.name,
-      "kind" => "group",
-      "station_id" => station.id,
-      "members" => unit.members
-    }
-
-    case %Team{position: position} |> Team.changeset(attrs) |> Repo.insert() do
-      {:ok, team} ->
-        journal("team_created", %{"name" => team.name}, actor, team_id: team.id)
-        apply_reported_status(team, unit.status, actor)
-
-      {:error, changeset} ->
-        Repo.rollback(changeset)
-    end
-  end
-
-  defp apply_reported_unit(%{team_id: id} = unit, station, actor) do
-    case Repo.get_by(Team, id: id, station_id: station.id) do
-      nil ->
-        :ok
-
-      team ->
-        case team |> Team.changeset(%{"members" => unit.members}) |> Repo.update() do
-          {:ok, team} -> apply_reported_status(team, unit.status, actor)
-          {:error, changeset} -> Repo.rollback(changeset)
-        end
-    end
-  end
-
-  defp apply_reported_status(%Team{status: status}, status, _actor), do: :ok
-
-  defp apply_reported_status(team, status, actor),
-    do: do_team_state(team, %{status: status}, actor)
-
-  @doc "Notes in the journal that our own situation report was passed on."
-  def log_report_sent(%Station{} = station, %{present: present, free: free}, actor) do
-    Repo.transact(fn ->
-      {:ok,
-       journal(
-         "report_sent",
-         %{"station" => station.name, "present" => present, "free" => free},
-         actor
-       )}
-    end)
-    |> broadcast(actor)
   end
 
   ## Personnel (AdF) and presence
@@ -1104,12 +971,8 @@ defmodule EmergencyResponse.Operations do
     )
   end
 
-  @doc "Members checked in at this command post, whose phones messages can reach."
-  def reachable_members(%Settings{home_station_id: home}) do
-    Enum.filter(list_members(), fn m ->
-      m.present_station_id != nil and (home == nil or m.present_station_id == home)
-    end)
-  end
+  @doc "Members who are checked in, whose phones messages can reach."
+  def present_members, do: Enum.filter(list_members(), &(&1.present_station_id != nil))
 
   @doc "Messages to a team and its feedback, latest first."
   def team_thread(team_id, limit \\ 50) do

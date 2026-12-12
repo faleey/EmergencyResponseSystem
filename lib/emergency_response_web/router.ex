@@ -59,8 +59,6 @@ defmodule EmergencyResponseWeb.Router do
       live "/presence/:station_id", PresenceLive, :station
       live "/presence/:station_id/qr", PresenceLive, :qr
       live "/people", PresenceLive, :people
-      live "/report", ReportLive, :send
-      live "/report/receive", ReportLive, :receive
       live "/types/new", BoardLive, :new_type
       live "/types/:id", BoardLive, :edit_type
       live "/settings", BoardLive, :settings

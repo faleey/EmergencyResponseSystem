@@ -40,24 +40,16 @@ defmodule EmergencyResponseWeb.PresenceLive do
   end
 
   defp apply_action(socket, :index, _params) do
-    %{stations: stations, settings: settings} = socket.assigns
-
-    case Enum.find(stations, &(&1.id == settings.home_station_id)) || List.first(stations) do
+    case List.first(socket.assigns.stations) do
       nil -> push_navigate(socket, to: ~p"/settings")
       station -> push_patch(socket, to: ~p"/presence/#{station.id}")
     end
   end
 
   defp apply_action(socket, action, %{"station_id" => id}) when action in [:station, :qr] do
-    home_id = socket.assigns.settings.home_station_id
-
     case Enum.find(socket.assigns.stations, &(to_string(&1.id) == id)) do
       nil ->
         push_patch(socket, to: ~p"/presence")
-
-      # Phones in another firehouse's network cannot reach this computer.
-      station when action == :qr and station.id != home_id and home_id != nil ->
-        push_patch(socket, to: ~p"/presence/#{station.id}")
 
       station ->
         assign(socket,
@@ -205,7 +197,6 @@ defmodule EmergencyResponseWeb.PresenceLive do
       pending_phones: pending,
       # One per person
       phones: Map.new(approved, &{&1.member_id, &1}),
-      settings: Operations.get_settings(),
       stations: Operations.list_stations(),
       members: members,
       teams: Operations.list_teams(),
@@ -244,7 +235,6 @@ defmodule EmergencyResponseWeb.PresenceLive do
   end
 
   # Template helpers
-  defp remote?(assigns), do: Operations.remote_station?(assigns.station, assigns.settings)
 
   defp present_here(assigns),
     do: Enum.filter(assigns.members, &(&1.present_station_id == assigns.station.id))

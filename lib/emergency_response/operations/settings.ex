@@ -21,12 +21,9 @@ defmodule EmergencyResponse.Operations.Settings do
     field :map_lon, :float, default: 8.23
     field :map_zoom, :integer, default: 8
     field :geocoder, :string, default: "geoadmin"
-    field :report_email, :string, default: ""
     field :cp_phone, :string, default: ""
     # Whether "job finished" on a crew's phone closes the incident right away.
     field :crew_closes_incidents, :boolean, default: true
-
-    belongs_to :home_station, EmergencyResponse.Operations.Station
 
     timestamps(type: :utc_datetime)
   end
@@ -48,17 +45,11 @@ defmodule EmergencyResponse.Operations.Settings do
         :map_lon,
         :map_zoom,
         :geocoder,
-        :report_email,
         :cp_phone,
         :crew_closes_incidents
       ],
       empty_values: []
     )
-    # cast/4 remembers the empty values from above; here "" means none.
-    |> cast(attrs, [:home_station_id], empty_values: empty_values())
-    |> update_change(:report_email, &String.trim/1)
-    |> validate_format(:report_email, ~r/^([^\s@,;?&]+@[^\s@,;?&]+)?$/)
-    |> validate_length(:report_email, max: 160)
     |> update_change(:cp_phone, &String.trim/1)
     |> validate_format(:cp_phone, ~r/^(\+?[0-9][0-9 ]{2,24})?$/)
     |> validate_length(:event_name, max: 120)

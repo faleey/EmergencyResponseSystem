@@ -119,7 +119,7 @@ defmodule EmergencyResponseWeb.BoardLive.MessageDialog do
   attr :tz_offset, :integer, required: true
   attr :message_form_no, :integer, required: true
   attr :thread, :list, required: true
-  attr :reachable_members, :list, required: true
+  attr :present_members, :list, required: true
 
   def member_messages_modal(assigns) do
     ~H"""
@@ -129,7 +129,7 @@ defmodule EmergencyResponseWeb.BoardLive.MessageDialog do
       on_close="/announcements"
     >
       <p
-        :if={!Enum.any?(@reachable_members, &(&1.id == @editing.id))}
+        :if={!Enum.any?(@present_members, &(&1.id == @editing.id))}
         id="member-not-here"
         class="mb-3 rounded-lg bg-amber-500/20 p-3 text-sm"
       >
@@ -147,7 +147,7 @@ defmodule EmergencyResponseWeb.BoardLive.MessageDialog do
   attr :form, :any, required: true
   attr :tz_offset, :integer, required: true
   attr :message_form_no, :integer, required: true
-  attr :reachable_members, :list, required: true
+  attr :present_members, :list, required: true
   attr :announcements, :list, required: true
   attr :unconfirmed_member_ids, :list, required: true
 
@@ -191,12 +191,12 @@ defmodule EmergencyResponseWeb.BoardLive.MessageDialog do
       </ul>
 
       <h3 class="mt-5 mb-2 border-t border-base-300 pt-4 font-bold">{gettext("To one person")}</h3>
-      <p :if={@reachable_members == []} class="text-sm opacity-60">
+      <p :if={@present_members == []} class="text-sm opacity-60">
         {gettext("Nobody checked in here.")}
       </p>
       <div id="message-members" class="flex flex-wrap gap-1.5">
         <.link
-          :for={m <- @reachable_members}
+          :for={m <- @present_members}
           patch={~p"/members/#{m.id}/messages"}
           id={"message-member-#{m.id}"}
           class={[

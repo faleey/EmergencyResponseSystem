@@ -251,6 +251,7 @@ defmodule EmergencyResponseWeb.Labels do
       "team_feedback" ->
         "#{p["name"]} – #{feedback_text(p["kind"], p["note"])}"
 
+      # Reports between command posts no longer exist, but older journals contain them.
       "station_report" ->
         text =
           gettext(

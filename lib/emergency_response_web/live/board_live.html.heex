@@ -41,14 +41,6 @@
           class="max-sm:hidden"
         />
         <.link
-          :if={@settings.home_station_id}
-          navigate={~p"/report"}
-          id="report-link"
-          class="flex items-center gap-1.5 rounded-lg bg-base-200 px-2.5 min-h-10 text-xs font-medium whitespace-nowrap ring-1 ring-inset ring-base-300 transition hover:ring-red-600"
-        >
-          <.icon name="hero-megaphone-micro" class="size-4" /> {gettext("Send report")}
-        </.link>
-        <.link
           patch={~p"/announcements"}
           id="announcements-link"
           class="flex items-center gap-1.5 rounded-lg bg-base-200 px-2.5 min-h-10 text-xs font-medium whitespace-nowrap ring-1 ring-inset ring-base-300 transition hover:ring-red-600"
@@ -184,15 +176,7 @@
                 </span>
               </h3>
               <div :if={station} class="flex shrink-0 items-center gap-1 whitespace-nowrap">
-                <.report_badge
-                  :if={Operations.remote_station?(station, @settings)}
-                  station={station}
-                  report={@reports[station.id]}
-                  now={@now}
-                  tz={@tz_offset}
-                />
                 <.link
-                  :if={!Operations.remote_station?(station, @settings)}
                   navigate={~p"/presence/#{station.id}"}
                   class="inline-flex min-h-10 items-center gap-1 rounded-md px-2 text-sm font-medium transition hover:bg-base-300"
                   title={gettext("present")}
@@ -218,7 +202,6 @@
                 team={team}
                 open={@open_team_id == team.id}
                 tz={@tz_offset}
-                messages={Operations.reachable?(team, @settings)}
               />
             </div>
           </section>
@@ -468,7 +451,7 @@
     tz_offset={@tz_offset}
     message_form_no={@message_form_no}
     thread={@thread}
-    reachable_members={@reachable_members}
+    present_members={@present_members}
   />
 
   <MessageDialog.announcements_modal
@@ -476,7 +459,7 @@
     form={@form}
     tz_offset={@tz_offset}
     message_form_no={@message_form_no}
-    reachable_members={@reachable_members}
+    present_members={@present_members}
     announcements={@announcements}
     unconfirmed_member_ids={@unconfirmed_member_ids}
   />
