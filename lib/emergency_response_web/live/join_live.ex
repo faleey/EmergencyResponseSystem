@@ -13,7 +13,7 @@ defmodule EmergencyResponseWeb.JoinLive do
 
   alias EmergencyResponse.{Boards, Messaging, Operations, Personnel}
   alias EmergencyResponse.Operations.{Member, Message, Phone}
-  alias EmergencyResponseWeb.{Endpoint, JoinLink, Labels, MapConfig}
+  alias EmergencyResponseWeb.{Endpoint, JoinLink, Labels, LiveHooks, MapConfig}
   alias EmergencyResponseWeb.Plugs.Locale
 
   # The token names the phone, not the person, so access can be withdrawn.
@@ -23,7 +23,7 @@ defmodule EmergencyResponseWeb.JoinLive do
 
   @impl true
   def mount(%{"token" => token}, _session, socket) do
-    connect_params = if connected?(socket), do: get_connect_params(socket) || %{}, else: %{}
+    connect_params = LiveHooks.connect_params(socket)
     if connected?(socket), do: Operations.subscribe()
 
     {:ok,
@@ -32,8 +32,7 @@ defmodule EmergencyResponseWeb.JoinLive do
        token: token,
        page_title: gettext("Check-in"),
        station: station(token),
-       ready: connected?(socket),
-       tz_offset: tz_offset(connect_params)
+       ready: connected?(socket)
      )
      |> assign(feedback_form_no: 0)
      |> assign_phone(remembered_phone(connect_params["member_token"]))
@@ -355,7 +354,4 @@ defmodule EmergencyResponseWeb.JoinLive do
   defp searchable?(q), do: String.length(q) >= @min_search
 
   defp present_here?(member, station), do: member.present_station_id == station.id
-
-  defp tz_offset(%{"tz_offset" => o}) when is_integer(o) and o in -840..840, do: o
-  defp tz_offset(_), do: 0
 end

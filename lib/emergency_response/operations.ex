@@ -197,10 +197,7 @@ defmodule EmergencyResponse.Operations do
     settings
     |> Settings.changeset(attrs)
     |> Repo.update()
-    |> case do
-      {:ok, _} = ok -> broadcast(ok, actor, %{settings: true})
-      error -> error
-    end
+    |> broadcast(actor, %{settings: true})
   end
 
   ## Incidents
@@ -262,10 +259,7 @@ defmodule EmergencyResponse.Operations do
           {:ok, do_update_incident(current, changeset.changes, team_ids, actor)}
       end
     end)
-    |> case do
-      {:ok, _} = ok -> broadcast(ok, actor)
-      error -> error
-    end
+    |> broadcast(actor)
   end
 
   @doc """
@@ -340,10 +334,7 @@ defmodule EmergencyResponse.Operations do
       journal("incident_deleted", incident_params(incident), actor, incident_id: incident.id)
       Repo.delete(incident)
     end)
-    |> case do
-      {:ok, _} = ok -> broadcast(ok, actor)
-      error -> error
-    end
+    |> broadcast(actor)
   end
 
   defp do_incident_status(%Incident{status: status} = incident, status, _actor), do: incident
@@ -404,10 +395,7 @@ defmodule EmergencyResponse.Operations do
         {:ok, team}
       end
     end)
-    |> case do
-      {:ok, _} = ok -> broadcast(ok, actor)
-      error -> error
-    end
+    |> broadcast(actor)
   end
 
   @doc """
@@ -436,10 +424,7 @@ defmodule EmergencyResponse.Operations do
           {:ok, if(state == %{}, do: updated, else: do_team_state(updated, state, actor))}
       end
     end)
-    |> case do
-      {:ok, _} = ok -> broadcast(ok, actor)
-      error -> error
-    end
+    |> broadcast(actor)
   end
 
   def set_team_status(%Team{} = team, status, actor) do
@@ -466,10 +451,7 @@ defmodule EmergencyResponse.Operations do
       journal("team_deleted", %{"name" => team.name}, actor, team_id: team.id)
       Repo.delete(team)
     end)
-    |> case do
-      {:ok, _} = ok -> broadcast(ok, actor)
-      error -> error
-    end
+    |> broadcast(actor)
   end
 
   # Applies status/assignment changes to a team, including all the rules
@@ -613,10 +595,7 @@ defmodule EmergencyResponse.Operations do
     %JournalEntry{event: "note", author: actor || ""}
     |> JournalEntry.note_changeset(attrs)
     |> Repo.insert()
-    |> case do
-      {:ok, _} = ok -> broadcast(ok, actor)
-      error -> error
-    end
+    |> broadcast(actor)
   end
 
   @doc """

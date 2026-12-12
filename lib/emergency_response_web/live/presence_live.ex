@@ -7,21 +7,21 @@ defmodule EmergencyResponseWeb.PresenceLive do
   use EmergencyResponseWeb, :live_view
 
   import EmergencyResponseWeb.BoardComponents, only: [modal: 1]
+  import EmergencyResponseWeb.BoardLive.Helpers, only: [parse_int: 1]
 
   alias EmergencyResponse.{Operations, Personnel}
   alias EmergencyResponse.Operations.{Member, Station}
-  alias EmergencyResponseWeb.{JoinLink, Labels}
+  alias EmergencyResponseWeb.{JoinLink, Labels, LiveHooks}
 
   @impl true
   def mount(_params, _session, socket) do
-    connect_params = if connected?(socket), do: get_connect_params(socket) || %{}, else: %{}
+    connect_params = LiveHooks.connect_params(socket)
     if connected?(socket), do: Operations.subscribe()
 
     socket =
       socket
       |> assign(
         actor: connect_params |> Map.get("user_name", "") |> to_string() |> String.trim(),
-        tz_offset: tz_offset(connect_params),
         search: "",
         station: nil,
         join_url: nil,
@@ -103,18 +103,17 @@ defmodule EmergencyResponseWeb.PresenceLive do
   end
 
   def handle_event("place", %{"member_id" => id, "team_id" => team_id}, socket) do
-    team_id = if team_id == "", do: nil, else: String.to_integer(team_id)
-    with_member(socket, id, &Personnel.place_member(&1, team_id, actor(socket)))
+    with_member(socket, id, &Personnel.place_member(&1, parse_int(team_id), actor(socket)))
   end
 
   def handle_event("approve_phone", %{"id" => id}, socket) do
     # Already decided on another device or withdrawn: nothing left to do.
-    _ = Personnel.approve_phone(String.to_integer(id), actor(socket))
+    _ = Personnel.approve_phone(parse_int(id), actor(socket))
     {:noreply, socket}
   end
 
   def handle_event("remove_phone", %{"id" => id}, socket) do
-    _ = Personnel.remove_phone(String.to_integer(id), actor(socket))
+    _ = Personnel.remove_phone(parse_int(id), actor(socket))
     {:noreply, socket}
   end
 
@@ -132,7 +131,7 @@ defmodule EmergencyResponseWeb.PresenceLive do
         %{"import" => %{"text" => text, "home_station_id" => station_id}},
         socket
       ) do
-    station_id = if station_id == "", do: nil, else: String.to_integer(station_id)
+    station_id = parse_int(station_id)
 
     case Personnel.import_members(text, station_id, actor(socket)) do
       {:ok, count} ->
@@ -152,7 +151,7 @@ defmodule EmergencyResponseWeb.PresenceLive do
   end
 
   def handle_event("edit_member", %{"id" => id}, socket) do
-    case Personnel.get_member(String.to_integer(id)) do
+    case Personnel.get_member(parse_int(id)) do
       nil ->
         {:noreply, socket}
 
@@ -216,7 +215,7 @@ defmodule EmergencyResponseWeb.PresenceLive do
   end
 
   defp with_member(socket, id, fun) do
-    case id |> String.to_integer() |> Personnel.get_member() do
+    case id |> parse_int() |> Personnel.get_member() do
       nil ->
         {:noreply, socket}
 
@@ -231,11 +230,6 @@ defmodule EmergencyResponseWeb.PresenceLive do
   # Tablets at a firehouse often have no personal name set.
   defp actor(%{assigns: %{actor: "", station: %Station{name: name}}}), do: "Check-in #{name}"
   defp actor(%{assigns: %{actor: actor}}), do: actor
-
-  defp tz_offset(%{"tz_offset" => offset}) when is_integer(offset) and offset in -840..840,
-    do: offset
-
-  defp tz_offset(_), do: 0
 
   defp matches?(_member, ""), do: true
 

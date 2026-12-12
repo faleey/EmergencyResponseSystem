@@ -15,7 +15,7 @@ defmodule EmergencyResponseWeb.BoardLive do
 
   alias EmergencyResponse.{Backup, Boards, Messaging, Operations, Personnel}
   alias EmergencyResponse.Operations.Incident
-  alias EmergencyResponseWeb.{BoardData, Labels, MapConfig}
+  alias EmergencyResponseWeb.{BoardData, Labels, LiveHooks, MapConfig}
 
   alias EmergencyResponseWeb.BoardLive.{
     IncidentDialog,
@@ -36,7 +36,7 @@ defmodule EmergencyResponseWeb.BoardLive do
 
   @impl true
   def mount(_params, _session, socket) do
-    connect_params = if connected?(socket), do: get_connect_params(socket) || %{}, else: %{}
+    connect_params = LiveHooks.connect_params(socket)
 
     if connected?(socket) do
       Operations.subscribe()
@@ -52,7 +52,6 @@ defmodule EmergencyResponseWeb.BoardLive do
         board_name: Boards.current_name(),
         ask_name: connected?(socket) and actor == "",
         name_form: to_form(%{"name" => actor}, as: :user),
-        tz_offset: tz_offset(connect_params),
         filter: "active",
         tab: "incidents",
         open_team_id: nil,
@@ -363,11 +362,6 @@ defmodule EmergencyResponseWeb.BoardLive do
   end
 
   defp clean_name(name), do: name |> String.trim() |> String.slice(0, 60)
-
-  defp tz_offset(%{"tz_offset" => offset}) when is_integer(offset) and offset in -840..840,
-    do: offset
-
-  defp tz_offset(_), do: 0
 
   # Exposed to the template.
   defp map_enabled?(assigns), do: assigns.settings.map_enabled

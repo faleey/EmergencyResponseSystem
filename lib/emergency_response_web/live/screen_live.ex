@@ -18,8 +18,6 @@ defmodule EmergencyResponseWeb.ScreenLive do
 
   @impl true
   def mount(_params, _session, socket) do
-    connect_params = if connected?(socket), do: get_connect_params(socket) || %{}, else: %{}
-
     if connected?(socket) do
       Operations.subscribe()
       :timer.send_interval(30_000, :tick)
@@ -27,7 +25,7 @@ defmodule EmergencyResponseWeb.ScreenLive do
 
     {:ok,
      socket
-     |> assign(page_title: gettext("Big screen"), tz_offset: tz_offset(connect_params))
+     |> assign(page_title: gettext("Big screen"))
      |> load()}
   end
 
@@ -90,7 +88,4 @@ defmodule EmergencyResponseWeb.ScreenLive do
 
   defp unit(%Team{} = team),
     do: %{name: team.name, color: Labels.team_status_color(team.status)}
-
-  defp tz_offset(%{"tz_offset" => o}) when is_integer(o) and o in -840..840, do: o
-  defp tz_offset(_), do: 0
 end

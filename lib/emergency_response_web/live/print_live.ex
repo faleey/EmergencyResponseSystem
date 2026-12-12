@@ -13,8 +13,6 @@ defmodule EmergencyResponseWeb.PrintLive do
 
   @impl true
   def mount(_params, _session, socket) do
-    connect_params = if connected?(socket), do: get_connect_params(socket) || %{}, else: %{}
-
     if connected?(socket) do
       Operations.subscribe()
       :timer.send_interval(30_000, :tick)
@@ -25,7 +23,6 @@ defmodule EmergencyResponseWeb.PrintLive do
      |> assign(
        page_title: gettext("Print situation"),
        board_name: EmergencyResponse.Boards.current_name(),
-       tz_offset: tz_offset(connect_params),
        blank_rows: @blank_rows
      )
      |> load()}
@@ -60,7 +57,4 @@ defmodule EmergencyResponseWeb.PrintLive do
       n -> "#{n} AdF"
     end
   end
-
-  defp tz_offset(%{"tz_offset" => o}) when is_integer(o) and o in -840..840, do: o
-  defp tz_offset(_), do: 0
 end
