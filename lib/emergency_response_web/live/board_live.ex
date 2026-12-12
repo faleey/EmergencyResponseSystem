@@ -27,7 +27,7 @@ defmodule EmergencyResponseWeb.BoardLive do
   @filters ~w(active done all)
   @tabs ~w(teams incidents map journal)
 
-  @incident_events ~w(validate_incident save_incident delete_incident geocode pick_location clear_location)
+  @incident_events ~w(validate_incident save_incident delete_incident geocode pick_location clear_location toggle_more use_theirs)
   @team_events ~w(validate_team save_team delete_team toggle_crew choose_leader save_crew)
   @message_events ~w(send_message end_announcement)
   @settings_events ~w(validate_station save_station delete_station clear_station_location validate_type save_type validate_settings save_settings use_map_view reset_event)
@@ -56,6 +56,10 @@ defmodule EmergencyResponseWeb.BoardLive do
         filter: "active",
         tab: "incidents",
         open_team_id: nil,
+        compact: connect_params["compact"] == true,
+        open_incident_id: nil,
+        conflicts: [],
+        more: false,
         editing: nil,
         form: nil,
         initial_team_ids: [],
@@ -156,6 +160,26 @@ defmodule EmergencyResponseWeb.BoardLive do
   def handle_event("toggle_team", %{"id" => id}, socket) do
     id = parse_int(id)
     {:noreply, update(socket, :open_team_id, &if(&1 == id, do: nil, else: id))}
+  end
+
+  # The incidents are streamed, so changing how they look means sending them again.
+  def handle_event("toggle_compact", _params, socket) do
+    compact = not socket.assigns.compact
+
+    {:noreply,
+     socket
+     |> assign(compact: compact, open_incident_id: nil)
+     |> push_event("store-compact", %{compact: compact})
+     |> load_board()}
+  end
+
+  def handle_event("toggle_incident", %{"id" => id}, socket) do
+    id = parse_int(id)
+
+    {:noreply,
+     socket
+     |> update(:open_incident_id, &if(&1 == id, do: nil, else: id))
+     |> load_board()}
   end
 
   def handle_event("team_status", %{"id" => id, "status" => status}, socket) do
@@ -322,8 +346,8 @@ defmodule EmergencyResponseWeb.BoardLive do
 
   defp result(socket, {:ok, _}), do: {:noreply, socket}
 
-  defp result(socket, {:error, _}),
-    do: {:noreply, put_flash(socket, :error, gettext("Could not save."))}
+  defp result(socket, {:error, reason}),
+    do: {:noreply, put_flash(socket, :error, error_message(reason))}
 
   defp page_title(assigns) do
     case assigns.settings.event_name do

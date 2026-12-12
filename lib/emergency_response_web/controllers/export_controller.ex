@@ -17,7 +17,7 @@ defmodule EmergencyResponseWeb.ExportController do
           Labels.date_time(entry.inserted_at, offset),
           entry.author,
           if(entry.event == "note", do: gettext("Note"), else: gettext("System")),
-          Labels.journal_text(entry)
+          Labels.journal_text(entry, full: true)
         ]
       end
 

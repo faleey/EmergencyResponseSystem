@@ -93,6 +93,76 @@ defmodule EmergencyResponse.OperationsTest do
     end
   end
 
+  describe "incidents changed by several people" do
+    setup do
+      {:ok, incident} =
+        Operations.create_incident(%{"title" => "Keller", "description" => "nass"}, [], "EL")
+
+      %{incident: incident}
+    end
+
+    test "the number of a deleted incident is not used again until the reset", ctx do
+      {:ok, _} = Operations.delete_incident(ctx.incident, "EL")
+      {:ok, next} = Operations.create_incident(%{"title" => "Baum"}, [], "EL")
+      assert next.number == ctx.incident.number + 1
+
+      {:ok, :reset} = Operations.reset_event("EL")
+      assert {:ok, %{number: 1}} = Operations.create_incident(%{"title" => "Dach"}, [], "EL")
+    end
+
+    test "changes to different fields are both kept", %{incident: seen} do
+      {:ok, _} = Operations.update_incident(seen, %{"contact" => "Meier"}, nil, "A")
+      {:ok, both} = Operations.update_incident(seen, %{"title" => "Keller Schule"}, nil, "B")
+      assert %{contact: "Meier", title: "Keller Schule"} = both
+    end
+
+    test "a change to the same field is not overwritten unseen", %{incident: seen} do
+      {:ok, _} = Operations.update_incident(seen, %{"description" => "Gas"}, nil, "A")
+
+      assert {:error, {:conflict, current}} =
+               Operations.update_incident(seen, %{"description" => "Öl"}, nil, "B")
+
+      assert current.description == "Gas"
+      assert Operations.get_incident!(seen.id).description == "Gas"
+
+      assert {:ok, %{description: "Öl"}} =
+               Operations.update_incident(current, %{"description" => "Öl"}, nil, "B")
+    end
+
+    test "that also applies if the other one has emptied the field", %{incident: seen} do
+      {:ok, placed} = Operations.update_incident(seen, %{"lat" => 47.1, "lon" => 8.1}, nil, "A")
+      {:ok, _} = Operations.update_incident(placed, %{"lat" => nil, "lon" => nil}, nil, "A")
+
+      assert {:error, {:conflict, _}} =
+               Operations.update_incident(placed, %{"lat" => 47.2}, nil, "B")
+    end
+
+    test "the journal says what was changed", %{incident: incident} do
+      {:ok, _} = Operations.update_incident(incident, %{"description" => "Gas"}, nil, "A")
+      [entry | _] = Operations.list_journal()
+      assert entry.event == "incident_updated"
+      assert entry.params["changes"] == %{"description" => ["nass", "Gas"]}
+    end
+
+    test "no teams can be assigned to a closed incident", %{incident: seen} do
+      team = team!()
+      {:ok, _} = Operations.set_incident_status(seen, "done", "A")
+
+      assert {:error, :incident_closed} = Operations.update_incident(seen, %{}, [team.id], "B")
+      assert {:error, :incident_closed} = Operations.assign_team(team, seen.id, "B")
+      assert %{status: "available", incident_id: nil} = Operations.get_team!(team.id)
+    end
+
+    test "deleting its only team reopens an assigned incident", %{incident: incident} do
+      team = team!()
+      {:ok, _} = Operations.assign_team(team, incident.id, "EL")
+      {:ok, _} = Operations.delete_team(Operations.get_team!(team.id), "EL")
+
+      assert Operations.get_incident!(incident.id).status == "open"
+      assert "team_released" in events()
+    end
+  end
+
   describe "journal and reset" do
     test "notes are recorded with their author" do
       {:ok, %JournalEntry{} = entry} =

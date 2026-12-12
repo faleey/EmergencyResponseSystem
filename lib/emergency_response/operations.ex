@@ -16,7 +16,9 @@ defmodule EmergencyResponse.Operations do
       a team reporting "on site" marks it as in progress.
     * If the last team leaves an incident that is merely "assigned",
       the incident goes back to open.
-    * Closing an incident releases all its teams as available.
+    * Closing an incident releases all its teams as available. Teams cannot be
+      assigned to a closed incident (`{:error, :incident_closed}`).
+    * Incident numbers are used once per event, also after deleting an incident.
   """
 
   import Ecto.Query, warn: false
@@ -227,7 +229,7 @@ defmodule EmergencyResponse.Operations do
   @doc "Creates an incident and assigns the given team ids to it."
   def create_incident(attrs, team_ids, actor) do
     Repo.transact(fn ->
-      number = (Repo.one(from i in Incident, select: max(i.number)) || 0) + 1
+      number = last_incident_number() + 1
 
       with {:ok, incident} <-
              %Incident{number: number} |> Incident.changeset(attrs) |> Repo.insert() do
@@ -242,44 +244,100 @@ defmodule EmergencyResponse.Operations do
     end
   end
 
+  # The journal also knows the deleted ones. Their numbers have been used on the radio
+  # and on paper and must not come to mean something else.
+  defp last_incident_number do
+    in_journal =
+      from j in JournalEntry,
+        where: j.event == "incident_created",
+        select: max(fragment("json_extract(?, '$.number')", j.params))
+
+    max(Repo.one(from i in Incident, select: max(i.number)) || 0, Repo.one(in_journal) || 0)
+  end
+
   @doc """
   Updates an incident. `team_ids` is the complete list of teams that should be
   assigned afterwards, or `nil` to leave assignments untouched.
+
+  `incident` is the state the user has been looking at. Only what differs from it is
+  saved. If somebody else has changed the same field since, nothing is saved and
+  `{:error, {:conflict, current_incident}}` is returned. The status is exempt, as it
+  also changes by itself.
   """
   def update_incident(%Incident{} = incident, attrs, team_ids, actor) do
     Repo.transact(fn ->
       changeset = Incident.changeset(incident, attrs)
-      new_status = Ecto.Changeset.get_change(changeset, :status)
-      changeset = Ecto.Changeset.delete_change(changeset, :status)
+      current = get_incident(incident.id) || Repo.rollback(:not_found)
 
-      with {:ok, updated} <- Repo.update(changeset) do
-        if updated.priority != incident.priority do
-          journal(
-            "incident_priority",
-            Map.merge(incident_params(updated), %{
-              "from" => incident.priority,
-              "to" => updated.priority
-            }),
-            actor,
-            incident_id: updated.id
-          )
-        end
+      cond do
+        not changeset.valid? ->
+          {:error, %{changeset | action: :update}}
 
-        if Enum.any?(Map.keys(changeset.changes), &(&1 != :priority)) do
-          journal("incident_updated", incident_params(updated), actor, incident_id: updated.id)
-        end
+        conflicting_fields(incident, current, changeset.changes) != [] ->
+          {:error, {:conflict, current}}
 
-        updated = if new_status, do: do_incident_status(updated, new_status, actor), else: updated
-
-        if team_ids && updated.status != "done", do: sync_teams(updated, team_ids, actor)
-
-        {:ok, get_incident!(updated.id)}
+        true ->
+          {:ok, do_update_incident(current, changeset.changes, team_ids, actor)}
       end
     end)
     |> case do
       {:ok, _} = ok -> broadcast(ok, actor)
       error -> error
     end
+  end
+
+  @doc """
+  Fields among `changes` (made to `seen`) that somebody else has set to something
+  different in the meantime.
+  """
+  def conflicting_fields(%Incident{} = seen, %Incident{} = current, changes) do
+    for {field, value} <- changes,
+        field != :status,
+        Map.fetch!(current, field) not in [Map.fetch!(seen, field), value],
+        do: field
+  end
+
+  defp do_update_incident(current, changes, team_ids, actor) do
+    {new_status, changes} = Map.pop(changes, :status)
+    changeset = Ecto.Changeset.change(current, changes)
+    updated = Repo.update!(changeset)
+
+    if updated.priority != current.priority do
+      journal(
+        "incident_priority",
+        Map.merge(incident_params(updated), %{
+          "from" => current.priority,
+          "to" => updated.priority
+        }),
+        actor,
+        incident_id: updated.id
+      )
+    end
+
+    details =
+      for {field, value} <- Map.delete(changeset.changes, :priority), into: %{} do
+        {to_string(field), [Map.fetch!(current, field), value]}
+      end
+
+    if details != %{} do
+      journal(
+        "incident_updated",
+        Map.put(incident_params(updated), "changes", details),
+        actor,
+        incident_id: updated.id
+      )
+    end
+
+    updated = if new_status, do: do_incident_status(updated, new_status, actor), else: updated
+
+    cond do
+      is_nil(team_ids) -> :ok
+      updated.status != "done" -> sync_teams(updated, team_ids, actor)
+      team_ids -- Enum.map(current.teams, & &1.id) != [] -> Repo.rollback(:incident_closed)
+      true -> :ok
+    end
+
+    get_incident!(updated.id)
   end
 
   def set_incident_status(%Incident{} = incident, status, actor) when is_binary(status) do
@@ -404,6 +462,10 @@ defmodule EmergencyResponse.Operations do
 
   def delete_team(%Team{} = team, actor) do
     Repo.transact(fn ->
+      # Released first, so that its incident does not stay "assigned" with nobody on it.
+      team = Repo.get(Team, team.id) || Repo.rollback(:not_found)
+      team = if team.incident_id, do: do_team_state(team, %{incident_id: nil}, actor), else: team
+
       journal("team_deleted", %{"name" => team.name}, actor, team_id: team.id)
       Repo.delete(team)
     end)
@@ -423,6 +485,9 @@ defmodule EmergencyResponse.Operations do
         nil -> nil
         id -> Repo.get(Incident, id) || Repo.rollback(:incident_not_found)
       end
+
+    if incident && incident.status == "done" && incident.id != before.incident_id,
+      do: Repo.rollback(:incident_closed)
 
     team =
       case before |> Team.status_changeset(desired) |> Repo.update() do

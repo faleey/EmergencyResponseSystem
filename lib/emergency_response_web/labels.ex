@@ -150,11 +150,37 @@ defmodule EmergencyResponseWeb.Labels do
   def incident_step_label("done"), do: gettext("Close")
   def incident_step_label(other), do: incident_status(other)
 
+  @doc "Name of an incident's field, as in the dialog."
+  def incident_field("title"), do: gettext("Short description")
+  def incident_field("type"), do: gettext("Type")
+  def incident_field("priority"), do: gettext("Priority")
+  def incident_field("address"), do: gettext("Address / location")
+  def incident_field("contact"), do: gettext("Contact on site")
+  def incident_field("description"), do: gettext("Details")
+  def incident_field(field) when field in ["lat", "lon"], do: gettext("Location on the map")
+  def incident_field(other), do: other
+
+  def incident_value(_field, value) when value in [nil, ""], do: "–"
+  def incident_value("type", value), do: incident_type(value)
+  def incident_value("priority", value), do: priority(value)
+  def incident_value(_field, value), do: to_string(value)
+
   ## Journal
 
-  def journal_text(%JournalEntry{event: "note", note: note}), do: note
+  # Longer texts are shortened on the screen, but not in the export.
+  @max_value 120
 
-  def journal_text(%JournalEntry{event: event, params: p}) do
+  @doc "With `full: true` nothing is shortened."
+  def journal_text(entry, opts \\ [])
+
+  def journal_text(%JournalEntry{event: "note", note: note}, _opts), do: note
+
+  def journal_text(%JournalEntry{event: "incident_updated", params: %{"changes" => c} = p}, opts) do
+    max = if opts[:full], do: :infinity, else: @max_value
+    "##{p["number"]} #{incident_label(p)}: #{changes_text(c, max)}"
+  end
+
+  def journal_text(%JournalEntry{event: event, params: p}, _opts) do
     case event do
       "incident_created" ->
         gettext("Incident #%{number} reported: %{title}",
@@ -275,6 +301,23 @@ defmodule EmergencyResponseWeb.Labels do
         other
     end
   end
+
+  defp changes_text(changes, max) do
+    texts =
+      for field <- ~w(title type address contact description), [from, to] <- [changes[field]] do
+        from = field |> incident_value(from) |> shorten(max)
+        to = field |> incident_value(to) |> shorten(max)
+        "#{incident_field(field)}: #{from} → #{to}"
+      end
+
+    moved? = Map.has_key?(changes, "lat") or Map.has_key?(changes, "lon")
+    Enum.join(texts ++ if(moved?, do: [gettext("location on the map changed")], else: []), "; ")
+  end
+
+  defp shorten(text, :infinity), do: text
+
+  defp shorten(text, max),
+    do: if(String.length(text) > max, do: String.slice(text, 0, max) <> "…", else: text)
 
   ## Time
 

@@ -24,6 +24,8 @@ defmodule EmergencyResponseWeb.BoardLive.IncidentDialog do
       initial_team_ids: [],
       selected_team_ids: [],
       incident_journal: [],
+      conflicts: [],
+      more: false,
       geo_results: [],
       geo_status: nil
     )
@@ -44,6 +46,8 @@ defmodule EmergencyResponseWeb.BoardLive.IncidentDialog do
           initial_team_ids: team_ids,
           selected_team_ids: team_ids,
           incident_journal: Operations.list_journal(incident_id: incident.id, limit: 50),
+          conflicts: [],
+          more: true,
           geo_results: [],
           geo_status: nil
         )
@@ -51,7 +55,12 @@ defmodule EmergencyResponseWeb.BoardLive.IncidentDialog do
   end
 
   def refresh(%{assigns: %{live_action: :edit_incident, editing: %Incident{id: id}}} = socket) do
-    assign(socket, incident_journal: Operations.list_journal(incident_id: id, limit: 50))
+    socket = assign(socket, incident_journal: Operations.list_journal(incident_id: id, limit: 50))
+
+    case Operations.get_incident(id) do
+      nil -> socket
+      current -> rebase(socket, current)
+    end
   end
 
   def refresh(socket), do: socket
@@ -73,19 +82,15 @@ defmodule EmergencyResponseWeb.BoardLive.IncidentDialog do
     team_ids = parse_ids(params["team_ids"])
 
     result =
-      try do
-        case incident do
-          %Incident{id: nil} ->
-            Operations.create_incident(params, team_ids, actor)
+      case incident do
+        %Incident{id: nil} ->
+          Operations.create_incident(params, team_ids, actor)
 
-          %Incident{} ->
-            # Only touch assignments if this user changed them, so a parallel
-            # assignment by someone else is not undone by saving a stale form.
-            team_ids = if Enum.sort(team_ids) == Enum.sort(initial), do: nil, else: team_ids
-            Operations.update_incident(incident, params, team_ids, actor)
-        end
-      rescue
-        Ecto.StaleEntryError -> {:error, :gone}
+        %Incident{} ->
+          # Only touch assignments if this user changed them, so a parallel
+          # assignment by someone else is not undone by saving a stale form.
+          changed_ids = if Enum.sort(team_ids) != Enum.sort(initial), do: team_ids
+          Operations.update_incident(incident, params, changed_ids, actor)
       end
 
     case result do
@@ -96,14 +101,38 @@ defmodule EmergencyResponseWeb.BoardLive.IncidentDialog do
          |> push_patch(to: ~p"/")}
 
       {:error, %Ecto.Changeset{} = changeset} ->
-        {:noreply, assign(socket, form: to_form(changeset))}
+        # The mistake may be in one of the folded fields.
+        {:noreply, assign(socket, form: to_form(changeset), more: true)}
 
-      {:error, :gone} ->
+      {:error, {:conflict, current}} ->
+        {:noreply,
+         socket
+         |> assign(
+           form: to_form(Operations.change_incident(incident, params)),
+           selected_team_ids: team_ids
+         )
+         |> rebase(current)}
+
+      {:error, :not_found} ->
         {:noreply, gone(socket, gettext("This incident no longer exists."))}
 
-      {:error, _} ->
-        {:noreply, put_flash(socket, :error, gettext("Could not save."))}
+      {:error, reason} ->
+        {:noreply, put_flash(socket, :error, error_message(reason))}
     end
+  end
+
+  def handle_event("toggle_more", _params, socket), do: {:noreply, update(socket, :more, &(!&1))}
+
+  def handle_event("use_theirs", %{"field" => field}, socket) do
+    fields = if field in ["lat", "lon"], do: ["lat", "lon"], else: [field]
+    %{editing: incident, form: form} = socket.assigns
+    params = Map.drop(form.params || %{}, fields)
+
+    {:noreply,
+     socket
+     |> assign(form: to_form(Operations.change_incident(incident, params)))
+     |> update(:conflicts, &Enum.reject(&1, fn f -> to_string(f) in fields end))
+     |> then(&if("lat" in fields, do: show_location(&1, incident), else: &1))}
   end
 
   def handle_event("delete_incident", _params, socket) do
@@ -156,11 +185,54 @@ defmodule EmergencyResponseWeb.BoardLive.IncidentDialog do
     {:noreply, assign(socket, geo_results: results, geo_status: if(results == [], do: :empty))}
   end
 
+  # The map is the way out, so it has to be visible.
   def handle_async(:geocode, _failed, socket) do
-    {:noreply, assign(socket, geo_results: [], geo_status: :error)}
+    {:noreply, assign(socket, geo_results: [], geo_status: :error, more: true)}
   end
 
   ## Helpers
+
+  # Somebody else has changed the incident while the dialog is open. What this user has
+  # not touched follows; what they have entered stays. Where both have changed the same
+  # field, the dialog shows it, and saving then replaces the other entry knowingly.
+  defp rebase(socket, %Incident{} = current) do
+    %{editing: seen, form: form, initial_team_ids: initial, selected_team_ids: selected} =
+      socket.assigns
+
+    params = form.params || %{}
+    changes = Operations.change_incident(seen, params).changes
+    mine = Map.take(params, Enum.map(Map.keys(changes), &to_string/1))
+    new_conflicts = Operations.conflicting_fields(seen, current, changes)
+    team_ids = Enum.map(current.teams, & &1.id)
+
+    moved? =
+      {seen.lat, seen.lon} != {current.lat, current.lon} and
+        not (Map.has_key?(changes, :lat) or Map.has_key?(changes, :lon))
+
+    socket
+    |> assign(
+      editing: current,
+      form: to_form(Operations.change_incident(current, mine)),
+      conflicts: Enum.uniq(socket.assigns.conflicts ++ new_conflicts),
+      initial_team_ids: team_ids,
+      selected_team_ids: Enum.uniq(team_ids ++ (selected -- initial)) -- (initial -- selected)
+    )
+    |> then(&if(moved?, do: show_location(&1, current), else: &1))
+  end
+
+  defp show_location(socket, %Incident{lat: lat, lon: lon}) when lat != nil and lon != nil,
+    do: push_event(socket, "picker:set", %{lat: lat, lon: lon})
+
+  defp show_location(socket, _incident), do: push_event(socket, "picker:clear", %{})
+
+  # Latitude and longitude are one thing to the user.
+  defp shown_conflicts(conflicts),
+    do: conflicts |> Enum.map(&to_string/1) |> Enum.uniq_by(&Labels.incident_field/1)
+
+  defp their_value(_incident, field) when field in ["lat", "lon"], do: nil
+
+  defp their_value(incident, field),
+    do: Labels.incident_value(field, Map.fetch!(incident, String.to_existing_atom(field)))
 
   # "Other" unless it is hidden.
   defp default_type(types) do
@@ -198,6 +270,8 @@ defmodule EmergencyResponseWeb.BoardLive.IncidentDialog do
   attr :teams, :list, required: true
   attr :selected_team_ids, :list, required: true
   attr :incident_journal, :list, required: true
+  attr :conflicts, :list, required: true, doc: "fields somebody else has changed as well"
+  attr :more, :boolean, required: true, doc: "whether map, status and details are shown"
   attr :tz_offset, :integer, required: true
 
   def incident_modal(assigns) do
@@ -218,28 +292,8 @@ defmodule EmergencyResponseWeb.BoardLive.IncidentDialog do
         phx-submit="save_incident"
         class="grid gap-x-6 md:grid-cols-2"
       >
+        <%!-- In the order of a phone call: where, what, how urgent, who to ask. --%>
         <div>
-          <div class="grid grid-cols-2 gap-x-3">
-            <.input
-              field={@form[:type]}
-              type="select"
-              label={gettext("Type")}
-              options={type_options(@incident_types, @editing.type)}
-            />
-            <.input
-              field={@form[:priority]}
-              type="select"
-              label={gettext("Priority")}
-              options={for p <- Incident.priorities(), do: {Labels.priority(p), p}}
-            />
-          </div>
-          <.input
-            field={@form[:title]}
-            type="text"
-            label={gettext("Short description")}
-            placeholder={gettext("e.g. cellar flooded 30 cm, oil tank")}
-            autocomplete="off"
-          />
           <div class="fieldset mb-2">
             <label for={@form[:address].id} class="label mb-1">{gettext("Address / location")}</label>
             <div class="flex gap-2">
@@ -249,6 +303,7 @@ defmodule EmergencyResponseWeb.BoardLive.IncidentDialog do
                 id={@form[:address].id}
                 value={@form[:address].value}
                 autocomplete="off"
+                phx-mounted={@live_action == :new_incident && JS.focus()}
                 data-enter-click={if @settings.geocoder != "none", do: "geocode-button"}
                 class="input w-full"
               />
@@ -291,61 +346,49 @@ defmodule EmergencyResponseWeb.BoardLive.IncidentDialog do
             <p :if={@geo_status == :error} class="mt-1 text-xs text-red-600">
               {gettext("Address search not reachable (no internet?). Click the map instead.")}
             </p>
-          </div>
-
-          <.input field={@form[:lat]} type="hidden" />
-          <.input field={@form[:lon]} type="hidden" />
-
-          <div :if={@settings.map_enabled} class="mb-3">
-            <div
-              id="location-picker"
-              phx-hook="LocationPicker"
-              phx-update="ignore"
-              data-config={Jason.encode!(@map_config)}
-              data-lat={@form[:lat].value}
-              data-lon={@form[:lon].value}
-              data-lat-input={@form[:lat].id}
-              data-lon-input={@form[:lon].id}
-              class="h-52 overflow-hidden rounded-xl border border-base-300"
+            <p
+              :if={!@more && @form[:lat].value not in [nil, ""]}
+              id="location-set"
+              class="mt-1 flex items-center gap-1 text-xs font-medium text-emerald-700 dark:text-emerald-400"
             >
-            </div>
-            <div class="mt-1 flex items-center justify-between text-xs opacity-70">
-              <span>{gettext("Click the map to set or move the location.")}</span>
-              <button
-                :if={@form[:lat].value not in [nil, ""]}
-                type="button"
-                id="clear-location"
-                phx-click="clear_location"
-                class="hover:underline"
-              >
-                {gettext("Remove location")}
-              </button>
-            </div>
+              <.icon name="hero-check-circle-micro" class="size-4" />
+              {gettext("Location set on the map")}
+            </p>
           </div>
-        </div>
 
-        <div>
+          <.input
+            field={@form[:title]}
+            type="text"
+            label={gettext("Short description")}
+            placeholder={gettext("e.g. cellar flooded 30 cm, oil tank")}
+            autocomplete="off"
+          />
           <div class="grid grid-cols-2 gap-x-3">
             <.input
-              field={@form[:status]}
+              field={@form[:type]}
               type="select"
-              label={gettext("Status")}
-              options={for s <- Incident.statuses(), do: {Labels.incident_status(s), s}}
+              label={gettext("Type")}
+              options={type_options(@incident_types, @editing.type)}
             />
             <.input
-              field={@form[:contact]}
-              type="text"
-              label={gettext("Contact on site")}
-              placeholder={gettext("Name, phone")}
+              field={@form[:priority]}
+              type="select"
+              label={gettext("Priority")}
+              options={for p <- Incident.priorities(), do: {Labels.priority(p), p}}
             />
           </div>
           <.input
-            field={@form[:description]}
-            type="textarea"
-            label={gettext("Details")}
-            rows="3"
+            field={@form[:contact]}
+            type="text"
+            label={gettext("Contact on site")}
+            placeholder={gettext("Name, phone")}
+            autocomplete="off"
           />
+          <.input field={@form[:lat]} type="hidden" />
+          <.input field={@form[:lon]} type="hidden" />
+        </div>
 
+        <div>
           <fieldset class="mb-3">
             <legend class="label mb-1.5 text-sm">{gettext("Assigned teams")}</legend>
             <input type="hidden" name="incident[team_ids][]" value="" />
@@ -381,7 +424,105 @@ defmodule EmergencyResponseWeb.BoardLive.IncidentDialog do
           </fieldset>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2 border-t border-base-300 pt-4 md:col-span-2">
+        <button
+          type="button"
+          id="toggle-more"
+          phx-click="toggle_more"
+          aria-expanded={to_string(@more)}
+          aria-controls="incident-more"
+          class="ers-tap mb-2 flex items-center gap-1.5 justify-self-start rounded-lg pr-3 text-sm font-semibold transition hover:bg-base-200 md:col-span-2"
+        >
+          <.icon
+            name="hero-chevron-right-micro"
+            class={["size-4 transition", @more && "rotate-90"]}
+          />
+          {gettext("Map, details and status")}
+        </button>
+
+        <%!-- Only hidden, so that nothing entered here gets lost when it is folded. --%>
+        <div
+          id="incident-more"
+          class={["grid gap-x-6 md:col-span-2 md:grid-cols-2", !@more && "hidden"]}
+        >
+          <div>
+            <div :if={@settings.map_enabled} class="isolate mb-3">
+              <div
+                id="location-picker"
+                phx-hook="LocationPicker"
+                phx-update="ignore"
+                data-config={Jason.encode!(@map_config)}
+                data-lat={@form[:lat].value}
+                data-lon={@form[:lon].value}
+                data-lat-input={@form[:lat].id}
+                data-lon-input={@form[:lon].id}
+                class="h-52 overflow-hidden rounded-xl border border-base-300"
+              >
+              </div>
+              <div class="mt-1 flex items-center justify-between text-xs opacity-70">
+                <span>{gettext("Click the map to set or move the location.")}</span>
+                <button
+                  :if={@form[:lat].value not in [nil, ""]}
+                  type="button"
+                  id="clear-location"
+                  phx-click="clear_location"
+                  class="hover:underline"
+                >
+                  {gettext("Remove location")}
+                </button>
+              </div>
+            </div>
+          </div>
+          <div>
+            <.input
+              field={@form[:description]}
+              type="textarea"
+              label={gettext("Details")}
+              rows="3"
+            />
+
+            <.input
+              field={@form[:status]}
+              type="select"
+              label={gettext("Status")}
+              options={for s <- Incident.statuses(), do: {Labels.incident_status(s), s}}
+            />
+          </div>
+        </div>
+
+        <div class="sticky -bottom-4 z-10 -mx-5 flex flex-wrap items-center gap-2 border-t border-base-300 bg-base-100 px-5 py-3 md:col-span-2">
+          <div
+            :if={@conflicts != []}
+            id="incident-conflicts"
+            role="alert"
+            class="basis-full rounded-lg border border-amber-500 bg-amber-500/10 px-3 py-2 text-sm"
+          >
+            <p class="font-semibold">
+              {gettext("Somebody else has changed this as well. Saving replaces it with your entry.")}
+            </p>
+            <ul class="max-h-32 overflow-y-auto">
+              <li
+                :for={field <- shown_conflicts(@conflicts)}
+                id={"conflict-#{field}"}
+                class="flex items-center gap-2"
+              >
+                <span class="min-w-0 flex-1 break-words">
+                  {Labels.incident_field(field)}<span :if={their_value(@editing, field)}>: {their_value(
+                    @editing,
+                    field
+                  )}</span>
+                </span>
+                <button
+                  type="button"
+                  id={"use-theirs-#{field}"}
+                  phx-click="use_theirs"
+                  phx-value-field={field}
+                  class="ers-btn-outline shrink-0"
+                >
+                  {gettext("Keep theirs")}
+                </button>
+              </li>
+            </ul>
+          </div>
           <button
             type="submit"
             id="save-incident"

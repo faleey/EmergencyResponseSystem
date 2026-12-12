@@ -407,6 +407,52 @@ defmodule EmergencyResponseWeb.BoardComponents do
   attr :now, DateTime, required: true
   attr :tz, :integer, required: true
   attr :show_map, :boolean, default: true
+  attr :compact, :boolean, default: false, doc: "one line per incident, tapping it opens the card"
+  attr :open, :boolean, default: false, doc: "this one is opened in the compact list"
+
+  def incident_card(%{compact: true, open: false} = assigns) do
+    ~H"""
+    <article
+      id={@id}
+      class={[
+        "rounded-lg border border-l-[6px] border-base-300 bg-base-100 shadow-sm transition hover:border-base-content/30",
+        if(@incident.status == "done",
+          do: "border-l-zinc-400 opacity-70",
+          else: Labels.priority_border(@incident.priority)
+        )
+      ]}
+    >
+      <button
+        type="button"
+        id={"toggle-incident-#{@incident.id}"}
+        phx-click="toggle_incident"
+        phx-value-id={@incident.id}
+        aria-expanded="false"
+        class="ers-tap flex w-full items-center gap-2 px-2.5 py-1 text-left text-sm"
+      >
+        <span class="shrink-0 font-mono font-bold">#{@incident.number}</span>
+        <span class="sr-only">{Labels.priority(@incident.priority)}</span>
+        <span class="min-w-0 flex-1">
+          <span class="block truncate font-semibold">
+            {Labels.type_icon(@incident.type)} {Labels.incident_label(@incident)}
+          </span>
+          <span :if={@incident.address != ""} class="block truncate text-xs opacity-70">
+            {@incident.address}
+          </span>
+        </span>
+        <span class="max-w-[35%] shrink-0 truncate text-xs font-medium">
+          {Enum.map_join(@incident.teams, ", ", & &1.name)}
+        </span>
+        <span class={[
+          "shrink-0 rounded px-1.5 py-0.5 text-xs font-semibold",
+          Labels.incident_status_classes(@incident.status)
+        ]}>
+          {Labels.incident_status(@incident.status)}
+        </span>
+      </button>
+    </article>
+    """
+  end
 
   def incident_card(assigns) do
     assigns =
@@ -457,6 +503,18 @@ defmodule EmergencyResponseWeb.BoardComponents do
             · {Labels.age(@incident.inserted_at, @now)}
           <% end %>
         </span>
+        <button
+          :if={@compact}
+          type="button"
+          id={"toggle-incident-#{@incident.id}"}
+          phx-click="toggle_incident"
+          phx-value-id={@incident.id}
+          aria-expanded="true"
+          aria-label={gettext("Close")}
+          class="ers-tap -my-2 -mr-2 grid place-items-center rounded-lg transition hover:bg-base-200"
+        >
+          <.icon name="hero-chevron-up-micro" class="size-4" />
+        </button>
       </div>
 
       <.link patch={~p"/incidents/#{@incident.id}"} class="block py-1">

@@ -1,6 +1,7 @@
 defmodule EmergencyResponseWeb.BoardLive.Helpers do
   @moduledoc "Shared by the board LiveView and its dialogs."
   use EmergencyResponseWeb, :verified_routes
+  use Gettext, backend: EmergencyResponseWeb.Gettext
 
   import Phoenix.LiveView
 
@@ -10,6 +11,12 @@ defmodule EmergencyResponseWeb.BoardLive.Helpers do
     |> put_flash(:error, message)
     |> push_patch(to: ~p"/")
   end
+
+  @doc "What to tell somebody whose change was turned down."
+  def error_message(:incident_closed),
+    do: gettext("This incident is closed. Reopen it before assigning teams.")
+
+  def error_message(_), do: gettext("Could not save.")
 
   @doc "Integer from a form or URL parameter, nil if it is none."
   def parse_int(value) when is_integer(value), do: value

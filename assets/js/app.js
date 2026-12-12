@@ -34,6 +34,7 @@ const liveSocket = new LiveSocket("/live", Socket, {
     _csrf_token: csrfToken,
     user_name: localStorage.getItem("ers:user") || "",
     member_token: localStorage.getItem("ers:member") || "",
+    compact: localStorage.getItem("ers:compact") === "1",
     tz_offset: -new Date().getTimezoneOffset(),
   }),
   hooks: {...colocatedHooks, OpsMap, LocationPicker, JobMap, ScreenMap, BigScreen, AutoPage, Clock},
@@ -41,6 +42,9 @@ const liveSocket = new LiveSocket("/live", Socket, {
 
 // Remember the name of the person using this device (set via the name dialog).
 window.addEventListener("phx:store-name", (e) => localStorage.setItem("ers:user", e.detail.name))
+
+// Remember whether this device shows the incidents as a compact list.
+window.addEventListener("phx:store-compact", (e) => localStorage.setItem("ers:compact", e.detail.compact ? "1" : "0"))
 
 // Remember on a personal phone who checked in with the QR code ("" forgets).
 window.addEventListener("phx:store-member", (e) => localStorage.setItem("ers:member", e.detail.token))

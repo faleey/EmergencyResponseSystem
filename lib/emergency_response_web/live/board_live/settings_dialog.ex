@@ -380,6 +380,7 @@ defmodule EmergencyResponseWeb.BoardLive.SettingsDialog do
 
   attr :backup, :map, required: true
   attr :backup_dir, :string, required: true
+  attr :locale, :string, required: true
 
   def settings_modal(assigns) do
     ~H"""
@@ -393,6 +394,36 @@ defmodule EmergencyResponseWeb.BoardLive.SettingsDialog do
         <.icon name="hero-key" class="size-5" />
         {gettext("Access data: let another device or command post in")}
       </.link>
+      <div
+        id="device-settings"
+        class="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-base-300 pb-4"
+      >
+        <span class="text-sm font-bold">{gettext("This device")}</span>
+        <div class="flex items-center gap-3">
+          <div
+            class="flex overflow-hidden rounded-lg border border-base-300 text-sm font-semibold"
+            role="group"
+            aria-label="Sprache / Language"
+          >
+            <a
+              :for={{locale, name} <- [{"de", "Deutsch"}, {"en", "English"}]}
+              href={~p"/settings?locale=#{locale}"}
+              id={"locale-#{locale}"}
+              aria-current={@locale == locale && "true"}
+              class={[
+                "ers-tap grid place-items-center px-3 transition",
+                if(@locale == locale,
+                  do: "bg-base-content text-base-100",
+                  else: "hover:bg-base-200"
+                )
+              ]}
+            >
+              {name}
+            </a>
+          </div>
+          <Layouts.theme_toggle />
+        </div>
+      </div>
       <.form
         for={@form}
         id="settings-form"

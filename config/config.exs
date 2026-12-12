@@ -13,6 +13,13 @@ config :emergency_response,
   boards_dir: nil,
   generators: [timestamp_type: :utc_datetime]
 
+# Applies to every board's database. SQLite has one writer at a time. A transaction that
+# starts by reading cannot wait for its turn to write: it fails with "Database busy" if
+# somebody else has written in between. Started as immediate, it waits at the beginning.
+config :emergency_response, EmergencyResponse.Repo,
+  default_transaction_mode: :immediate,
+  busy_timeout: 5_000
+
 # Configure the endpoint
 config :emergency_response, EmergencyResponseWeb.Endpoint,
   url: [host: "localhost"],

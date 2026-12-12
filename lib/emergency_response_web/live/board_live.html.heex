@@ -117,27 +117,6 @@
           <.icon name="hero-user-circle" class="size-5 shrink-0" />
           <span class="truncate">{if @actor != "", do: @actor, else: gettext("Name?")}</span>
         </button>
-        <div class="flex overflow-hidden rounded-lg border border-base-300 text-xs font-semibold">
-          <a
-            href="/?locale=de"
-            class={[
-              "grid min-h-10 place-items-center px-3 max-sm:px-2",
-              if(@locale == "de", do: "bg-base-content text-base-100", else: "hover:bg-base-200")
-            ]}
-          >
-            DE
-          </a>
-          <a
-            href="/?locale=en"
-            class={[
-              "grid min-h-10 place-items-center px-3 max-sm:px-2",
-              if(@locale == "en", do: "bg-base-content text-base-100", else: "hover:bg-base-200")
-            ]}
-          >
-            EN
-          </a>
-        </div>
-        <div class="hidden md:block"><Layouts.theme_toggle /></div>
         <a
           href={~p"/print"}
           target="_blank"
@@ -256,6 +235,20 @@
             <h2 class="ers-panel-title">{gettext("Incidents")}</h2>
           </div>
           <div class="flex items-center gap-2 max-sm:w-full max-sm:justify-between">
+            <button
+              type="button"
+              id="toggle-compact"
+              phx-click="toggle_compact"
+              aria-pressed={to_string(@compact)}
+              aria-label={gettext("Compact list")}
+              title={gettext("Compact list")}
+              class={[
+                "ers-tap grid place-items-center rounded-lg transition",
+                if(@compact, do: "bg-base-content text-base-100", else: "hover:bg-base-200")
+              ]}
+            >
+              <.icon name="hero-bars-4" class="size-5" />
+            </button>
             <div class="flex rounded-lg bg-base-200 p-0.5 text-sm font-medium">
               <button
                 :for={
@@ -305,6 +298,8 @@
             now={@now}
             tz={@tz_offset}
             show_map={map_enabled?(assigns)}
+            compact={@compact}
+            open={@open_incident_id == incident.id}
           />
         </div>
       </section>
@@ -434,6 +429,8 @@
     teams={@teams}
     selected_team_ids={@selected_team_ids}
     incident_journal={@incident_journal}
+    conflicts={@conflicts}
+    more={@more}
     tz_offset={@tz_offset}
   />
 
@@ -507,6 +504,7 @@
     stations={@stations}
     backup={@backup}
     backup_dir={Backup.dir()}
+    locale={@locale}
   />
 
   <%!-- Name prompt --%>

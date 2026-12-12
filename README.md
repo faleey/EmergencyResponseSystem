@@ -55,17 +55,22 @@ appears on all screens immediately.
   status: available, alerted, en route, on site, break, out of service.
 - **Incidents** (Schadenplätze) with type (list defined in the settings), priority
   (high, medium, low, unknown), status, address, contact,
-  details and assigned teams. Numbered sequentially (#1, #2, …).
+  details and assigned teams. Numbered sequentially (#1, #2, …); a deleted incident's
+  number is not used again until the board is reset. The button next to the filter
+  switches this device to a compact list for many incidents.
+- **Several people on one incident**: an open dialog follows changes by others. If two
+  have changed the same field, it shows the other entry before replacing it.
 - **Coordination rules** (in `EmergencyResponse.Operations`):
   assigning a team alerts it and marks the incident as assigned; a team "on site"
   puts the incident in progress; closing an incident releases its teams as available;
-  setting a team available/out of service releases it.
+  setting a team available/out of service releases it; a closed incident has to be
+  reopened before teams can be assigned.
 - **Journal** (Einsatzjournal): every change is logged automatically with time and
-  author, plus manual entries. CSV export of journal and incidents.
+  author (for incident details also the old and new text), plus manual entries. CSV export of journal and incidents.
 - **Map** (Leaflet) with swisstopo national map (colour/grey), SWISSIMAGE,
   OpenStreetMap or any XYZ tile URL, plus an optional overlay (e.g. a hazard map
   layer from map.geo.admin.ch). Address search via geo.admin.ch or Nominatim.
-- **German / English** UI (switch with DE/EN in the top bar), light/dark theme.
+- **German / English** UI and light/dark theme (settings → "This device").
 - Optional **access PIN** for all devices.
 - Mobile layout with bottom tabs.
 

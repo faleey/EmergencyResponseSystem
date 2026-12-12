@@ -107,8 +107,8 @@ defmodule EmergencyResponseWeb.BoardLive.TeamDialog do
       {:error, :gone} ->
         {:noreply, gone(socket, gettext("This team no longer exists."))}
 
-      {:error, _} ->
-        {:noreply, put_flash(socket, :error, gettext("Could not save."))}
+      {:error, reason} ->
+        {:noreply, put_flash(socket, :error, error_message(reason))}
     end
   end
 
