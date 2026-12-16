@@ -341,8 +341,8 @@ defmodule EmergencyResponseWeb.BoardLive.IncidentDialog do
         />
         <%!-- In the order of a phone call: where, what, how urgent, who to ask. --%>
         <div>
-          <div class="fieldset mb-2">
-            <label for={@form[:address].id} class="label mb-1">{gettext("Address / location")}</label>
+          <div class="ers-field mb-2">
+            <label for={@form[:address].id} class="ers-label mb-1">{gettext("Address / location")}</label>
             <div class="flex gap-2">
               <input
                 type="text"
@@ -352,14 +352,14 @@ defmodule EmergencyResponseWeb.BoardLive.IncidentDialog do
                 autocomplete="off"
                 phx-mounted={@live_action == :new_incident && JS.focus()}
                 data-enter-click={if @settings.geocoder != "none", do: "geocode-button"}
-                class="input w-full"
+                class="ers-input w-full"
               />
               <button
                 :if={@settings.geocoder != "none"}
                 type="button"
                 id="geocode-button"
                 phx-click="geocode"
-                class="btn shrink-0"
+                class="ers-tap grid h-10 shrink-0 place-items-center rounded-md border border-base-content/20 bg-base-200 px-3 transition hover:bg-base-300 active:scale-95"
                 title={gettext("Search address")}
               >
                 <.icon
@@ -437,7 +437,7 @@ defmodule EmergencyResponseWeb.BoardLive.IncidentDialog do
 
         <div>
           <fieldset class="mb-3">
-            <legend class="label mb-1.5 text-sm">{gettext("Assigned teams")}</legend>
+            <legend class="ers-label mb-1.5">{gettext("Assigned teams")}</legend>
             <input type="hidden" name="incident[team_ids][]" value="" />
             <div :if={@teams == []} class="text-sm opacity-60">{gettext("No teams yet.")}</div>
             <div class="grid gap-1.5 sm:grid-cols-2">
@@ -456,7 +456,7 @@ defmodule EmergencyResponseWeb.BoardLive.IncidentDialog do
                   name="incident[team_ids][]"
                   value={team.id}
                   checked={team.id in @selected_team_ids}
-                  class="checkbox checkbox-sm"
+                  class="ers-checkbox"
                 />
                 <span class={["size-2 shrink-0 rounded-full", Labels.team_status_dot(team.status)]}></span>
                 <span class="min-w-0 flex-1 truncate font-medium">{team.name}</span>

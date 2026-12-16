@@ -14,82 +14,27 @@
    The heroicons installation itself is managed by your mix.exs */
 @plugin "../vendor/heroicons";
 
-/* daisyUI Tailwind Plugin. */
-@plugin "daisyui/packages/bundle/daisyui" {
-  themes: false;
-}
-
-/* daisyUI theme plugin.
-  We ship with two themes, a light one inspired on Phoenix colors and a dark one inspired
-  on Elixir colors. Build your own at: https://daisyui.com/theme-generator/ */
-@plugin "daisyui/packages/bundle/daisyui-theme" {
-  name: "dark";
-  default: false;
-  prefersdark: true;
-  color-scheme: "dark";
-  --color-base-100: oklch(30.33% 0.016 252.42);
-  --color-base-200: oklch(25.26% 0.014 253.1);
-  --color-base-300: oklch(20.15% 0.012 254.09);
-  --color-base-content: oklch(97.807% 0.029 256.847);
-  --color-primary: oklch(58% 0.233 277.117);
-  --color-primary-content: oklch(96% 0.018 272.314);
-  --color-secondary: oklch(58% 0.233 277.117);
-  --color-secondary-content: oklch(96% 0.018 272.314);
-  --color-accent: oklch(60% 0.25 292.717);
-  --color-accent-content: oklch(96% 0.016 293.756);
-  --color-neutral: oklch(37% 0.044 257.287);
-  --color-neutral-content: oklch(98% 0.003 247.858);
-  --color-info: oklch(58% 0.158 241.966);
-  --color-info-content: oklch(97% 0.013 236.62);
-  --color-success: oklch(60% 0.118 184.704);
-  --color-success-content: oklch(98% 0.014 180.72);
-  --color-warning: oklch(66% 0.179 58.318);
-  --color-warning-content: oklch(98% 0.022 95.277);
-  --color-error: oklch(58% 0.253 17.585);
-  --color-error-content: oklch(96% 0.015 12.422);
-  --radius-selector: 0.25rem;
-  --radius-field: 0.25rem;
-  --radius-box: 0.5rem;
-  --size-selector: 0.21875rem;
-  --size-field: 0.21875rem;
-  --border: 1.5px;
-  --depth: 1;
-  --noise: 0;
-}
-
-@plugin "daisyui/packages/bundle/daisyui-theme" {
-  name: "light";
-  default: true;
-  prefersdark: false;
-  color-scheme: "light";
+/* Colours of the light and dark theme. The theme is chosen in root.html.heex, which sets
+   data-theme on <html>. Used as bg-base-100, text-base-content, border-base-300 etc. */
+@theme {
   --color-base-100: oklch(98% 0 0);
   --color-base-200: oklch(96% 0.001 286.375);
   --color-base-300: oklch(92% 0.004 286.32);
   --color-base-content: oklch(21% 0.006 285.885);
-  --color-primary: oklch(70% 0.213 47.604);
-  --color-primary-content: oklch(98% 0.016 73.684);
-  --color-secondary: oklch(55% 0.027 264.364);
-  --color-secondary-content: oklch(98% 0.002 247.839);
-  --color-accent: oklch(0% 0 0);
-  --color-accent-content: oklch(100% 0 0);
-  --color-neutral: oklch(44% 0.017 285.786);
-  --color-neutral-content: oklch(98% 0 0);
-  --color-info: oklch(62% 0.214 259.815);
-  --color-info-content: oklch(97% 0.014 254.604);
-  --color-success: oklch(70% 0.14 182.503);
-  --color-success-content: oklch(98% 0.014 180.72);
-  --color-warning: oklch(66% 0.179 58.318);
-  --color-warning-content: oklch(98% 0.022 95.277);
-  --color-error: oklch(58% 0.253 17.585);
-  --color-error-content: oklch(96% 0.015 12.422);
-  --radius-selector: 0.25rem;
-  --radius-field: 0.25rem;
-  --radius-box: 0.5rem;
-  --size-selector: 0.21875rem;
-  --size-field: 0.21875rem;
-  --border: 1.5px;
-  --depth: 1;
-  --noise: 0;
+}
+
+:root {
+  color-scheme: light;
+  background-color: var(--color-base-100);
+  color: var(--color-base-content);
+}
+
+[data-theme=dark] {
+  color-scheme: dark;
+  --color-base-100: oklch(30.33% 0.016 252.42);
+  --color-base-200: oklch(25.26% 0.014 253.1);
+  --color-base-300: oklch(20.15% 0.012 254.09);
+  --color-base-content: oklch(97.807% 0.029 256.847);
 }
 
 /* Add variants based on LiveView classes */
@@ -386,4 +331,114 @@ select.ers-tap { height: 2.75rem; }
   #flash-group {
     display: none;
   }
+}
+
+/* ------------------------------------------------------------------ */
+/* Form fields (used by <.input> in core_components.ex)                */
+/* ------------------------------------------------------------------ */
+
+@layer components {
+.ers-field {
+  display: grid;
+  gap: 0.375rem;
+  padding-block: 0.25rem;
+  font-size: 0.75rem;
+}
+
+.ers-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.8125rem;
+  color: color-mix(in oklab, var(--color-base-content) 65%, transparent);
+}
+
+.ers-input,
+.ers-select,
+.ers-textarea {
+  border: 1px solid color-mix(in oklab, var(--color-base-content) 20%, transparent);
+  border-radius: 0.375rem;
+  background-color: var(--color-base-100);
+  color: var(--color-base-content);
+  font-size: 0.875rem;
+  box-shadow: 0 1px 1px rgb(0 0 0 / 0.04) inset;
+  transition: border-color 150ms, box-shadow 150ms;
+}
+
+.ers-input,
+.ers-select {
+  height: 2.5rem;
+  padding-inline: 0.75rem;
+}
+
+.ers-textarea {
+  min-height: 5rem;
+  padding: 0.5rem 0.75rem;
+}
+
+.ers-input::placeholder,
+.ers-textarea::placeholder {
+  color: color-mix(in oklab, var(--color-base-content) 45%, transparent);
+}
+
+.ers-input:focus,
+.ers-select:focus,
+.ers-textarea:focus {
+  outline: none;
+  border-color: var(--color-red-600);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-red-600) 20%, transparent);
+}
+
+.ers-input:disabled,
+.ers-select:disabled,
+.ers-textarea:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.ers-select {
+  appearance: none;
+  padding-right: 2.25rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%23888'%3E%3Cpath fill-rule='evenodd' d='M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z' clip-rule='evenodd'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.625rem center;
+  background-size: 1.125rem;
+}
+
+.ers-field-error {
+  border-color: var(--color-red-600);
+}
+
+.ers-checkbox {
+  appearance: none;
+  flex-shrink: 0;
+  width: 1.125rem;
+  height: 1.125rem;
+  cursor: pointer;
+  border: 1px solid color-mix(in oklab, var(--color-base-content) 30%, transparent);
+  border-radius: 0.3125rem;
+  background-color: var(--color-base-100);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 0.875rem;
+  transition: background-color 150ms, border-color 150ms, transform 100ms;
+}
+
+.ers-checkbox:active { transform: scale(0.92); }
+
+.ers-checkbox:checked {
+  border-color: var(--color-red-600);
+  background-color: var(--color-red-600);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='white'%3E%3Cpath fill-rule='evenodd' d='M16.7 5.3a1 1 0 0 1 0 1.4l-8 8a1 1 0 0 1-1.4 0l-4-4a1 1 0 0 1 1.4-1.4L8 12.58l7.3-7.3a1 1 0 0 1 1.4 0Z' clip-rule='evenodd'/%3E%3C/svg%3E");
+}
+
+.ers-checkbox:focus-visible {
+  outline: 2px solid var(--color-red-600);
+  outline-offset: 2px;
+}
+
+.ers-checkbox:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
 }
