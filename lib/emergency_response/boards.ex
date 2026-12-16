@@ -17,17 +17,12 @@ defmodule EmergencyResponse.Boards do
   require Logger
 
   alias EmergencyResponse.{Backup, Repo}
+  alias EmergencyResponse.Boards.Board
   alias Exqlite.Sqlite3
 
   # Without characters that are easily confused: 0/o, 1/l/i.
   @alphabet ~c"abcdefghjkmnpqrstuvwxyz23456789"
   @max_name 80
-
-  defmodule Board do
-    @moduledoc "Name and access data of a board."
-    @enforce_keys [:code, :name, :password]
-    defstruct [:code, :name, :password]
-  end
 
   ## Supervision
 
