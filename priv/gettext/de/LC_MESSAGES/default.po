@@ -2067,3 +2067,8 @@ msgstr "Alle Einsätze zeigen"
 #, elixir-autogen, elixir-format
 msgid "Source code (AGPL-3.0)"
 msgstr "Quellcode (AGPL-3.0)"
+
+#: lib/emergency_response_web/live/board_live/settings_dialog.ex
+#, elixir-autogen, elixir-format
+msgid "Version %{version}"
+msgstr "Version %{version}"

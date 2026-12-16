@@ -18,6 +18,13 @@ defmodule EmergencyResponseWeb.SettingsDialogTest do
     on_exit(fn -> Application.delete_env(:emergency_response, Backup) end)
   end
 
+  test "settings show the running version", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/settings")
+
+    assert view |> element("#app-version") |> render() =~
+             EmergencyResponse.version()
+  end
+
   test "every dialog opens and survives a change by somebody else", ctx do
     {:ok, 1} = Personnel.import_members("Kpl Muster Hans", ctx.station.id, "t")
     [member] = Personnel.list_members()

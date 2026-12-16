@@ -22,4 +22,7 @@ defmodule EmergencyResponse do
         :source_url,
         "https://github.com/faleey/EmergencyResponseSystem"
       )
+
+  @doc "The running version, as in mix.exs, e.g. \"1.0.1\"."
+  def version, do: Application.spec(:emergency_response, :vsn) |> to_string()
 end
