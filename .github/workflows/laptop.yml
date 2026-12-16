@@ -104,11 +104,13 @@ jobs:
           Expand-Archive "$env:NAME.zip" -DestinationPath "$env:RUNNER_TEMP\try"
           $env:EINSATZLAGE_NO_BROWSER = "1"
           $env:EINSATZLAGE_DATA = "$env:RUNNER_TEMP\data"
-          Start-Process -FilePath "$env:RUNNER_TEMP\try\$env:NAME\${{ matrix.launcher }}"
+          Start-Process -NoNewWindow -FilePath "$env:RUNNER_TEMP\try\$env:NAME\${{ matrix.launcher }}" `
+            -RedirectStandardOutput "$env:RUNNER_TEMP\try.log" -RedirectStandardError "$env:RUNNER_TEMP\try-err.log"
           for ($i = 0; $i -lt 90; $i++) {
-            try { Invoke-WebRequest -UseBasicParsing http://127.0.0.1:4000/ | Out-Null; $ok = $true; break }
+            try { Invoke-WebRequest -UseBasicParsing -TimeoutSec 2 http://127.0.0.1:4000/ | Out-Null; $ok = $true; break }
             catch { Start-Sleep 1 }
           }
+          Get-Content "$env:RUNNER_TEMP\try.log", "$env:RUNNER_TEMP\try-err.log"
           if (-not $ok) { Write-Error "The board did not answer"; exit 1 }
           if (-not (Test-Path "$env:EINSATZLAGE_DATA\einsatzlage.db")) { Write-Error "No database"; exit 1 }
 
