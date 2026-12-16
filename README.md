@@ -153,18 +153,37 @@ One server for all command posts; phones reach it over the mobile network. Sever
 brigades can use the same server: each opens its own **board**, with a database of its own,
 and sees nothing of the others.
 
-Needed are a Linux server with Docker (2 GB memory for the build), ports 80 and 443 open,
-and a domain name whose DNS entry points to it.
+Needed are a Linux server (x86 or ARM) with Docker, ports 80 and 443 open, and a domain
+name whose DNS entry points to it.
 
 ```sh
 git clone <this repository> board && cd board
 cp .env.example .env            # fill in PHX_HOST and OPENING_CODE
-docker compose up -d --build    # also to update, after git pull
+docker compose up -d
 docker compose logs app
 ```
 
+The image comes ready-made from the GitHub Container Registry
+(`ghcr.io/faleey/emergencyresponsesystem`). Its tag `1` always has the newest 1.x release.
+To update:
+
+```sh
+git pull                        # changes to docker-compose.yml, if any
+docker compose pull
+docker compose up -d
+```
+
 Caddy gets the HTTPS certificate by itself. An update restarts all boards, which takes a
-few seconds; pages reconnect by themselves.
+few seconds; pages reconnect by themselves. To stay on one release, set e.g.
+`IMAGE=ghcr.io/faleey/emergencyresponsesystem:1.0.1` in `.env`.
+
+### Run a changed version
+
+Replace the line `image: …` in `docker-compose.yml` by `build: .` and use
+`docker compose up -d --build`, also to update. The build needs 2 GB of memory. Set
+`SOURCE_URL` to your repository (see License). The workflow `.github/workflows/image.yml`
+publishes the image of a fork to its own registry as well, when you push a tag `vX.Y.Z`
+that matches the version in `mix.exs`; then set `IMAGE` to it instead.
 
 ### Boards
 
