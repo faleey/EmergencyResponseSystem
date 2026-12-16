@@ -36,6 +36,10 @@ Built with Phoenix LiveView, free under the AGPL.
   </tr>
 </table>
 
+From check-in to "job finished", on a crew member's phone and the command post's board:
+
+![A crew member checks in by QR code, gets the phone approved, receives the job, reports "en route" and "job finished"; the board shows each step at once](docs/crew-flow.gif)
+
 <sub>Invented example data. Map: © swisstopo.</sub>
 
 ## Guides in German
