@@ -1,12 +1,25 @@
 # Einsatzlage – Emergency Response Board
 
-Live operations board for a volunteer fire brigade during natural hazard events
-(Elementarschadenereignisse: storm, flooding, hail, landslides), where many small
-incidents are coordinated locally from one command post.
+When a storm, flood or hailstorm hits (Elementarschadenereignis), a volunteer fire
+brigade gets dozens of small jobs at once: flooded cellars, fallen trees, loose roof
+tiles. The command post has to know which jobs are still open, which unit is where and
+what the crews report, usually with a whiteboard, paper and the radio.
 
-Built with Phoenix LiveView: every device (command post laptop, wall screen,
-tablets and phones of the group leaders) sees the same picture and every change
-appears on all screens immediately.
+Einsatzlage puts that picture on every screen at once: the command post laptop, a TV on
+the wall, a tablet at each firehouse and the crews' phones. A change made on one device
+appears on all of them immediately and is written to the journal.
+
+- **Nothing to install.** A browser is enough. Members check in with their own phone by
+  scanning the firehouse's QR code, and then see their job with map and navigation.
+- **Runs where you need it.** On a server on the internet, where several fire brigades can
+  each have a board of their own, or on a laptop in the command post's network, which
+  keeps working without internet (only the map background and address search need it).
+- **Made for the bad night.** One SQLite file per board, backups every few minutes, and a
+  printout to carry on with paper if the computer fails.
+- **Swiss maps, or any other.** swisstopo maps and address search by default,
+  OpenStreetMap or any tile server otherwise; German and English.
+
+Built with Phoenix LiveView, free under the AGPL.
 
 ![The board at the command post: units, incidents, map and journal](docs/screenshots/board.jpg)
 
