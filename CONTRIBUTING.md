@@ -1,0 +1,64 @@
+# Contributing
+
+Thank you for helping. Einsatzlage is used on the worst night of a fire brigade's year, so
+a change that keeps it simple and reliable is worth more than a new feature. Issues and
+discussions in German or English are both fine.
+
+## Questions, ideas, problems
+
+- **Questions** and "would this work for our brigade?": [Discussions](../../discussions).
+- **Bugs** and **feature requests**: [Issues](../../issues/new/choose), with the templates.
+  For a feature, describe the situation at the command post first, then the idea.
+- **Security problems**: privately, see [SECURITY.md](SECURITY.md), not in an issue.
+
+## Code
+
+Requires Elixir ≥ 1.17, nothing else (SQLite, no database server).
+
+```sh
+mix setup
+mix phx.server       # http://localhost:4000
+```
+
+The [Code map](README.md#code-map) in the README shows where things are. Before a pull
+request:
+
+```sh
+mix precommit        # compile without warnings, format, translations, tests
+```
+
+CI runs the same checks and builds the Docker image. A few rules the code follows:
+
+- **Everything works without internet**, except the map background and the address search.
+  No external service may become necessary for the board itself.
+- **Every change goes through the journal** (`EmergencyResponse.Operations.Changes`), so
+  all devices update and the event can be traced afterwards.
+- **No references to a particular fire brigade** in the repository: examples use invented
+  names (`Magazin 1`, `Kpl Muster Hans`). Your own firehouses go into
+  `priv/repo/seeds.local.exs`, which Git ignores.
+- **Texts** are written in English in the code and translated in `priv/gettext/de/`; run
+  `mix gettext.extract --merge` and fill in the new German `msgstr`. German uses Swiss
+  spelling (ss, not ß) and Swiss fire service terms (AdF, KP, Magazin).
+- Test the new behaviour, with the element ids of the templates rather than their text.
+
+## A new language
+
+French and Italian would bring the board to the rest of Switzerland. To add one, e.g.
+French:
+
+1. `mix gettext.merge priv/gettext --locale fr` creates `priv/gettext/fr/`.
+2. Translate the `msgstr` in `priv/gettext/fr/LC_MESSAGES/default.po` and `errors.po`.
+   Poedit or any text editor will do.
+3. Add `fr` to `@locales` in `lib/emergency_response_web/plugs/locale.ex` (and to the
+   browser language detection there), and `{"fr", "Français"}` to the language choice in
+   `lib/emergency_response_web/live/board_live/settings_dialog.ex`.
+4. `mix precommit`, then try the board, the check-in and a crew phone in the new language.
+
+Only translating, without the code? Send the `.po` file in an issue; we put it in place.
+
+## Releases
+
+1. Note the changes in [CHANGELOG.md](CHANGELOG.md) and set the version in `mix.exs`.
+2. After merging, tag `vX.Y.Z` and publish a GitHub release for it. The tag publishes the
+   Docker image (`.github/workflows/image.yml`); the workflows refuse a tag that does not
+   match `mix.exs`.

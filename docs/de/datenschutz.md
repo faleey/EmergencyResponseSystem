@@ -1,0 +1,75 @@
+# Datenschutz: welche Daten die Einsatzlage speichert
+
+Für Feuerwehren, die die Einsatzlage verwenden wollen, und für ihre Gemeinde. Dies
+beschreibt, was die Software tut. Es ist keine Rechtsberatung: Verantwortlich für die
+Bearbeitung der Daten (im Sinn des Datenschutzgesetzes) ist die Feuerwehr, die sie
+einsetzt.
+
+## Was gespeichert wird
+
+| Daten | Woher | Wozu |
+| --- | --- | --- |
+| **AdF**: Name, Grad, Funktion, Stamm-Magazin, Telefonnummer (freiwillig) | AdF-Liste, eingefügt vom KP oder von der Person selbst beim Einrücken | Einrücken, Einteilung |
+| **Anwesenheit**: eingerückt wann und wo, Einteilung auf eine Einheit | Einrücken-Tablet oder eigenes Handy | Übersicht im KP |
+| **Handy**: Verknüpfung Handy–Person, Zeitpunkt der Freigabe | Freigabe beim Einrücken | nur freigegebene Handys dürfen melden |
+| **Einsätze**: Adresse, Standort, Kontakt vor Ort (z. B. Name und Telefon der Betroffenen), Beschreibung | KP | Auftrag an die Einheiten |
+| **Journal**: jede Änderung mit Zeit und dem Namen oder der Funktion der erfassenden Person | automatisch | Nachvollziehbarkeit |
+| **Nachrichten und Rückmeldungen**, wer sie verstanden hat | KP und Handys | Kommunikation |
+
+Nicht gespeichert werden: Standorte der Handys (es gibt kein GPS-Tracking), Konten,
+E-Mail-Adressen, Passwörter von Personen. Es gibt kein Tracking und keine Werbung; das
+einzige Cookie ist die Anmeldung des Geräts (bis 180 Tage).
+
+## Wo die Daten liegen
+
+- **Laptop im KP**: in einer Datei auf diesem Laptop, Sicherungen im gewählten Ordner
+  (z. B. USB-Stick). Die Daten verlassen den Laptop nicht, ausser für Karte und
+  Adresssuche (unten).
+- **Server im Internet**: eine Datei pro Board auf dem Server, Sicherungen auf demselben
+  Server. **Wer den Server betreibt, kann die Daten aller Boards lesen.** Betreibt ihn
+  nicht die Feuerwehr selbst, braucht es eine Vereinbarung über die Auftragsbearbeitung
+  mit dem Betreiber, und der Serverstandort sollte bekannt sein (z. B. Schweiz).
+
+Die Verbindung zum Server ist verschlüsselt (HTTPS). Im eigenen Netzwerk des KP läuft sie
+unverschlüsselt (HTTP): darum ein eigenes WLAN mit Passwort, kein Gästenetz.
+
+## Wer was sieht
+
+- **Geräte mit Zugang** (Board-Code und Passwort, im eigenen Netzwerk allenfalls die
+  Zugangs-PIN): alles.
+- **Freigegebene Handys**: den eigenen Auftrag, die eigene Besatzung, Nachrichten an sich.
+- **Wer den QR-Code eines Magazins hat**: kann einrücken und Namen in der AdF-Liste suchen,
+  sieht aber ohne Freigabe weder Aufträge noch Nachrichten. Den QR-Code darum nicht
+  öffentlich zeigen und bei Bedarf erneuern.
+
+## Dienste von Dritten
+
+- **Karte**: Jedes Gerät lädt die Kartenkacheln direkt von swisstopo (geo.admin.ch),
+  OpenStreetMap oder dem in den Einstellungen gewählten Dienst. Dieser sieht die
+  IP-Adresse des Geräts und den angezeigten Kartenausschnitt.
+- **Adresssuche**: Der Server (bzw. der Laptop) schickt den eingegebenen Suchtext an
+  geo.admin.ch oder Nominatim (OpenStreetMap).
+
+Sonst werden keine Daten an Dritte geschickt.
+
+## Wie lange
+
+- **«Lage zurücksetzen»** nach einem Ereignis löscht Einsätze, Journal, Nachrichten und
+  Anwesenheit. Vorher wird der ganze Stand als **Archiv** gespeichert; Archive werden nie
+  automatisch gelöscht. Wer sie nicht aufbewahren will oder darf, löscht sie von Hand im
+  Sicherungsordner.
+- **Sicherungen** alle paar Minuten: die neusten 288 bleiben, ältere werden gelöscht.
+- **AdF-Liste, freigegebene Handys**: bleiben bis zur Löschung unter `/people`.
+- **Server**: Ein Board wird mit seinen Sicherungen nur vom Betreiber gelöscht (siehe README).
+- Fehlgeschlagene Anmeldungen: die IP-Adresse wird kurz im Arbeitsspeicher gehalten,
+  um das Erraten von Passwörtern zu bremsen.
+
+## Für die Information der AdF
+
+Ein Vorschlag, anzupassen:
+
+> Bei Ereignissen verwendet die Feuerwehr die Einsatzlage. Darin sind Name, Grad, Funktion
+> und Magazin aller AdF erfasst, auf Wunsch die Telefonnummer. Beim Einrücken werden Zeit,
+> Ort und Einteilung gespeichert, im Journal jede Änderung. Die Daten liegen auf [Laptop
+> der Feuerwehr / Server von …] und sind nur für die Führung im KP sichtbar. Nach dem
+> Ereignis wird die Lage zurückgesetzt und als Archiv [… Jahre] aufbewahrt.

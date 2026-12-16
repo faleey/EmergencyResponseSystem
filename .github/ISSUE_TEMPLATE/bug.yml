@@ -1,0 +1,51 @@
+name: Bug / Fehler
+description: Something does not work as it should. Deutsch oder Englisch.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Security problems please **not** here, but privately: see SECURITY.md.
+        Bitte keine echten Namen, Adressen oder Telefonnummern aus einem Ereignis einfügen.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened? / Was ist passiert?
+      description: What did you do, what did you expect, what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / Wie nachstellen?
+      placeholder: |
+        1. On the board, …
+        2. On the crew phone, …
+  - type: dropdown
+    id: where
+    attributes:
+      label: How do you run it? / Wie läuft die Einsatzlage?
+      options:
+        - Server on the internet (Docker)
+        - Laptop download
+        - Laptop from source (mix)
+        - Development
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The release you installed, or the image tag / git describe --tags.
+      placeholder: "1.0.1"
+  - type: input
+    id: device
+    attributes:
+      label: Device and browser / Gerät und Browser
+      placeholder: "iPhone, Safari / Windows laptop, Edge"
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log or screenshot
+      description: "e.g. docker compose logs app, or the window of the laptop version"
+      render: text

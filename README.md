@@ -38,6 +38,18 @@ Built with Phoenix LiveView, free under the AGPL.
 
 <sub>Invented example data. Map: © swisstopo.</sub>
 
+## Guides in German
+
+For the people at the command post and in the crews, to print:
+
+- [Einsatzlage im Kommandoposten](docs/de/kommandoposten.md): working with the board during
+  an event
+- [Einrücken mit dem Handy](docs/de/handy.md): one page for the crews, to hang up in the
+  firehouse
+- [Übung und Vorbereitung](docs/de/uebung.md): checklist for setting it up and practising
+- [Datenschutz](docs/de/datenschutz.md): what is stored, where and for how long, for the
+  fire brigade and its commune
+
 ## Features
 
 - **One or more firehouses**, with units grouped by firehouse. `mix setup` creates
@@ -289,6 +301,12 @@ custom base map or as overlay.
 - `priv/gettext/de/` – German translations (`mix gettext.extract --merge` after changes)
 
 Run `mix precommit` before committing.
+
+## Contributing
+
+Questions in [Discussions](https://github.com/faleey/EmergencyResponseSystem/discussions),
+bugs and ideas in the issues, in German or English. See [CONTRIBUTING.md](CONTRIBUTING.md),
+also for adding a language, and [CHANGELOG.md](CHANGELOG.md) for what changed.
 
 ## Security
 

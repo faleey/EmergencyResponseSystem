@@ -1,0 +1,21 @@
+name: Idea / Wunsch
+description: Something the board should do. Deutsch oder Englisch.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: situation
+    attributes:
+      label: The situation / Die Situation
+      description: What happens at the command post or with the crews, and what is hard about it today?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Idea / Idee
+      description: What could the board do about it?
+  - type: textarea
+    id: today
+    attributes:
+      label: How do you do it today? / Wie macht ihr es heute?
+      description: Radio, paper, another tool …
