@@ -15,6 +15,6 @@ updates:
       interval: monthly
 
   - package-ecosystem: docker
-    directory: /
+    directories: [/, /.devcontainer]
     schedule:
       interval: monthly

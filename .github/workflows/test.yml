@@ -15,11 +15,11 @@ jobs:
       MIX_ENV: test
     steps:
       - uses: actions/checkout@v7
-      # The same versions as in the Dockerfile.
+      # .tool-versions, which has the same versions as the Dockerfile.
       - uses: erlef/setup-beam@v1
         with:
-          elixir-version: "1.20.5"
-          otp-version: "29.2"
+          version-file: .tool-versions
+          version-type: strict
       - run: mix deps.get
       - run: mix deps.unlock --check-unused
       - run: mix format --check-formatted
