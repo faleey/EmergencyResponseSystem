@@ -5,6 +5,8 @@ the release notes; the database is brought up to date when the board starts.
 
 ## Unreleased
 
+- The German guides describe step by step how a command post switches from the server to a
+  laptop when the internet fails, and how to practise it.
 - Settings show the running version.
 - The README shows the crew's way from check-in to "job finished" as an animation.
 - The Docker image checks its own health (`/health`); `docker-compose.yml` starts Caddy

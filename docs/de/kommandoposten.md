@@ -65,9 +65,52 @@ Das Tablet im Magazin kann ebenfalls freigeben: nicht unbeaufsichtigt liegen las
 - **«Datensicherung fehlgeschlagen»**: z. B. USB-Stick abgezogen. Stick wieder einstecken;
   die nächste Sicherung kommt nach ein paar Minuten.
 - **Internet fällt aus** (Einsatzlage auf einem Server im Internet): Handy als Hotspot.
-  Wenn das nicht geht: Einstellungen → «Kopie herunterladen» (vorher, solange es noch
-  geht) und auf dem Laptop weiterarbeiten, siehe README. Danach nur noch eine der beiden
-  Lagen verwenden.
+  Wenn das nicht geht: [Wechsel auf den Laptop](#wechsel-auf-den-laptop).
+
+## Wechsel auf den Laptop
+
+Nur wenn die Einsatzlage auf einem Server im Internet läuft und der KP ihn nicht mehr
+erreicht, auch nicht über ein Handy als Hotspot. Der Laptop übernimmt die Lage aus einer
+Kopie; was seither geschah, wird aus dem Ausdruck nachgetragen.
+
+**Vorher, solange das Internet geht:** Bei jedem «Lage drucken» auch Einstellungen →
+**«Kopie herunterladen»** und die Datei auf dem Laptop speichern. Ist das Internet weg,
+lässt sich keine Kopie mehr holen. Die Kopie enthält die ganze Lage mit Namen und
+Telefonnummern: nicht weitergeben, nach dem Ereignis löschen.
+
+**Der Wechsel**, am besten durch jemanden, der ihn an einer Übung gemacht hat:
+
+1. Auf dem Laptop Docker Desktop starten und ein Terminal im Ordner der Einsatzlage öffnen
+   (dort liegt `docker-compose.local.yml`). Die Einsatzlage stoppen:
+   `docker compose -f docker-compose.local.yml down`
+2. Im Ordner `data` die Datei `einsatzlage.db` und alle Dateien, die mit `einsatzlage.db-`
+   beginnen, löschen.
+3. Die heruntergeladene Kopie in den Ordner `data` legen und in `einsatzlage.db`
+   umbenennen.
+4. Die Einsatzlage starten: `docker compose -f docker-compose.local.yml up -d`
+5. Die Lage unter der Adresse des Laptops im WLAN des KP öffnen, z. B.
+   `http://192.168.1.10:4000` (nicht `localhost`), mit der PIN des Laptops, falls eine
+   eingestellt ist.
+6. Nachtragen, was seit der Kopie geschah: Einsätze und Status aus dem letzten Ausdruck
+   und den Notizen. Einen Journaleintrag schreiben, z. B. «Wechsel auf Laptop, Stand der
+   Kopie 21:40».
+
+**Danach gilt:**
+
+- **Nur noch die Lage auf dem Laptop verwenden.** Die beiden Lagen lassen sich nicht
+  zusammenführen. Dem anderen Magazin und einem zweiten KP melden, dass die Lage im
+  Internet nicht mehr gilt.
+- **Erreichbar ist sie nur im WLAN des KP.** Das andere Magazin und Handys ausserhalb
+  melden per Funk oder Telefon; der KP trägt es nach.
+- **Alle Geräte im KP** (Fernseher, Tablet, weitere Laptops) öffnen die Adresse des Laptops
+  und melden sich dort an.
+- **Handys:** Die aufgehängten QR-Codes führen zum Server und gehen nicht mehr. Die AdF
+  verbinden das Handy mit dem WLAN des KP und scannen den QR-Code des Laptops (Einrücken →
+  Magazin → «QR-Code», auf dem Tablet oder ausgedruckt). Sie wählen ihren Namen neu. Das
+  Handy zeigt den Auftrag sofort; zum Melden muss es neu freigegeben werden.
+- **Zurück auf den Server** erst nach dem Ereignis, oder wenn der Betreiber des Servers die
+  Lage des Laptops dorthin bringt (siehe README, «Restore a backup»). Bis dahin auf dem
+  Laptop bleiben.
 
 ## Nach dem Ereignis
 
