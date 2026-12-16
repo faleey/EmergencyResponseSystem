@@ -1,0 +1,28 @@
+# One board on a laptop in the command post's own network, with Docker Desktop.
+# See "Run at the command post" in README.md. Start it with
+#
+#   docker compose -f docker-compose.local.yml up -d
+#
+# and open it at the laptop's address in the Wi-Fi, e.g. http://192.168.1.10:4000, not at
+# localhost: the check-in QR codes use the address the board was opened with.
+services:
+  board:
+    image: ${IMAGE:-ghcr.io/faleey/emergencyresponsesystem:1}
+    restart: unless-stopped
+    ports:
+      - "4000:4000"
+    environment:
+      PUBLIC_SCHEME: http
+      PHX_HOST: localhost
+      PUBLIC_PORT: "4000"
+      DATABASE_PATH: /data/einsatzlage.db
+      TZ: ${TZ:-Europe/Zurich}
+      # Shared PIN every device must enter once. Empty = open.
+      ACCESS_PIN: ${ACCESS_PIN:-}
+      # Backups go to data/backups. For a USB stick, also mount it, e.g.
+      # - /Volumes/USB/einsatzlage:/backup (macOS) or - E:\einsatzlage:/backup (Windows)
+      # under volumes, and set BACKUP_DIR: /backup here.
+      SOURCE_URL: ${SOURCE_URL:-}
+    volumes:
+      # The whole board, its backups and its key, in the folder data next to this file.
+      - ./data:/data

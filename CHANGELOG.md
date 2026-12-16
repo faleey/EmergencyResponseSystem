@@ -7,6 +7,8 @@ the release notes; the database is brought up to date when the board starts.
 
 - Guides in German for the command post, the crews' phones and the preparation, and a page
   on data protection (`docs/de/`).
+- `docker-compose.local.yml` runs the board on a laptop in the command post's network with
+  Docker Desktop, without installing Elixir.
 - Contributing guide, issue templates and Discussions.
 
 ## 1.0.1 – 2026-12-16

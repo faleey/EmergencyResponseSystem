@@ -7,16 +7,17 @@ funktioniert. Am besten an einer Übung durchgehen.
 
 - [ ] **Wo läuft sie?** Auf einem Server im Internet (alle KP und Magazine erreichen ihn)
       oder auf einem Laptop im eigenen Netzwerk des KP. Siehe README.
-- [ ] **Board eröffnen** (Server) oder Laptop-Version starten. Zugangsdaten
-      (Einstellungen → «Zugangsdaten») ausdrucken und beim KP-Material versorgen.
+- [ ] **Board eröffnen** (Server) oder auf dem Laptop mit Docker Desktop starten. Server:
+      Zugangsdaten (Einstellungen → «Zugangsdaten») ausdrucken und beim KP-Material
+      versorgen.
 - [ ] **Magazine** mit Standort auf der Karte erfassen.
 - [ ] **Einheiten**: Fahrzeuge und Gruppen mit Funkrufname, je Magazin.
 - [ ] **AdF-Liste** unter `/people`: eine Person pro Zeile einfügen, z. B. `Kpl Muster Hans`,
       oder Spalten aus Excel.
 - [ ] **Einsatztypen** und **Karte** in den Einstellungen anpassen (Startansicht auf das
       eigene Gebiet setzen).
-- [ ] **Sicherungen**: Laptop: `BACKUP_DIR` auf einen USB-Stick. Server: beim Anbieter oder
-      regelmässig kopieren.
+- [ ] **Sicherungen**: Laptop: auf einen USB-Stick (siehe `docker-compose.local.yml`).
+      Server: beim Anbieter oder regelmässig kopieren.
 
 ## Geräte
 
@@ -24,10 +25,11 @@ funktioniert. Am besten an einer Übung durchgehen.
 - [ ] **Fernseher** mit Gerät für den Grossbildschirm (`/screen`).
 - [ ] **Tablet pro Magazin** für das Einrücken, mit Ladegerät und Halterung.
 - [ ] **Drucker** im KP, Papier.
-- [ ] Laptop-Version: **WLAN** im KP mit Passwort (kein Gästenetz), **feste IP-Adresse**
+- [ ] Laptop: **WLAN** im KP mit Passwort (kein Gästenetz), **feste IP-Adresse**
       für den Laptop im Router.
 - [ ] Server: **Handy als Hotspot** für den Fall, dass das Internet im KP ausfällt, und ein
-      Laptop mit der Laptop-Version als Rückfallebene.
+      Laptop mit Docker Desktop, auf dem die Einsatzlage schon einmal lief, als
+      Rückfallebene.
 
 ## QR-Codes
 
