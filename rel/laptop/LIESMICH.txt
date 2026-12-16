@@ -1,0 +1,48 @@
+Einsatzlage – auf dem Laptop im Netzwerk des Kommandopostens
+==========================================================
+
+Starten
+-------
+Windows: Doppelklick auf «Einsatzlage starten.bat».
+  Beim ersten Mal warnt Windows («Der Computer wurde durch Windows geschützt»):
+  «Weitere Informationen» → «Trotzdem ausführen». Fragt die Firewall, den Zugriff
+  in privaten Netzwerken erlauben, sonst erreichen Handys und Tablets den Laptop nicht.
+
+macOS: Ordner in «Programme» verschieben, dann einmal im Terminal:
+    xattr -dr com.apple.quarantine /Applications/einsatzlage-*
+  Danach Doppelklick auf «Einsatzlage starten.command». Ohne diesen Schritt
+  blockiert macOS das Programm, weil es nicht von Apple signiert ist.
+
+Linux: ./einsatzlage-starten.sh
+
+Der Browser öffnet die Einsatzlage nach ein paar Sekunden von selbst
+(http://localhost:4000). Das Fenster mit dem Programm offen lassen; Schliessen beendet
+die Einsatzlage.
+
+Handys und Tablets
+------------------
+Sie müssen im gleichen Netzwerk (WLAN) sein wie der Laptop. Unter dem QR-Code
+(Einrücken → «QR-Code») steht die Adresse, z. B. http://192.168.1.10:4000/join/…;
+Tablets und weitere Laptops öffnen deren Anfang, hier http://192.168.1.10:4000. Gebt dem Laptop im Router eine feste IP-Adresse,
+sonst funktionieren ausgedruckte QR-Codes nach einem Neustart nicht mehr.
+
+Daten
+-----
+Alles liegt im Ordner «Einsatzlage» im Benutzerordner (z. B. C:\Users\name\Einsatzlage),
+nicht in diesem Programmordner:
+  einsatzlage.db   die ganze Einsatzlage
+  backups\         Sicherungen alle paar Minuten und Archive vor «Lage zurücksetzen»
+  .emergency_response_secret   Schlüssel, damit Geräte nach einem Neustart angemeldet bleiben
+
+Die Datei einsatzlage.db nicht kopieren, solange die Einsatzlage läuft: dafür die
+Sicherungen verwenden.
+
+Einstellungen (Zugangs-PIN, Sicherungen auf einen USB-Stick) stehen als Kommentar in der
+Startdatei: mit einem Texteditor öffnen und die Zeilen anpassen.
+
+Neue Version
+------------
+Einsatzlage beenden, diesen Ordner löschen und die neue Version an seine Stelle
+entpacken. Die Daten im Benutzerordner bleiben.
+
+Mehr: https://github.com/faleey/EmergencyResponseSystem

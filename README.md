@@ -120,6 +120,19 @@ can open `http://<laptop-ip>:4000`.
 
 ## Run at the command post (own network, without internet)
 
+Download the zip for Windows, macOS (Apple silicon) or Linux from the
+[latest release](https://github.com/faleey/EmergencyResponseSystem/releases/latest), unzip it
+and start `Einsatzlage starten` in it. Nothing else has to be installed. The board opens in
+the browser; phones and tablets in the same network reach it at the address shown below the
+check-in QR code. `LIESMICH.txt` in the folder explains the warnings Windows and macOS show
+for a program that is not signed, and where the settings are.
+
+The data is kept in the folder `Einsatzlage` in the user's home folder, not in the program
+folder: a new version replaces the program folder and keeps the data. Set `EINSATZLAGE_DATA`
+for another folder, and the variables below for everything else.
+
+From the source code instead, with Elixir installed:
+
 ```sh
 export DATABASE_PATH=$HOME/einsatzlage.db
 export PHX_HOST=192.168.1.10 PUBLIC_SCHEME=http PUBLIC_PORT=4000 PORT=4000
@@ -244,10 +257,11 @@ docker compose up -d
 ### If the internet fails at a command post
 
 Its board stops, while the others continue. Prepare for it: a mobile phone as hotspot, a
-current printout (`/print`), and a laptop with this software installed. Settings →
-"Download copy" saves the whole board as a file; the laptop continues from it as described
-under "Run at the command post", with `DATABASE_PATH` pointing to the file. The two boards
-cannot be merged again: afterwards use only one.
+current printout (`/print`), and a laptop with the laptop download unzipped and started
+once. Settings → "Download copy" saves the whole board as a file. To continue from it,
+stop the board on the laptop, delete `einsatzlage.db` and the files beside it that start
+with `einsatzlage.db-` in its data folder, put the downloaded file there as `einsatzlage.db`
+and start the board again. The two boards cannot be merged again: afterwards use only one.
 
 ## Backups
 

@@ -148,7 +148,10 @@ if config_env() == :prod do
       # Set it to  {0, 0, 0, 0, 0, 0, 0, 1} for local network only access.
       # See the documentation on https://bandit.hexdocs.pm/Bandit.html#t:options/0
       # for details about using IPv6 vs IPv4 and loopback vs public addresses.
-      ip: {0, 0, 0, 0, 0, 0, 0, 0}
+      ip: {0, 0, 0, 0, 0, 0, 0, 0},
+      # Accept IPv4 as well. Linux and macOS do so by default, Windows does not, and
+      # phones in the firehouse Wi-Fi mostly come over IPv4.
+      thousand_island_options: [transport_options: [ipv6_v6only: false]]
     ],
     secret_key_base: secret_key_base
 

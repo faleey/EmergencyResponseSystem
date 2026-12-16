@@ -1,0 +1,137 @@
+# Builds Einsatzlage for a laptop in the command post's network, as a folder to unzip and
+# start, without Elixir or Docker. Each published release gets one per platform. In a
+# pull request that touches them, and started by hand, the folders are only kept as
+# artifacts of the run, e.g. to try them.
+name: Laptop
+
+on:
+  release:
+    types: [published]
+  pull_request:
+    paths:
+      - .github/workflows/laptop.yml
+      - rel/laptop/**
+      - config/runtime.exs
+      - mix.lock
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - os: windows-2025
+            platform: windows-x64
+            script: start.bat
+            launcher: Einsatzlage starten.bat
+          - os: macos-15
+            platform: macos-arm64
+            script: start.sh
+            launcher: Einsatzlage starten.command
+          - os: ubuntu-24.04
+            platform: linux-x64
+            script: start.sh
+            launcher: einsatzlage-starten.sh
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: write
+    env:
+      MIX_ENV: prod
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Version
+        run: |
+          version=$(sed -n 's/^ *version: "\(.*\)",$/\1/p' mix.exs)
+          if [ "$GITHUB_EVENT_NAME" = release ] && [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::Release $GITHUB_REF_NAME does not match version $version in mix.exs"
+            exit 1
+          fi
+          echo "NAME=einsatzlage-$version-${{ matrix.platform }}" >> "$GITHUB_ENV"
+
+      # The same versions as in the Dockerfile.
+      - uses: erlef/setup-beam@v1
+        with:
+          elixir-version: "1.20.5"
+          otp-version: "29.2"
+
+      - name: Build
+        run: |
+          mix deps.get --only prod
+          mix compile
+          mix assets.setup
+          mix assets.deploy
+          mix release
+
+      - name: Put the folder together
+        run: |
+          cp -R _build/prod/rel/emergency_response "$NAME"
+          cp "rel/laptop/${{ matrix.script }}" "$NAME/${{ matrix.launcher }}"
+          cp rel/laptop/LIESMICH.txt "$NAME/"
+          chmod +x "$NAME/${{ matrix.launcher }}"
+
+      # The folder has to run on a Mac without Homebrew.
+      - name: Check the libraries on macOS
+        if: runner.os == 'macOS'
+        run: |
+          if find "$NAME" -name '*.so' -exec otool -L {} + | grep -E '/opt/homebrew|/usr/local'; then
+            echo "::error::The build uses libraries that are not part of macOS"
+            exit 1
+          fi
+
+      - name: Zip
+        run: |
+          case "$RUNNER_OS" in
+            Windows) 7z a -tzip "$NAME.zip" "$NAME" > /dev/null ;;
+            macOS) ditto -c -k --keepParent "$NAME" "$NAME.zip" ;;
+            *) zip -qr "$NAME.zip" "$NAME" ;;
+          esac
+
+      # Starts the unzipped folder as a user would and checks that it answers over IPv4,
+      # the way phones in the Wi-Fi reach it.
+      - name: Try it (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Expand-Archive "$env:NAME.zip" -DestinationPath "$env:RUNNER_TEMP\try"
+          $env:EINSATZLAGE_NO_BROWSER = "1"
+          $env:EINSATZLAGE_DATA = "$env:RUNNER_TEMP\data"
+          Start-Process -FilePath "$env:RUNNER_TEMP\try\$env:NAME\${{ matrix.launcher }}"
+          for ($i = 0; $i -lt 90; $i++) {
+            try { Invoke-WebRequest -UseBasicParsing http://127.0.0.1:4000/ | Out-Null; $ok = $true; break }
+            catch { Start-Sleep 1 }
+          }
+          if (-not $ok) { Write-Error "The board did not answer"; exit 1 }
+          if (-not (Test-Path "$env:EINSATZLAGE_DATA\einsatzlage.db")) { Write-Error "No database"; exit 1 }
+
+      - name: Try it (macOS, Linux)
+        if: runner.os != 'Windows'
+        run: |
+          mkdir "$RUNNER_TEMP/try" && unzip -q "$NAME.zip" -d "$RUNNER_TEMP/try"
+          export EINSATZLAGE_NO_BROWSER=1 EINSATZLAGE_DATA="$RUNNER_TEMP/data"
+          "$RUNNER_TEMP/try/$NAME/${{ matrix.launcher }}" > "$RUNNER_TEMP/try.log" 2>&1 &
+          for _ in $(seq 90); do
+            if curl -sf -o /dev/null http://127.0.0.1:4000/; then ok=1; break; fi
+            sleep 1
+          done
+          cat "$RUNNER_TEMP/try.log"
+          [ -n "$ok" ] || { echo "::error::The board did not answer"; exit 1; }
+          [ -f "$EINSATZLAGE_DATA/einsatzlage.db" ] || { echo "::error::No database"; exit 1; }
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ env.NAME }}
+          path: ${{ env.NAME }}.zip
+          if-no-files-found: error
+
+      - name: Attach to the release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$GITHUB_REF_NAME" "$NAME.zip" --clobber
