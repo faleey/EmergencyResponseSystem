@@ -5,6 +5,10 @@ the release notes; the database is brought up to date when the board starts.
 
 ## Unreleased
 
+- Settings show the running version.
+- The README shows the crew's way from check-in to "job finished" as an animation.
+- The Docker image checks its own health (`/health`); `docker-compose.yml` starts Caddy
+  once the board is up, and `docker ps` shows whether it is healthy.
 - Guides in German for the command post, the crews' phones and the preparation, and a page
   on data protection (`docs/de/`).
 - `docker-compose.local.yml` runs the board on a laptop in the command post's network with

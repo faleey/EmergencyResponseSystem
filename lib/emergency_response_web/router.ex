@@ -15,6 +15,11 @@ defmodule EmergencyResponseWeb.Router do
     plug EmergencyResponseWeb.Plugs.RequirePin
   end
 
+  # Docker's health check, see HealthController.
+  scope "/", EmergencyResponseWeb do
+    get "/health", HealthController, :show, log: false
+  end
+
   scope "/", EmergencyResponseWeb do
     pipe_through :browser
 

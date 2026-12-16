@@ -1,0 +1,17 @@
+// Development without installing Elixir: in GitHub Codespaces, or in VS Code with Docker
+// ("Reopen in Container"). Then `mix phx.server` and open the forwarded port 4000.
+{
+  "name": "Einsatzlage",
+  "build": { "dockerfile": "Dockerfile" },
+  "remoteUser": "dev",
+  "forwardPorts": [4000],
+  "portsAttributes": {
+    "4000": { "label": "Board", "onAutoForward": "openBrowser" }
+  },
+  "postCreateCommand": "mix local.hex --force && mix local.rebar --force && mix setup",
+  "customizations": {
+    "vscode": {
+      "extensions": ["JakeBecker.elixir-ls", "phoenixframework.phoenix", "bradlc.vscode-tailwindcss"]
+    }
+  }
+}

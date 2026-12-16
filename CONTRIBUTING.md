@@ -11,14 +11,22 @@ discussions in German or English are both fine.
   For a feature, describe the situation at the command post first, then the idea.
 - **Security problems**: privately, see [SECURITY.md](SECURITY.md), not in an issue.
 
+Everybody here follows the [code of conduct](CODE_OF_CONDUCT.md).
+
 ## Code
 
-Requires Elixir ≥ 1.17, nothing else (SQLite, no database server).
+Requires Elixir and Erlang, nothing else (SQLite, no database server). `.tool-versions`
+has the versions CI and the Docker image use; `asdf install` or `mise install` installs
+them.
 
 ```sh
 mix setup
 mix phx.server       # http://localhost:4000
 ```
+
+Or without installing anything: open the repository in GitHub Codespaces, or in VS Code
+with Docker ("Reopen in Container"). The Dev Container in `.devcontainer/` runs
+`mix setup` by itself; then `mix phx.server` and open the forwarded port 4000.
 
 The [Code map](README.md#code-map) in the README shows where things are. Before a pull
 request:

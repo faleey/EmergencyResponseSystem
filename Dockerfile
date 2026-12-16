@@ -1,4 +1,5 @@
 # Builds and runs the board as a release. See "Run on the internet" in README.md.
+# Keep the Elixir and Erlang versions the same as in .tool-versions.
 FROM hexpm/elixir:1.20.5-erlang-29.2-debian-trixie-20261123-slim AS build
 
 RUN apt-get update \
@@ -25,7 +26,7 @@ RUN mix release
 FROM debian:trixie-20261123-slim
 
 RUN apt-get update \
-  && apt-get install -y --no-install-recommends ca-certificates libncurses6 libsctp1 libstdc++6 openssl tzdata \
+  && apt-get install -y --no-install-recommends ca-certificates curl libncurses6 libsctp1 libstdc++6 openssl tzdata \
   && rm -rf /var/lib/apt/lists/*
 
 RUN useradd --system --uid 1000 --home-dir /app board \
@@ -37,4 +38,7 @@ USER board
 ENV LANG=C.UTF-8 PHX_SERVER=true RELEASE_DISTRIBUTION=none PUBLIC_SCHEME=https DATA_DIR=/data
 VOLUME /data
 EXPOSE 4000
+# Docker shows whether the board is up; docker-compose.yml starts Caddy only then.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
+  CMD curl -fsS -o /dev/null "http://127.0.0.1:${PORT:-4000}/health" || exit 1
 CMD ["bin/emergency_response", "start"]

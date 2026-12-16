@@ -24,7 +24,8 @@ services:
     volumes:
       - caddy:/data
     depends_on:
-      - app
+      app:
+        condition: service_healthy
 
 volumes:
   boards:

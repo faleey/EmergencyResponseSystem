@@ -16,7 +16,7 @@ to you if you want.
 ## Supported versions
 
 Only the latest release and `main` get fixes. Operators should update with
-`git pull && docker compose up -d --build` (see the README).
+`docker compose pull && docker compose up -d` (see the README).
 
 ## Scope
 
