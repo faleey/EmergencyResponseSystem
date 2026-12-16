@@ -8,6 +8,23 @@ Built with Phoenix LiveView: every device (command post laptop, wall screen,
 tablets and phones of the group leaders) sees the same picture and every change
 appears on all screens immediately.
 
+![The board at the command post: units, incidents, map and journal](docs/screenshots/board.jpg)
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/screen.jpg" alt="Big screen for a TV at the command post"></td>
+    <td width="25%"><img src="docs/screenshots/crew-phone.jpg" alt="A crew member's phone after the QR check-in, with the job and navigation"></td>
+    <td width="25%"><img src="docs/screenshots/board-phone.png" alt="The board on a phone"></td>
+  </tr>
+  <tr>
+    <td>Big screen (<code>/screen</code>)</td>
+    <td>Crew phone after the QR check-in</td>
+    <td>The board on a phone</td>
+  </tr>
+</table>
+
+<sub>Invented example data. Map: © swisstopo.</sub>
+
 ## Features
 
 - **One or more firehouses**, with units grouped by firehouse. `mix setup` creates
