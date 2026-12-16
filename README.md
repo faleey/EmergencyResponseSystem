@@ -38,6 +38,18 @@ Built with Phoenix LiveView, free under the AGPL.
 
 <sub>Invented example data. Map: © swisstopo.</sub>
 
+## Guides in German
+
+For the people at the command post and in the crews, to print:
+
+- [Einsatzlage im Kommandoposten](docs/de/kommandoposten.md): working with the board during
+  an event
+- [Einrücken mit dem Handy](docs/de/handy.md): one page for the crews, to hang up in the
+  firehouse
+- [Übung und Vorbereitung](docs/de/uebung.md): checklist for setting it up and practising
+- [Datenschutz](docs/de/datenschutz.md): what is stored, where and for how long, for the
+  fire brigade and its commune
+
 ## Features
 
 - **One or more firehouses**, with units grouped by firehouse. `mix setup` creates
@@ -119,6 +131,28 @@ can open `http://<laptop-ip>:4000`.
 > `codesign --force --sign - _build/tailwind-macos-arm64-*`.
 
 ## Run at the command post (own network, without internet)
+
+On a laptop with [Docker Desktop](https://www.docker.com/products/docker-desktop/)
+(Windows, macOS or Linux): put [`docker-compose.local.yml`](docker-compose.local.yml) in a
+folder of its own, open a terminal there and start the board:
+
+```sh
+docker compose -f docker-compose.local.yml up -d
+```
+
+Docker Desktop has to run, and starts the board again after a restart. Open the board at
+the laptop's address in the Wi-Fi, e.g. `http://192.168.1.10:4000`, not at `localhost`:
+inside Docker the board cannot see that address, and the check-in QR codes use the one it
+was opened with. Give the laptop a fixed IP address in the router. Allow Docker through
+the firewall when Windows asks, for private networks.
+
+Everything is in the folder `data` beside the file: the board, `backups/` and the key that
+keeps devices logged in. The settings (`ACCESS_PIN`, backups on a USB stick) are explained
+in the file. To update: `docker compose -f docker-compose.local.yml pull`, then `up -d`
+again. On Linux, create `data` beforehand and give it to the board's user:
+`mkdir data && sudo chown 1000 data`.
+
+Without Docker, from the source code with Elixir installed:
 
 ```sh
 export DATABASE_PATH=$HOME/einsatzlage.db
@@ -244,9 +278,12 @@ docker compose up -d
 ### If the internet fails at a command post
 
 Its board stops, while the others continue. Prepare for it: a mobile phone as hotspot, a
-current printout (`/print`), and a laptop with this software installed. Settings →
-"Download copy" saves the whole board as a file; the laptop continues from it as described
-under "Run at the command post", with `DATABASE_PATH` pointing to the file. The two boards
+current printout (`/print`), and a laptop on which the board has run once with Docker as
+described under "Run at the command post". Settings → "Download copy" saves the whole
+board as a file. To continue from it, stop the board on the laptop
+(`docker compose -f docker-compose.local.yml down`), delete `einsatzlage.db` and the
+files starting with `einsatzlage.db-` in its folder `data`, put the downloaded file there
+as `einsatzlage.db` and start it again. Devices log in on the laptop anew. The two boards
 cannot be merged again: afterwards use only one.
 
 ## Backups
@@ -289,6 +326,12 @@ custom base map or as overlay.
 - `priv/gettext/de/` – German translations (`mix gettext.extract --merge` after changes)
 
 Run `mix precommit` before committing.
+
+## Contributing
+
+Questions in [Discussions](https://github.com/faleey/EmergencyResponseSystem/discussions),
+bugs and ideas in the issues, in German or English. See [CONTRIBUTING.md](CONTRIBUTING.md),
+also for adding a language, and [CHANGELOG.md](CHANGELOG.md) for what changed.
 
 ## Security
 

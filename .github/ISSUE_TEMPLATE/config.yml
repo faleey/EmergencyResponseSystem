@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Question / Frage
+    url: https://github.com/faleey/EmergencyResponseSystem/discussions
+    about: Questions about setting it up or using it, and "would this work for our brigade?"
+  - name: Security problem / Sicherheitsproblem
+    url: https://github.com/faleey/EmergencyResponseSystem/security/policy
+    about: Please report privately, not in an issue.

@@ -49,3 +49,6 @@ npm-debug.log
 
 # Own firehouses and vehicles
 /priv/repo/seeds.local.exs
+
+# Data of docker-compose.local.yml
+/data/

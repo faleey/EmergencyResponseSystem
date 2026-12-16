@@ -1,0 +1,27 @@
+# Changelog
+
+What changed for the people who run the board. Upgrading never needs more than the steps in
+the release notes; the database is brought up to date when the board starts.
+
+## Unreleased
+
+- Guides in German for the command post, the crews' phones and the preparation, and a page
+  on data protection (`docs/de/`).
+- `docker-compose.local.yml` runs the board on a laptop in the command post's network with
+  Docker Desktop, without installing Elixir.
+- Contributing guide, issue templates and Discussions.
+
+## 1.0.1 – 2026-12-16
+
+- Ready-made Docker image `ghcr.io/faleey/emergencyresponsesystem` for x86 and ARM servers,
+  used by `docker-compose.yml`. Servers no longer build it themselves. To update:
+  `git pull && docker compose pull && docker compose up -d`.
+- daisyUI removed; the board looks the same.
+- Dependency updates.
+
+## 1.0.0 – 2026-12-16
+
+First release: board with units, incidents, map and journal; check-in on a tablet or by QR
+code with phone approval; crew phones with job, navigation and feedback; messages and
+announcements; big screen; printout; backups and archives; several boards on one server or
+one board on a laptop in the command post's network; German and English.
