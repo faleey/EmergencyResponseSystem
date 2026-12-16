@@ -49,8 +49,25 @@ funktioniert. Am besten an einer Übung durchgehen.
       Hauptmittel?
 - [ ] Danach **«Lage zurücksetzen»**. Die Freigaben der Handys bleiben.
 
+## Wechsel auf den Laptop üben
+
+Nur wenn die Einsatzlage auf einem Server im Internet läuft. Der Ablauf steht in
+[Einsatzlage im Kommandoposten](kommandoposten.md#wechsel-auf-den-laptop).
+
+- [ ] **Laptop** mit Docker Desktop einrichten und die Einsatzlage einmal starten, wie im
+      README unter «Run at the command post». Feste IP-Adresse im WLAN des KP.
+- [ ] **Adresse des Laptops** (z. B. `http://192.168.1.10:4000`) und seine PIN aufschreiben
+      und zu den Zugangsdaten legen.
+- [ ] **Festlegen, wer wechselt**: mindestens zwei Personen, die es einmal gemacht haben.
+- [ ] An der Übung einmal **ganz durchspielen**: «Kopie herunterladen», auf dem Laptop
+      starten, einen Einsatz nachtragen, Tablet und Fernseher auf die neue Adresse, ein
+      Handy über den QR-Code des Laptops einrücken und freigeben.
+- [ ] Wie lange hat es gedauert? Den Ablauf mit dieser Anleitung beim Laptop versorgen.
+- [ ] Danach die heruntergeladene Kopie löschen und auf dem Laptop **«Lage zurücksetzen»**.
+
 ## Vor jedem Ereignis kurz prüfen
 
 - [ ] Läuft die Einsatzlage, und zeigen die Einstellungen eine aktuelle Sicherung?
 - [ ] Sind die Tablets geladen?
 - [ ] Ist die letzte Übung zurückgesetzt?
+- [ ] Server: Ist der Laptop für den Wechsel geladen und im KP?
