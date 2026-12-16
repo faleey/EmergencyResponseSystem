@@ -45,7 +45,7 @@ defmodule EmergencyResponseWeb.Endpoint do
     cookie_key: "request_logger"
 
   plug Plug.RequestId
-  plug Plug.Telemetry, event_prefix: [:phoenix, :endpoint]
+  plug Plug.Telemetry, event_prefix: [:phoenix, :endpoint], log: {__MODULE__, :log_level, []}
 
   plug Plug.Parsers,
     parsers: [:urlencoded, :multipart, :json],
@@ -56,4 +56,9 @@ defmodule EmergencyResponseWeb.Endpoint do
   plug Plug.Head
   plug Plug.Session, @session_options
   plug EmergencyResponseWeb.Router
+
+  @doc false
+  # Docker asks /health every 30 seconds, which would fill the log.
+  def log_level(%{path_info: ["health"]}), do: false
+  def log_level(_conn), do: :info
 end
