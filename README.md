@@ -108,6 +108,7 @@ PHX_SERVER=true MIX_ENV=prod mix phx.server
 | `BACKUP_INTERVAL_MINUTES` | Time between backups, default 5. The newest 288 are kept. |
 | `SECRET_KEY_BASE` | Optional. By default a key is generated once and kept in `.emergency_response_secret` next to the database, so devices stay logged in after a restart. |
 | `PHX_HOST`, `PUBLIC_SCHEME`, `PUBLIC_PORT` | Address devices use to reach the board. |
+| `SOURCE_URL` | Link to the source code shown on the login page and in the settings. Set it to your own repository if you run a changed version (see License). |
 | `CHECK_ORIGIN=false` | Only if pages stay on "Offline" behind an HTTPS proxy with several host names. |
 
 The board is served over plain HTTP, so the PIN and all data are readable for others in
@@ -239,3 +240,13 @@ custom base map or as overlay.
 - `priv/gettext/de/` – German translations (`mix gettext.extract --merge` after changes)
 
 Run `mix precommit` before committing.
+
+## Security
+
+Please report security problems privately, see [SECURITY.md](SECURITY.md).
+
+## License
+
+[GNU Affero General Public License v3.0](LICENSE). You may use, change and pass on this
+software. If you run a changed version on a server for others, you have to offer them its
+source code as well: put it in a public repository and set `SOURCE_URL` to it.

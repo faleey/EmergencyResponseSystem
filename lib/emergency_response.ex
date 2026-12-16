@@ -10,4 +10,16 @@ defmodule EmergencyResponse do
   several separate boards, see `EmergencyResponse.Boards`.
   """
   def internet?, do: EmergencyResponse.Boards.enabled?()
+
+  @doc """
+  Where the source code of the running version is (`SOURCE_URL`). The AGPL asks a
+  server to offer it to everybody who uses the board.
+  """
+  def source_url,
+    do:
+      Application.get_env(
+        :emergency_response,
+        :source_url,
+        "https://github.com/faleey/EmergencyResponseSystem"
+      )
 end

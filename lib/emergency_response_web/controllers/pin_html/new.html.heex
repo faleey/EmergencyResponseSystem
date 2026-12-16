@@ -1,5 +1,5 @@
 <Layouts.app flash={@flash}>
-  <div class="min-h-dvh grid place-items-center p-6">
+  <div class="grid min-h-dvh grid-rows-[1fr_auto] place-items-center p-6">
     <form
       id="pin-form"
       action={~p"/login"}
@@ -31,5 +31,10 @@
         {gettext("Open board")}
       </.button>
     </form>
+    <p class="text-center text-xs opacity-60">
+      <a href={EmergencyResponse.source_url()} id="source-link" class="hover:underline">
+        {gettext("Source code (AGPL-3.0)")}
+      </a>
+    </p>
   </div>
 </Layouts.app>

@@ -2060,3 +2060,10 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "Show all incidents"
 msgstr ""
+
+#: lib/emergency_response_web/controllers/pin_html/join.html.heex
+#: lib/emergency_response_web/controllers/pin_html/new.html.heex
+#: lib/emergency_response_web/live/board_live/settings_dialog.ex
+#, elixir-autogen, elixir-format
+msgid "Source code (AGPL-3.0)"
+msgstr ""

@@ -27,6 +27,17 @@ defmodule EmergencyResponseWeb.LoginTest do
   defp login(conn, pin), do: post(conn, ~p"/login", %{"pin" => pin})
 
   describe "login" do
+    test "links to the source code (AGPL)", %{conn: conn} do
+      put_env(:source_url, "https://example.org/fork")
+      html = html_response(get(conn, ~p"/login"), 200)
+
+      assert [_] =
+               html
+               |> LazyHTML.from_document()
+               |> LazyHTML.query(~s(#source-link[href="https://example.org/fork"]))
+               |> Enum.to_list()
+    end
+
     test "opens the board until the PIN is changed", %{conn: conn} do
       conn = login(conn, @pin)
       assert redirected_to(conn) == "/"

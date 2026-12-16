@@ -28,6 +28,13 @@ config :emergency_response, EmergencyResponseWeb.Endpoint,
 # (e.g. on an isolated command post network).
 config :emergency_response, :access_pin, System.get_env("ACCESS_PIN", "")
 
+# Where users find the source code (AGPL-3.0, section 13). Point it to your own
+# repository if you run a changed version.
+case System.get_env("SOURCE_URL", "") do
+  "" -> :ok
+  source_url -> config :emergency_response, :source_url, source_url
+end
+
 if config_env() == :dev do
   # Reload browser tabs when matching files change.
   config :emergency_response, EmergencyResponseWeb.Endpoint,

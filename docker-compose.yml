@@ -8,6 +8,7 @@ services:
       PHX_HOST: ${PHX_HOST:?missing in .env}
       OPENING_CODE: ${OPENING_CODE:?missing in .env}
       TZ: ${TZ:-Europe/Zurich}
+      SOURCE_URL: ${SOURCE_URL:-}
     volumes:
       - boards:/data
 

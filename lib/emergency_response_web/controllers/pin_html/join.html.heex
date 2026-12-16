@@ -1,5 +1,5 @@
 <Layouts.app flash={@flash}>
-  <div class="grid min-h-dvh place-items-center p-6">
+  <div class="grid min-h-dvh grid-rows-[1fr_auto] place-items-center p-6">
     <div class="w-full max-w-sm space-y-4">
       <form
         id="join-board-form"
@@ -63,5 +63,10 @@
         <.icon name="hero-plus" class="size-5" /> {gettext("Open a new board")}
       </.link>
     </div>
+    <p class="text-center text-xs opacity-60">
+      <a href={EmergencyResponse.source_url()} id="source-link" class="hover:underline">
+        {gettext("Source code (AGPL-3.0)")}
+      </a>
+    </p>
   </div>
 </Layouts.app>

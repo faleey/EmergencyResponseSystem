@@ -639,6 +639,16 @@ defmodule EmergencyResponseWeb.BoardLive.SettingsDialog do
             {gettext("Log out this device")}
           </.link>
         </div>
+
+        <a
+          href={EmergencyResponse.source_url()}
+          id="source-link"
+          target="_blank"
+          rel="noopener"
+          class="block pt-2 text-xs opacity-60 hover:underline"
+        >
+          {gettext("Source code (AGPL-3.0)")}
+        </a>
       </div>
     </.modal>
     """
