@@ -133,6 +133,9 @@ defmodule EmergencyResponseWeb.Plugs.RequirePin do
   def disconnect(code, %Account{id: id}), do: broadcast_disconnect(account_socket(code, id))
   def disconnect(code, %DeviceLink{id: id}), do: broadcast_disconnect(device_socket(code, id))
 
+  @doc "Closes the pages opened with the board password of a board without logins."
+  def disconnect_board(code), do: broadcast_disconnect("board:#{code}")
+
   defp broadcast_disconnect(topic),
     do: EmergencyResponseWeb.Endpoint.broadcast(topic, "disconnect", %{})
 

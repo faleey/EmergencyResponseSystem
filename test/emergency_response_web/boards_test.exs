@@ -118,7 +118,7 @@ defmodule EmergencyResponseWeb.BoardsTest do
 
     test "is closed if the operator has not set a code", %{conn: conn} do
       Application.put_env(:emergency_response, :opening_code, "")
-      assert html_response(post(conn, ~p"/open", %{@opening | "opening_code" => ""}), 200)
+      assert redirected_to(post(conn, ~p"/open", %{@opening | "opening_code" => ""})) == "/login"
       assert length(Boards.list()) == 2
     end
   end

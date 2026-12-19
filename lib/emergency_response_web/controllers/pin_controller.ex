@@ -69,6 +69,13 @@ defmodule EmergencyResponseWeb.PinController do
           wrong(conn, params)
       end
     else
+      {:error, :deactivated} ->
+        form(
+          conn,
+          gettext("This board is deactivated. Please contact the operator of the server."),
+          params
+        )
+
       _ ->
         EmergencyResponse.Accounts.Password.no_user_verify()
         wrong(conn, params)

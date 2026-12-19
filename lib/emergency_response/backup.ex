@@ -50,9 +50,12 @@ defmodule EmergencyResponse.Backup do
   error: text or nil}`, and the same for its copy away from the server as
   `offsite_at` and `offsite_error`.
   """
-  def status,
+  def status, do: status(Boards.current())
+
+  @doc "Like `status/0`, for the board `code` (nil: the only board)."
+  def status(code),
     do:
-      Cache.get(status_key(), %{
+      Cache.get({__MODULE__, code}, %{
         at: nil,
         error: nil,
         offsite_at: nil,

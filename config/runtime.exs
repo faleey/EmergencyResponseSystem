@@ -64,14 +64,29 @@ if config_env() == :prod do
         raise "environment variable PHX_HOST is missing, e.g. board.example.com"
       end
 
+      # Who opens boards: the operator at /operator (OPERATOR_PASSWORD), and with an
+      # OPENING_CODE also the fire brigades themselves at /open.
       opening_code = System.get_env("OPENING_CODE", "")
+      operator_password = System.get_env("OPERATOR_PASSWORD", "")
 
-      if String.length(opening_code) < 10 do
-        raise """
-        With PUBLIC_SCHEME=https this is on the internet and needs an OPENING_CODE of at
-        least 10 characters, which is asked for when somebody opens a new board. For a
-        command post network without HTTPS set PUBLIC_SCHEME=http.
-        """
+      cond do
+        opening_code == "" and operator_password == "" ->
+          raise """
+          With PUBLIC_SCHEME=https this is on the internet with a board for every fire
+          brigade, and needs an OPERATOR_PASSWORD of at least 12 characters for the
+          overview of all boards at /operator, where boards are opened. With an
+          OPENING_CODE of at least 10 characters the fire brigades can also open boards
+          themselves. For a command post network without HTTPS set PUBLIC_SCHEME=http.
+          """
+
+        opening_code != "" and String.length(opening_code) < 10 ->
+          raise "OPENING_CODE needs at least 10 characters, or leave it empty."
+
+        operator_password != "" and String.length(operator_password) < 12 ->
+          raise "OPERATOR_PASSWORD needs at least 12 characters, or leave it empty."
+
+        true ->
+          :ok
       end
 
       dir =
@@ -80,6 +95,7 @@ if config_env() == :prod do
 
       config :emergency_response,
         opening_code: opening_code,
+        operator_password: operator_password,
         boards_dir: Path.join(dir, "boards")
 
       dir

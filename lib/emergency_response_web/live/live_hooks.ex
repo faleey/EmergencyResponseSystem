@@ -51,6 +51,16 @@ defmodule EmergencyResponseWeb.LiveHooks do
     end
   end
 
+  # The overview of all boards: only the server's operator.
+  def on_mount(:operator, _params, session, socket) do
+    locale = session["locale"] || "de"
+    Gettext.put_locale(EmergencyResponseWeb.Gettext, locale)
+
+    if EmergencyResponseWeb.Operator.logged_in?(session),
+      do: {:cont, assign(socket, locale: locale, tz_offset: tz_offset(connect_params(socket)))},
+      else: {:halt, redirect(socket, to: "/operator/login")}
+  end
+
   defp let_in(session, socket, allowed) do
     locale = session["locale"] || "de"
     Gettext.put_locale(EmergencyResponseWeb.Gettext, locale)

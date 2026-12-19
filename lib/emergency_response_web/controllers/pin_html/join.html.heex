@@ -72,6 +72,7 @@
         </p>
       </form>
       <.link
+        :if={EmergencyResponseWeb.OpenController.self_service?()}
         href={~p"/open"}
         id="open-board-link"
         class="flex items-center justify-center gap-2 rounded-2xl border border-base-300 bg-base-100 px-4 py-3.5 font-semibold transition hover:border-red-600"

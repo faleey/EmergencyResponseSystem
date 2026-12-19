@@ -32,6 +32,11 @@ defmodule EmergencyResponseWeb.Router do
     plug EmergencyResponseWeb.Plugs.RequirePin, allow: [:setup]
   end
 
+  # ... and the server's operator, see EmergencyResponseWeb.Operator.
+  pipeline :operator do
+    plug EmergencyResponseWeb.Plugs.RequireOperator
+  end
+
   # Docker's health check, see HealthController.
   scope "/", EmergencyResponseWeb do
     get "/health", HealthController, :show, log: false
@@ -50,6 +55,22 @@ defmodule EmergencyResponseWeb.Router do
     # Opened by scanning a firehouse's QR code; deliberately without PIN.
     live_session :join, on_mount: {EmergencyResponseWeb.LiveHooks, :public} do
       live "/join/:token", JoinLive, :show
+    end
+  end
+
+  scope "/operator", EmergencyResponseWeb do
+    pipe_through :browser
+
+    get "/login", OperatorController, :new
+    post "/login", OperatorController, :create
+    delete "/logout", OperatorController, :delete
+  end
+
+  scope "/operator", EmergencyResponseWeb do
+    pipe_through [:browser, :operator]
+
+    live_session :operator, on_mount: {EmergencyResponseWeb.LiveHooks, :operator} do
+      live "/", OperatorLive, :index
     end
   end
 

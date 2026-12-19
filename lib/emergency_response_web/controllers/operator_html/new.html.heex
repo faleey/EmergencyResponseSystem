@@ -1,0 +1,35 @@
+<Layouts.app flash={@flash}>
+  <div class="grid min-h-dvh place-items-center p-6">
+    <form
+      id="operator-login"
+      action={~p"/operator/login"}
+      method="post"
+      class="w-full max-w-sm space-y-5 rounded-2xl border border-base-300 bg-base-100 p-8 shadow-xl"
+    >
+      <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
+      <div class="flex items-center gap-3">
+        <div class="grid size-11 place-items-center rounded-xl bg-base-content text-base-100">
+          <.icon name="hero-server-stack" class="size-6" />
+        </div>
+        <div>
+          <h1 class="text-lg font-bold">{gettext("Server operator")}</h1>
+          <p class="text-sm opacity-70">{gettext("All boards of this server")}</p>
+        </div>
+      </div>
+      <label class="block space-y-1">
+        <span class="text-sm font-semibold">{gettext("Operator password")}</span>
+        <input
+          id="operator-password"
+          type="password"
+          name="password"
+          required
+          autofocus
+          autocomplete="current-password"
+          class="w-full rounded-lg border border-base-300 bg-base-200 px-4 py-3 text-lg focus:outline-none focus:ring-2 focus:ring-red-600"
+        />
+      </label>
+      <p :if={@error} id="operator-error" class="text-sm font-medium text-red-600">{@error}</p>
+      <.button type="submit" variant="large">{gettext("Log in")}</.button>
+    </form>
+  </div>
+</Layouts.app>
