@@ -23,6 +23,6 @@ defmodule EmergencyResponse do
         "https://github.com/faleey/EmergencyResponseSystem"
       )
 
-  @doc "The running version, as in mix.exs, e.g. \"1.0.1\"."
+  @doc "The running version, as in mix.exs, e.g. \"2.0.0\"."
   def version, do: Application.spec(:emergency_response, :vsn) |> to_string()
 end

@@ -4,7 +4,7 @@ services:
   app:
     # Published by .github/workflows/image.yml. For a changed version, replace this
     # line by `build: .`, see "Run a changed version" in README.md.
-    image: ${IMAGE:-ghcr.io/faleey/emergencyresponsesystem:1}
+    image: ${IMAGE:-ghcr.io/faleey/emergencyresponsesystem:2}
     restart: unless-stopped
     environment:
       PHX_HOST: ${PHX_HOST:?missing in .env}

@@ -3,7 +3,29 @@
 What changed for the people who run the board. Upgrading never needs more than the steps in
 the release notes; the database is brought up to date when the board starts.
 
-## Unreleased
+## 2.0.0 – 2026-12-19
+
+A new major version, because personal logins replace the shared board password. Servers
+that pull the image tag `1` stay on 1.0.1 until they update as follows.
+
+**Upgrading from 1.x**
+
+1. On a server on the internet: set `OPERATOR_PASSWORD` (at least 12 characters) in
+   `.env`. Without it and without an `OPENING_CODE` the board does not start.
+2. `git pull` (the compose files now use the image tag `2`), then `docker compose pull`
+   and `docker compose up -d`, at a quiet hour. Each board's state before the update is
+   kept as `update-<time>.db` in its folder `backups`.
+3. Each fire brigade's admin logs in once with the old board password and an empty
+   username, and creates their own login at `/accounts`. From then on the board password
+   no longer works: create logins for the command post, and device links for big screens
+   and printouts. Crews' phones keep checking in by QR code as before.
+4. Optional: `OFFSITE_` settings for copies away from the server, `ALERT_WEBHOOK_URL`,
+   `ARCHIVE_KEEP_DAYS`, and a standby laptop per command post (`STANDBY_URL`,
+   `STANDBY_KEY`).
+
+A laptop with `ACCESS_PIN` in the command post's own network works as before.
+
+**Changes**
 
 - Encrypted copies of every board can go to S3-compatible object storage away from the
   server (`OFFSITE_` settings), with daily copies, and a command that brings all boards

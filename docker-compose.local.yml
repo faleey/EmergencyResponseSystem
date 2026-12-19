@@ -7,7 +7,7 @@
 # localhost: the check-in QR codes use the address the board was opened with.
 services:
   board:
-    image: ${IMAGE:-ghcr.io/faleey/emergencyresponsesystem:1}
+    image: ${IMAGE:-ghcr.io/faleey/emergencyresponsesystem:2}
     restart: unless-stopped
     ports:
       - "4000:4000"

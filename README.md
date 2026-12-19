@@ -222,7 +222,7 @@ docker compose logs app
 ```
 
 The image comes ready-made from the GitHub Container Registry
-(`ghcr.io/faleey/emergencyresponsesystem`). Its tag `1` always has the newest 1.x release.
+(`ghcr.io/faleey/emergencyresponsesystem`). Its tag `2` always has the newest 2.x release.
 To update:
 
 ```sh
@@ -237,7 +237,9 @@ Caddy gets the HTTPS certificate by itself. An update restarts all boards, which
 few seconds; pages reconnect by themselves. Prefer a quiet hour. If the new version
 changes the database, each board's state before the change is kept in its folder
 `backups` as `update-<time>.db`. To stay on one release, set e.g.
-`IMAGE=ghcr.io/faleey/emergencyresponsesystem:1.0.1` in `.env`.
+`IMAGE=ghcr.io/faleey/emergencyresponsesystem:2.0.0` in `.env`. A new major version
+(e.g. from 1.x to 2.0) has steps of its own in [CHANGELOG.md](CHANGELOG.md): read them
+before the update.
 
 ### Run a changed version
 
