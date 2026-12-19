@@ -19,7 +19,7 @@ defmodule EmergencyResponse.Boards do
   """
   require Logger
 
-  alias EmergencyResponse.{Backup, Repo}
+  alias EmergencyResponse.{Backup, Cache, Repo}
   alias EmergencyResponse.Boards.Board
   alias Exqlite.Sqlite3
 
@@ -102,7 +102,7 @@ defmodule EmergencyResponse.Boards do
 
     with {:ok, pid} <- Repo.start_link(opts) do
       Ecto.Migrator.run(Repo, migrations(), :up, all: true, dynamic_repo: pid, log: false)
-      :persistent_term.put({__MODULE__, code}, pid)
+      Cache.put({__MODULE__, code}, pid)
       {:ok, pid}
     end
   end
@@ -166,7 +166,7 @@ defmodule EmergencyResponse.Boards do
   end
 
   defp running_repo(code) do
-    pid = :persistent_term.get({__MODULE__, code}, nil)
+    pid = Cache.get({__MODULE__, code})
     if pid && Process.alive?(pid), do: pid
   end
 

@@ -24,7 +24,7 @@ defmodule EmergencyResponse.Backup do
 
   require Logger
 
-  alias EmergencyResponse.{Alerts, Boards, Offsite, Repo}
+  alias EmergencyResponse.{Alerts, Boards, Cache, Offsite, Repo}
   alias Exqlite.Sqlite3
 
   # One day at the default interval.
@@ -52,7 +52,7 @@ defmodule EmergencyResponse.Backup do
   """
   def status,
     do:
-      :persistent_term.get(status_key(), %{
+      Cache.get(status_key(), %{
         at: nil,
         error: nil,
         offsite_at: nil,
@@ -260,7 +260,7 @@ defmodule EmergencyResponse.Backup do
   defp config, do: Application.get_env(:emergency_response, __MODULE__, [])
 
   defp status_key, do: {__MODULE__, Boards.current()}
-  defp put_status(status), do: :persistent_term.put(status_key(), status)
+  defp put_status(status), do: Cache.put(status_key(), status)
   defp now, do: DateTime.utc_now(:second)
 
   defp board_label do

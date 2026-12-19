@@ -340,9 +340,31 @@ defmodule EmergencyResponseWeb.BoardLive do
       now: DateTime.utc_now()
     )
     |> stream(:incidents, incidents, reset: true)
-    |> stream(:journal, snapshot.journal, reset: true)
+    |> stream_journal(snapshot.journal)
     |> then(&push_event(&1, "map:data", map_payload(&1.assigns)))
   end
+
+  # Journal entries are only added (or all deleted by "Reset board"), so only the new
+  # ones are sent: with a full journal, sending all of them after every change was most
+  # of the work and the data of a board page.
+  defp stream_journal(socket, entries) do
+    shown = socket.assigns[:journal_newest_id]
+
+    if shown != nil and Enum.any?(entries, &(&1.id == shown)) do
+      new = Enum.take_while(entries, &(&1.id > shown))
+
+      socket
+      |> stream(:journal, Enum.reverse(new), at: 0, limit: length(entries))
+      |> assign(journal_newest_id: newest_id(entries))
+    else
+      socket
+      |> stream(:journal, entries, reset: true)
+      |> assign(journal_newest_id: newest_id(entries))
+    end
+  end
+
+  defp newest_id([%{id: id} | _]), do: id
+  defp newest_id([]), do: nil
 
   defp map_payload(assigns) do
     %{

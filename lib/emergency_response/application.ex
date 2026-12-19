@@ -11,6 +11,7 @@ defmodule EmergencyResponse.Application do
       [
         EmergencyResponseWeb.Telemetry,
         {Phoenix.PubSub, name: EmergencyResponse.PubSub},
+        EmergencyResponse.Cache,
         EmergencyResponse.Operations.Snapshot,
         EmergencyResponse.Alerts
       ] ++

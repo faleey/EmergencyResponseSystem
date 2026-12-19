@@ -6,19 +6,20 @@ defmodule EmergencyResponse.Operations.IncidentTypes do
   """
   import Ecto.Query
 
+  alias EmergencyResponse.Cache
   alias EmergencyResponse.Operations.IncidentType
   alias EmergencyResponse.Repo
 
   @doc "All types including hidden ones, in display order."
   def all do
-    if cache?(), do: :persistent_term.get(cache_key(), nil) || refresh(), else: load()
+    if cache?(), do: Cache.get(cache_key()) || refresh(), else: load()
   end
 
   def get(key), do: Enum.find(all(), &(&1.key == key))
 
   def refresh do
     types = load()
-    if cache?(), do: :persistent_term.put(cache_key(), types)
+    if cache?(), do: Cache.put(cache_key(), types)
     types
   end
 

@@ -15,6 +15,11 @@ the release notes; the database is brought up to date when the board starts.
 - Before a new version changes a board's database, its state is kept as
   `update-<time>.db` in the backup folder. `Boards.print_recent/1` lists the boards
   changed lately, to pick a quiet time for an update.
+- Less work for a server with many busy boards: a board page receives only the new
+  journal entries instead of the whole journal after every change, a crew's phone loads
+  its data once for changes that arrive together and with fewer queries, and the backup
+  status no longer makes every process of the server collect garbage. A load test for a
+  whole canton is in `test/load/` (see CONTRIBUTING.md).
 - With many devices open, a change needs far less work on the server: the board is loaded
   once and sent to all boards, big screens and printouts, instead of each of them loading
   it.

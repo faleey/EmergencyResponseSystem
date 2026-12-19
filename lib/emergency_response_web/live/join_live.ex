@@ -42,14 +42,27 @@ defmodule EmergencyResponseWeb.JoinLive do
   end
 
   @impl true
+  # Changes that are already waiting are loaded together with this one: in a storm a
+  # phone would otherwise load its person once for every change of the whole board.
   def handle_info({Operations, {:changed, meta}}, socket) do
+    socket =
+      [meta | waiting_changes()]
+      |> Enum.reduce(socket, &signal_message(&2, &1))
+
     {:noreply,
      socket
      |> assign(station: station(socket.assigns.token))
      |> reload_phone()
      |> load_settings()
-     |> load_feedback()
-     |> signal_message(meta)}
+     |> load_feedback()}
+  end
+
+  defp waiting_changes do
+    receive do
+      {Operations, {:changed, meta}} -> [meta | waiting_changes()]
+    after
+      0 -> []
+    end
   end
 
   defp station(token),

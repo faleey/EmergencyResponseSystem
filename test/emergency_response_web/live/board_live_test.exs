@@ -77,6 +77,29 @@ defmodule EmergencyResponseWeb.BoardLiveTest do
     assert render(view) =~ "Sandsäcke beim Magazin bereit"
   end
 
+  test "the journal shows new entries on top, and is empty after a reset", %{conn: conn} do
+    {:ok, first} = Operations.add_note(%{"note" => "Erste"}, "EL")
+    {:ok, view, _html} = live(conn, ~p"/")
+
+    entries = fn ->
+      view
+      |> render()
+      |> LazyHTML.from_fragment()
+      |> LazyHTML.query("#journal > li[id^=journal-]:not(#journal-empty)")
+      |> LazyHTML.attribute("id")
+    end
+
+    {:ok, second} = Operations.add_note(%{"note" => "Zweite"}, "Andere")
+    {:ok, third} = Operations.add_note(%{"note" => "Dritte"}, "Andere")
+
+    ids = entries.()
+    assert Enum.take(ids, 3) == Enum.map([third, second, first], &"journal-#{&1.id}")
+    assert ids == Enum.uniq(ids)
+
+    {:ok, :reset} = Operations.reset_event("EL")
+    refute "journal-#{third.id}" in entries.()
+  end
+
   test "updates live when another device changes something", %{conn: conn} do
     {:ok, view, _html} = live(conn, ~p"/")
 
