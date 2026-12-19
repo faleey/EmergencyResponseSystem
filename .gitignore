@@ -40,6 +40,7 @@ npm-debug.log
 *.db-*
 *.db.partial
 /backups/
+/standby/
 
 # Generated key, kept next to the database
 .emergency_response_secret

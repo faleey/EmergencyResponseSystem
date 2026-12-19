@@ -22,6 +22,10 @@ services:
       # Backups go to data/backups. For a USB stick, also mount it, e.g.
       # - /Volumes/USB/einsatzlage:/backup (macOS) or - E:\einsatzlage:/backup (Windows)
       # under volumes, and set BACKUP_DIR: /backup here.
+      # Standby for a board on a server: the two lines its admin gets under "Logins and
+      # device links" → "Laptop standby", put into a file .env next to this one.
+      STANDBY_URL: ${STANDBY_URL:-}
+      STANDBY_KEY: ${STANDBY_KEY:-}
       # Days archives are kept, e.g. 3650. Empty = for good.
       ARCHIVE_KEEP_DAYS: ${ARCHIVE_KEEP_DAYS:-}
       SOURCE_URL: ${SOURCE_URL:-}

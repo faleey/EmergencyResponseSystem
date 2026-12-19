@@ -250,15 +250,20 @@ defmodule EmergencyResponse.Accounts do
 
   def change_device_link(attrs \\ %{}), do: DeviceLink.changeset(%DeviceLink{}, attrs)
 
-  @doc "Creates a device link: `{:ok, link, token}`. The token is not kept, only its hash."
-  def create_device_link(attrs, actor) do
+  @doc """
+  Creates a device link of the `kind` (see `DeviceLink`): `{:ok, link, token}`. The token
+  is not kept, only its hash.
+  """
+  def create_device_link(attrs, actor, kind \\ "display") when kind in ["display", "standby"] do
     token = Password.token()
-    changeset = DeviceLink.changeset(%DeviceLink{token_hash: Password.token_hash(token)}, attrs)
+
+    changeset =
+      DeviceLink.changeset(%DeviceLink{token_hash: Password.token_hash(token), kind: kind}, attrs)
 
     result =
       Repo.transact(fn ->
         with {:ok, link} <- Repo.insert(changeset) do
-          journal("device_link_created", %{"name" => link.name}, actor)
+          journal(journal_event(link, "created"), %{"name" => link.name}, actor)
           {:ok, link}
         end
       end)
@@ -267,10 +272,13 @@ defmodule EmergencyResponse.Accounts do
     with {:ok, link} <- result, do: {:ok, link, token}
   end
 
-  def get_device_link_by_token(token) when is_binary(token),
-    do: Repo.get_by(DeviceLink, token_hash: Password.token_hash(token))
+  @doc "The link of the `kind` with this token, or nil."
+  def get_device_link_by_token(token, kind \\ "display")
 
-  def get_device_link_by_token(_), do: nil
+  def get_device_link_by_token(token, kind) when is_binary(token),
+    do: Repo.get_by(DeviceLink, token_hash: Password.token_hash(token), kind: kind)
+
+  def get_device_link_by_token(_, _), do: nil
 
   def touch_device_link(%DeviceLink{} = link) do
     link
@@ -281,11 +289,14 @@ defmodule EmergencyResponse.Accounts do
   def delete_device_link(%DeviceLink{} = link, actor) do
     Repo.transact(fn ->
       Repo.delete!(link)
-      journal("device_link_deleted", %{"name" => link.name}, actor)
+      journal(journal_event(link, "deleted"), %{"name" => link.name}, actor)
       {:ok, link}
     end)
     |> broadcast(actor)
   end
+
+  defp journal_event(%DeviceLink{kind: "standby"}, what), do: "standby_key_" <> what
+  defp journal_event(%DeviceLink{}, what), do: "device_link_" <> what
 
   defp stringify(attrs), do: Map.new(attrs, fn {key, value} -> {to_string(key), value} end)
 end

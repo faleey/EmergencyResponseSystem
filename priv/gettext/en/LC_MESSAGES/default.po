@@ -2653,3 +2653,133 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "Type the board's code to delete it."
 msgstr ""
+
+#: lib/emergency_response_web/live/accounts_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "A laptop in the command post with this key fetches a copy of the board every few minutes. If the server cannot be reached, it takes over the latest state with one click, in its settings. Withdraw the key if the laptop is lost."
+msgstr ""
+
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "Copy of %{board} from the server, fetched %{time}."
+msgstr ""
+
+#: lib/emergency_response_web/live/accounts_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Create key"
+msgstr ""
+
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "Fetch now"
+msgstr ""
+
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "If the server cannot be reached any more: take over its state here. The laptop's own state is archived first. Then everybody in the command post opens the laptop's address."
+msgstr ""
+
+#: lib/emergency_response_web/live/accounts_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Laptop standby"
+msgstr ""
+
+#: lib/emergency_response_web/live/accounts_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Laptop, e.g. laptop command post"
+msgstr ""
+
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "Last attempt failed: %{reason}"
+msgstr ""
+
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "No copy from the server yet."
+msgstr ""
+
+#: lib/emergency_response_web/live/accounts_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "No standby keys."
+msgstr ""
+
+#: lib/emergency_response_web/live/board_live/settings_dialog.ex
+#, elixir-autogen, elixir-format
+msgid "Nothing was replaced because the archive could not be written: %{reason}"
+msgstr ""
+
+#: lib/emergency_response_web/live/accounts_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Put these two lines into the file .env next to docker-compose.local.yml on the laptop, and restart it there. It is shown only this once."
+msgstr ""
+
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "Replace everything on this laptop by the server's state of %{time}? Use only the laptop afterwards."
+msgstr ""
+
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "Standby for the server"
+msgstr ""
+
+#: lib/emergency_response_web/live/accounts_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Standby key %{name}"
+msgstr ""
+
+#: lib/emergency_response_web/labels.ex
+#, elixir-autogen, elixir-format
+msgid "Standby key %{name} created"
+msgstr ""
+
+#: lib/emergency_response_web/labels.ex
+#, elixir-autogen, elixir-format
+msgid "Standby key %{name} withdrawn"
+msgstr ""
+
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "Take over the server's state"
+msgstr ""
+
+#: lib/emergency_response_web/live/board_live/settings_dialog.ex
+#, elixir-autogen, elixir-format
+msgid "The laptop now has the server's state of %{time}. Add what happened since from the printout."
+msgstr ""
+
+#: lib/emergency_response_web/live/board_live/settings_dialog.ex
+#, elixir-autogen, elixir-format
+msgid "The server runs another version than this laptop: update the laptop, or switch over with a downloaded copy."
+msgstr ""
+
+#: lib/emergency_response_web/live/board_live/settings_dialog.ex
+#, elixir-autogen, elixir-format
+msgid "The server's copy is up to date."
+msgstr ""
+
+#: lib/emergency_response_web/live/board_live/settings_dialog.ex
+#, elixir-autogen, elixir-format
+msgid "There is no copy from the server yet."
+msgstr ""
+
+#: lib/emergency_response_web/labels.ex
+#, elixir-autogen, elixir-format
+msgid "Took over the server's state of %{time}"
+msgstr ""
+
+#: lib/emergency_response_web/live/accounts_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Withdraw the key of %{name}?"
+msgstr ""
+
+#: lib/emergency_response_web/live/accounts_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "last copy fetched %{time}"
+msgstr ""
+
+#: lib/emergency_response_web/live/accounts_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "no copy fetched yet"
+msgstr ""

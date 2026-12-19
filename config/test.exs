@@ -17,6 +17,9 @@ config :emergency_response, :cache_incident_types, false
 config :emergency_response, EmergencyResponse.Offsite,
   req_options: [plug: {Req.Test, EmergencyResponse.Offsite}, retry: false]
 
+config :emergency_response, EmergencyResponse.Standby,
+  req_options: [plug: {Req.Test, EmergencyResponse.Standby}]
+
 # We don't run a server during test. If one is required,
 # you can enable the server option below.
 config :emergency_response, EmergencyResponseWeb.Endpoint,

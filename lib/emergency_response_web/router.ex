@@ -40,6 +40,8 @@ defmodule EmergencyResponseWeb.Router do
   # Docker's health check, see HealthController.
   scope "/", EmergencyResponseWeb do
     get "/health", HealthController, :show, log: false
+    # The standby laptop's copy, with a standby key in the header, see SyncController.
+    get "/sync/latest.db", SyncController, :latest
   end
 
   scope "/", EmergencyResponseWeb do

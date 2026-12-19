@@ -138,4 +138,45 @@ defmodule EmergencyResponseWeb.SettingsDialogTest do
       assert has_element?(view, "#flash-error")
     end
   end
+
+  @tag :tmp_dir
+  test "a standby laptop fetches the server's copy and takes it over", ctx do
+    {:ok, view, _} = live(ctx.conn, ~p"/settings")
+    refute has_element?(view, "#standby-status")
+
+    before = Application.get_env(:emergency_response, EmergencyResponse.Standby)
+    on_exit(fn -> Application.put_env(:emergency_response, EmergencyResponse.Standby, before) end)
+
+    Application.put_env(:emergency_response, EmergencyResponse.Standby,
+      url: "https://board.example.com",
+      key: "123456-key",
+      req_options: [plug: {Req.Test, EmergencyResponse.Standby}]
+    )
+
+    # The server's copy: the same version, without the laptop's incidents.
+    {:ok, copy} =
+      Backup.write(EmergencyResponse.Repo.config()[:database], ctx.tmp_dir, "server")
+
+    Req.Test.stub(EmergencyResponse.Standby, fn conn ->
+      conn
+      |> Plug.Conn.put_resp_header("x-board-name", "Feuerwehr%20Nord")
+      |> Plug.Conn.send_resp(200, File.read!(copy))
+    end)
+
+    pid = start_supervised!(EmergencyResponse.Standby)
+    Req.Test.allow(EmergencyResponse.Standby, self(), pid)
+    on_exit(fn -> File.rm_rf(Path.dirname(EmergencyResponse.Standby.copy_path())) end)
+    EmergencyResponse.Cache.delete({EmergencyResponse.Standby, :status})
+
+    {:ok, view, _} = live(ctx.conn, ~p"/settings")
+    assert has_element?(view, "#standby-status")
+    refute has_element?(view, "#take-over")
+
+    view |> element("#fetch-standby") |> render_click()
+    assert view |> element("#standby-status") |> render() =~ "Feuerwehr Nord"
+
+    view |> element("#take-over") |> render_click()
+    assert_redirect(view, ~p"/")
+    assert Operations.list_incidents(:all) == []
+  end
 end

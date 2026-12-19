@@ -339,6 +339,15 @@ defmodule EmergencyResponseWeb.Labels do
       "device_link_deleted" ->
         gettext("Device link %{name} withdrawn", name: p["name"])
 
+      "standby_key_created" ->
+        gettext("Standby key %{name} created", name: p["name"])
+
+      "standby_key_deleted" ->
+        gettext("Standby key %{name} withdrawn", name: p["name"])
+
+      "standby_taken_over" ->
+        gettext("Took over the server's state of %{time}", time: p["time"])
+
       other ->
         other
     end

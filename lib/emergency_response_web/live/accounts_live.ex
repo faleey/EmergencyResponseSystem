@@ -1,7 +1,8 @@
 defmodule EmergencyResponseWeb.AccountsLive do
   @moduledoc """
-  For a board's admins: the personal logins of the command post, and the device links
-  of big screens and printouts (`EmergencyResponse.Accounts`).
+  For a board's admins: the personal logins of the command post, the device links of
+  big screens and printouts, and the standby keys of laptops that keep a copy of the
+  board (`EmergencyResponse.Accounts`, `EmergencyResponse.Standby`).
 
   New passwords and links are shown once, right after they were made: they are not kept
   in a readable form. Withdrawing a login or a link closes its open pages at once.
@@ -30,19 +31,24 @@ defmodule EmergencyResponseWeb.AccountsLive do
 
   defp load(socket) do
     accounts = Accounts.list_accounts()
-    devices = Accounts.list_device_links()
+    {standby, devices} = Enum.split_with(Accounts.list_device_links(), &(&1.kind == "standby"))
 
     socket
     |> assign(accounts_count: length(accounts), devices_empty?: devices == [])
     |> stream(:accounts, accounts, reset: true)
     |> stream(:devices, devices, reset: true)
+    |> stream(:standby_keys, standby, reset: true)
   end
 
   defp new_account_form(socket),
     do: assign(socket, account_form: to_form(Accounts.change_account(%Account{})))
 
   defp new_device_form(socket),
-    do: assign(socket, device_form: to_form(Accounts.change_device_link()))
+    do:
+      assign(socket,
+        device_form: to_form(Accounts.change_device_link()),
+        standby_form: to_form(Accounts.change_device_link(), as: :standby)
+      )
 
   ## Logins
 
@@ -134,6 +140,28 @@ defmodule EmergencyResponseWeb.AccountsLive do
 
         {:error, changeset} ->
           assign(socket, device_form: to_form(changeset))
+      end
+    end)
+  end
+
+  def handle_event("create_standby", %{"standby" => params}, socket) do
+    as_admin(socket, fn admin ->
+      case Accounts.create_device_link(params, admin.name, "standby") do
+        {:ok, link, token} ->
+          socket
+          |> assign(
+            revealed: %{
+              kind: :standby,
+              name: link.name,
+              url: url(~p"/"),
+              value: socket.assigns.board.code <> "-" <> token
+            }
+          )
+          |> new_device_form()
+          |> load()
+
+        {:error, changeset} ->
+          assign(socket, standby_form: to_form(changeset, as: :standby))
       end
     end)
   end

@@ -229,6 +229,16 @@ if config_env() != :test do
        end)
 end
 
+# A laptop in the command post that keeps the copy of a board on a server, to take
+# over if the server cannot be reached (see EmergencyResponse.Standby). The key is
+# created by the board's admin under "Logins and device links".
+if config_env() != :test do
+  config :emergency_response, EmergencyResponse.Standby,
+    url: System.get_env("STANDBY_URL", ""),
+    key: System.get_env("STANDBY_KEY", ""),
+    interval_minutes: String.to_integer(System.get_env("STANDBY_INTERVAL_MINUTES", "5"))
+end
+
 # Alerts for the operator (EmergencyResponse.Alerts) and the free disk space /health
 # asks for.
 if config_env() != :test do

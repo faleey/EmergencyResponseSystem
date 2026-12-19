@@ -80,10 +80,10 @@ defmodule EmergencyResponseWeb.Plugs.RequirePin do
 
   defp board_access(board, %{"device" => id} = session) do
     case Accounts.get_device_link(id) do
-      %DeviceLink{} = link ->
+      %DeviceLink{kind: "display"} = link ->
         if valid_key?(session, device_secret(board, link)), do: {:device, link}, else: :none
 
-      nil ->
+      _ ->
         :none
     end
   end

@@ -253,6 +253,50 @@
       )}
     </p>
 
+    <%= if @standby do %>
+      <h3 class="pt-2 font-bold">{gettext("Standby for the server")}</h3>
+      <p id="standby-status" class="break-words">
+        <%= if @standby.at do %>
+          <span class="opacity-70">
+            {gettext("Copy of %{board} from the server, fetched %{time}.",
+              board: @standby.board,
+              time: Labels.date_time(@standby.at, @tz_offset)
+            )}
+          </span>
+        <% else %>
+          <span class="opacity-70">{gettext("No copy from the server yet.")}</span>
+        <% end %>
+        <span :if={@standby.error} id="standby-error" class="block font-semibold text-red-600">
+          {gettext("Last attempt failed: %{reason}", reason: @standby.error)}
+        </span>
+      </p>
+      <p class="opacity-70">
+        {gettext(
+          "If the server cannot be reached any more: take over its state here. The laptop's own state is archived first. Then everybody in the command post opens the laptop's address."
+        )}
+      </p>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" id="fetch-standby" phx-click="fetch_standby" class="ers-btn-outline">
+          <.icon name="hero-arrow-path-micro" class="size-4" /> {gettext("Fetch now")}
+        </button>
+        <button
+          :if={@standby.at}
+          type="button"
+          id="take-over"
+          phx-click="take_over_standby"
+          data-confirm={
+            gettext(
+              "Replace everything on this laptop by the server's state of %{time}? Use only the laptop afterwards.",
+              time: Labels.date_time(@standby.at, @tz_offset)
+            )
+          }
+          class="rounded-lg border border-red-600 px-3 py-1.5 font-semibold text-red-600 transition hover:bg-red-600 hover:text-white"
+        >
+          {gettext("Take over the server's state")}
+        </button>
+      </div>
+    <% end %>
+
     <h3 class="pt-2 font-bold text-red-600">{gettext("End event")}</h3>
     <p class="opacity-70">
       {gettext(

@@ -73,6 +73,28 @@ Nur wenn die Einsatzlage auf einem Server im Internet läuft und der KP ihn nich
 erreicht, auch nicht über ein Handy als Hotspot. Der Laptop übernimmt die Lage aus einer
 Kopie; was seither geschah, wird aus dem Ausdruck nachgetragen.
 
+### Mit dem Laptop in Bereitschaft (empfohlen)
+
+**Vorher, einmal:** Ein Board-Admin erstellt auf dem Server unter «Logins und
+Gerätelinks» → «Laptop in Bereitschaft» einen Schlüssel. Die zwei angezeigten Zeilen
+kommen auf dem Laptop in die Datei `.env` neben `docker-compose.local.yml` (siehe README,
+«Standby for a board on the server»), dann die Einsatzlage dort neu starten. Solange
+Laptop und Internet laufen, holt er alle 5 Minuten eine Kopie; seine Einstellungen zeigen,
+wann zuletzt. Den Laptop während eines Ereignisses eingeschaltet im KP lassen.
+
+**Der Wechsel:**
+
+1. Auf dem Laptop die Einsatzlage öffnen (Adresse des Laptops, z. B.
+   `http://192.168.1.10:4000`), Einstellungen → **«Stand des Servers übernehmen»**. Der
+   bisherige Stand des Laptops wird vorher archiviert.
+2. Nachtragen, was seit der Kopie geschah (ihre Zeit steht im Journal), wie unten in
+   Schritt 6. Dann gilt, was unter «Danach gilt» steht.
+
+Lehnt der Laptop ab, weil auf dem Server eine andere Version läuft, gilt der Weg mit der
+heruntergeladenen Kopie.
+
+### Mit einer heruntergeladenen Kopie
+
 **Vorher, solange das Internet geht:** Bei jedem «Lage drucken» auch Einstellungen →
 **«Kopie herunterladen»** und die Datei auf dem Laptop speichern. Ist das Internet weg,
 lässt sich keine Kopie mehr holen. Die Kopie enthält die ganze Lage mit Namen und

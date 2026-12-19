@@ -158,6 +158,22 @@ in the file. To update: `docker compose -f docker-compose.local.yml pull`, then 
 again. On Linux, create `data` beforehand and give it to the board's user:
 `mkdir data && sudo chown 1000 data`.
 
+### Standby for a board on the server
+
+The laptop can stand by for a board on a server on the internet. A board admin creates
+a standby key ("Logins and device links" → "Laptop standby") and gets two lines,
+`STANDBY_URL` and `STANDBY_KEY`. Put them into a file `.env` next to
+`docker-compose.local.yml` and start the laptop again. From then on it fetches a copy of
+the board every 5 minutes (`STANDBY_INTERVAL_MINUTES`) while it is on, without logins,
+through `GET /sync/latest.db` with the key in a header. Its settings show when the
+copy was last fetched.
+
+If the server cannot be reached any more, "Take over the server's state" in the
+laptop's settings archives the laptop's own state and replaces it with the copy, in one
+transaction. The open pages show the new state. Server and laptop must run the same
+version; otherwise the laptop refuses, and a downloaded copy has to do (see
+`docs/de/kommandoposten.md`). Withdraw the key if the laptop is lost.
+
 Without Docker, from the source code with Elixir installed:
 
 ```sh
@@ -176,6 +192,7 @@ PHX_SERVER=true MIX_ENV=prod mix phx.server
 | `DATABASE_PATH` | SQLite file, the whole record. Do not copy it while the board is running, use the backups. |
 | `BACKUP_DIR` | Existing folder for backups, ideally on a USB stick. Default: `backups` next to the database. |
 | `BACKUP_INTERVAL_MINUTES` | Time between backups, default 5. The newest 288 are kept. |
+| `STANDBY_URL`, `STANDBY_KEY` | Standby for a board on a server, see above. `STANDBY_INTERVAL_MINUTES`: time between fetches, default 5. |
 | `ARCHIVE_KEEP_DAYS` | Days archives and copies from before an update are kept. Empty (default): for good. |
 | `SECRET_KEY_BASE` | Optional. By default a key is generated once and kept in `.emergency_response_secret` next to the database, so devices stay logged in after a restart. |
 | `PHX_HOST`, `PUBLIC_SCHEME`, `PUBLIC_PORT` | Address devices use to reach the board. |
