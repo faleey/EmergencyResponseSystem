@@ -1,10 +1,11 @@
 defmodule EmergencyResponse.Operations.Changes do
   @moduledoc """
   What every write has in common, whichever context it belongs to: its line in the
-  journal and the notice to all open pages of the board.
+  journal, the new state for the board's pages (`EmergencyResponse.Operations.Snapshot`)
+  and the notice to all open pages of the board.
   """
   alias EmergencyResponse.{Boards, Operations, Repo}
-  alias EmergencyResponse.Operations.JournalEntry
+  alias EmergencyResponse.Operations.{JournalEntry, Snapshot}
 
   @pubsub EmergencyResponse.PubSub
 
@@ -19,6 +20,8 @@ defmodule EmergencyResponse.Operations.Changes do
   def broadcast(result, actor, extra \\ %{})
 
   def broadcast({:ok, _} = result, actor, extra) do
+    # First, so that the lists are up to date when a page shows a notice about the change.
+    Snapshot.publish()
     meta = Map.put(extra, :actor, actor)
     Phoenix.PubSub.broadcast(@pubsub, topic(), {Operations, {:changed, meta}})
     result

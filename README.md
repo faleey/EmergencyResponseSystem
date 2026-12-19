@@ -120,7 +120,9 @@ For the people at the command post and in the crews, to print:
 
 ## Run (development)
 
-Requires Elixir ≥ 1.17. No database server needed (SQLite).
+Requires Elixir and Erlang in the versions of [`.tool-versions`](.tool-versions), which CI
+and the Docker image use (`asdf install` or `mise install`). No database server needed
+(SQLite).
 
 ```sh
 mix setup            # deps, database, example teams, assets
@@ -317,13 +319,20 @@ custom base map or as overlay.
 - `lib/emergency_response/personnel.ex` – AdF, presence, crews and personal phones
 - `lib/emergency_response/messaging.ex` – messages to crews and their feedback
 - `lib/emergency_response/operations/changes.ex` – journal entry and PubSub notice of every write
+- `lib/emergency_response/operations/snapshot.ex` – the board's state, loaded once per change for
+  all open boards, big screens and printouts
 - `lib/emergency_response/operations/*` – schemas (incident, team, journal entry, settings)
 - `lib/emergency_response/backup.ex` – regular backups and archives of the database
-- `lib/emergency_response/boards.ex` – several separate boards in one installation
+- `lib/emergency_response/boards.ex` – several separate boards in one installation, and
+  `Boards.async/1` and friends for work in other processes
 - `lib/emergency_response_web/plugs/`, `login_limiter.ex` – login and operation behind a proxy
 - `lib/emergency_response/geocoder.ex` – geo.admin.ch / Nominatim search
 - `lib/emergency_response_web/live/board_live.*` – the board LiveView and template
-- `lib/emergency_response_web/live/board_live/*_dialog.ex` – the dialogs on the board with their events
+- `lib/emergency_response_web/live/join_live.*` – the crew's phone after the QR check-in
+- `lib/emergency_response_web/live/presence_live.*` – check-in tablet, AdF list, phone approval
+- `lib/emergency_response_web/live/screen_live.*`, `print_live.*` – big screen and printout
+- `lib/emergency_response_web/live/board_live/*_dialog.ex` – the dialogs on the board with their
+  events; the longer ones keep their markup in `board_live/*_dialog/*.html.heex`
 - `lib/emergency_response_web/live/board_components.ex` – cards, modal, journal items
 - `lib/emergency_response_web/labels.ex` – translated labels, colours, journal texts
 - `assets/js/hooks.js` – Leaflet map, location picker, clock

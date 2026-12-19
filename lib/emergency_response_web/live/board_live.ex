@@ -1,8 +1,9 @@
 defmodule EmergencyResponseWeb.BoardLive do
   @moduledoc """
   The live operations board: teams, incidents, map and journal on one screen.
-  Every change made by anyone is broadcast by `EmergencyResponse.Operations`
-  and reloaded here, so all connected devices show the same picture.
+  After every change made by anyone, the board's new state arrives as an
+  `EmergencyResponse.Operations.Snapshot`, so all connected devices show the same
+  picture without each of them loading it.
 
   The dialogs live in `EmergencyResponseWeb.BoardLive.*Dialog`. Each one opens
   itself (`open/3`), follows changes by others (`refresh/1`), handles its own
@@ -13,15 +14,17 @@ defmodule EmergencyResponseWeb.BoardLive do
   import EmergencyResponseWeb.BoardComponents
   import EmergencyResponseWeb.BoardLive.Helpers
 
-  alias EmergencyResponse.{Backup, Boards, Messaging, Operations, Personnel}
-  alias EmergencyResponse.Operations.Incident
+  alias EmergencyResponse.{Backup, Boards, Messaging, Operations}
+  alias EmergencyResponse.Operations.{Incident, Snapshot}
   alias EmergencyResponseWeb.{BoardData, Labels, LiveHooks, MapConfig}
 
   alias EmergencyResponseWeb.BoardLive.{
     IncidentDialog,
     MessageDialog,
     SettingsDialog,
-    TeamDialog
+    StationDialog,
+    TeamDialog,
+    TypeDialog
   }
 
   @filters ~w(active done all)
@@ -30,7 +33,9 @@ defmodule EmergencyResponseWeb.BoardLive do
   @incident_events ~w(validate_incident save_incident delete_incident geocode pick_location clear_location toggle_more)
   @team_events ~w(validate_team save_team delete_team toggle_crew choose_leader recover_crew save_crew)
   @message_events ~w(send_message end_announcement)
-  @settings_events ~w(validate_station save_station delete_station clear_station_location validate_type save_type validate_settings save_settings use_map_view reset_event)
+  @station_events ~w(validate_station save_station delete_station clear_station_location)
+  @type_events ~w(validate_type save_type)
+  @settings_events ~w(validate_settings save_settings use_map_view reset_event)
 
   ## Lifecycle
 
@@ -40,6 +45,7 @@ defmodule EmergencyResponseWeb.BoardLive do
 
     if connected?(socket) do
       Operations.subscribe()
+      Snapshot.subscribe()
       :timer.send_interval(30_000, :tick)
     end
 
@@ -74,7 +80,7 @@ defmodule EmergencyResponseWeb.BoardLive do
         message_form_no: 0,
         note_form: to_form(Operations.change_note())
       )
-      |> load_board()
+      |> display(Snapshot.load())
 
     {:ok, socket}
   end
@@ -96,7 +102,9 @@ defmodule EmergencyResponseWeb.BoardLive do
   defp dialog(action) when action in [:messages, :member_messages, :announcements],
     do: MessageDialog
 
-  defp dialog(_settings), do: SettingsDialog
+  defp dialog(action) when action in [:new_station, :edit_station], do: StationDialog
+  defp dialog(action) when action in [:new_type, :edit_type], do: TypeDialog
+  defp dialog(:settings), do: SettingsDialog
 
   defp refresh_dialog(%{assigns: %{live_action: :index}} = socket), do: socket
   defp refresh_dialog(socket), do: dialog(socket.assigns.live_action).refresh(socket)
@@ -104,19 +112,19 @@ defmodule EmergencyResponseWeb.BoardLive do
   ## Live updates
 
   @impl true
+  def handle_info({Snapshot, snapshot}, socket) do
+    if Snapshot.newer?(snapshot, socket.assigns.snapshot),
+      do: {:noreply, display(socket, snapshot)},
+      else: {:noreply, socket}
+  end
+
+  # Sent right after the snapshot of the same change.
   def handle_info({Operations, {:changed, meta}}, socket) do
-    socket =
-      socket
-      |> load_board()
-      |> refresh_dialog()
-      |> notify_new_incident(meta)
-
-    {:noreply, socket}
+    {:noreply, socket |> refresh_dialog() |> notify_new_incident(meta)}
   end
 
-  def handle_info(:tick, socket) do
-    {:noreply, load_board(socket)}
-  end
+  # For the times shown ("5 min ago") and the state of the backups.
+  def handle_info(:tick, socket), do: {:noreply, display(socket)}
 
   defp notify_new_incident(socket, %{new_incident: %Incident{} = incident, actor: actor}) do
     if actor != socket.assigns.actor do
@@ -148,7 +156,7 @@ defmodule EmergencyResponseWeb.BoardLive do
 
   @impl true
   def handle_event("filter", %{"filter" => filter}, socket) when filter in @filters do
-    {:noreply, socket |> assign(filter: filter) |> load_board()}
+    {:noreply, socket |> assign(filter: filter) |> display()}
   end
 
   def handle_event("tab", %{"tab" => tab}, socket) when tab in @tabs do
@@ -169,7 +177,7 @@ defmodule EmergencyResponseWeb.BoardLive do
      socket
      |> assign(compact: compact, open_incident_id: nil)
      |> push_event("store-compact", %{compact: compact})
-     |> load_board()}
+     |> display()}
   end
 
   def handle_event("toggle_incident", %{"id" => id}, socket) do
@@ -178,7 +186,7 @@ defmodule EmergencyResponseWeb.BoardLive do
     {:noreply,
      socket
      |> update(:open_incident_id, &if(&1 == id, do: nil, else: id))
-     |> load_board()}
+     |> display()}
   end
 
   def handle_event("team_status", %{"id" => id, "status" => status}, socket) do
@@ -287,6 +295,12 @@ defmodule EmergencyResponseWeb.BoardLive do
   def handle_event(event, params, socket) when event in @message_events,
     do: MessageDialog.handle_event(event, params, socket)
 
+  def handle_event(event, params, socket) when event in @station_events,
+    do: StationDialog.handle_event(event, params, socket)
+
+  def handle_event(event, params, socket) when event in @type_events,
+    do: TypeDialog.handle_event(event, params, socket)
+
   def handle_event(event, params, socket) when event in @settings_events,
     do: SettingsDialog.handle_event(event, params, socket)
 
@@ -296,37 +310,37 @@ defmodule EmergencyResponseWeb.BoardLive do
 
   ## Helpers
 
-  defp load_board(socket) do
-    settings = Operations.get_settings()
-    incidents = Operations.list_incidents(String.to_existing_atom(socket.assigns.filter))
-    teams = Operations.list_teams()
-    stations = Operations.list_stations()
-    map_config = MapConfig.build(settings)
-    markers = BoardData.incident_markers(incidents)
+  # Shows the snapshot again, e.g. after the filter changed.
+  defp display(socket), do: display(socket, socket.assigns.snapshot)
+
+  defp display(socket, snapshot) do
+    %{settings: settings, teams: teams, stations: stations} = snapshot
+    incidents = Snapshot.incidents(snapshot, String.to_existing_atom(socket.assigns.filter))
 
     socket
     |> assign(
+      snapshot: snapshot,
       settings: settings,
-      map_config: map_config,
-      markers: markers,
-      stats: Operations.stats(),
+      map_config: MapConfig.build(settings),
+      markers: BoardData.incident_markers(incidents),
+      stats: snapshot.stats,
       teams: teams,
       teams_empty?: teams == [],
       stations: stations,
-      announcements: Messaging.active_announcements(),
-      present_members: Personnel.present_members(),
-      unconfirmed_member_ids: Messaging.unconfirmed_member_ids(),
-      incident_types: Operations.list_incident_types(),
+      announcements: snapshot.announcements,
+      present_members: snapshot.present_members,
+      unconfirmed_member_ids: snapshot.unconfirmed_member_ids,
+      incident_types: snapshot.incident_types,
       team_groups: BoardData.team_groups(stations, teams),
       station_markers: BoardData.station_markers(stations),
       incidents_empty?: incidents == [],
-      active_incidents: Operations.list_incidents(:active),
+      active_incidents: Snapshot.incidents(snapshot, :active),
       backup: Backup.status(),
-      pending_phones: Personnel.count_pending_phones(),
+      pending_phones: snapshot.pending_phones,
       now: DateTime.utc_now()
     )
     |> stream(:incidents, incidents, reset: true)
-    |> stream(:journal, Operations.list_journal(limit: 200), reset: true)
+    |> stream(:journal, snapshot.journal, reset: true)
     |> then(&push_event(&1, "map:data", map_payload(&1.assigns)))
   end
 

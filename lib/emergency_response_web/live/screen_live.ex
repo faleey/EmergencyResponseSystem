@@ -10,8 +10,7 @@ defmodule EmergencyResponseWeb.ScreenLive do
 
   import EmergencyResponseWeb.BoardComponents, only: [stat: 1]
 
-  alias EmergencyResponse.{Messaging, Operations}
-  alias EmergencyResponse.Operations.{Member, Team}
+  alias EmergencyResponse.Operations.{Member, Snapshot, Team}
   alias EmergencyResponseWeb.{BoardData, Labels, MapConfig}
 
   @max_alerts 3
@@ -19,28 +18,31 @@ defmodule EmergencyResponseWeb.ScreenLive do
   @impl true
   def mount(_params, _session, socket) do
     if connected?(socket) do
-      Operations.subscribe()
+      Snapshot.subscribe()
       :timer.send_interval(30_000, :tick)
     end
 
     {:ok,
      socket
      |> assign(page_title: gettext("Big screen"))
-     |> load()}
+     |> display(Snapshot.load())}
   end
 
   @impl true
-  def handle_info({Operations, {:changed, _meta}}, socket), do: {:noreply, load(socket)}
-  def handle_info(:tick, socket), do: {:noreply, load(socket)}
+  def handle_info({Snapshot, snapshot}, socket) do
+    if Snapshot.newer?(snapshot, socket.assigns.snapshot),
+      do: {:noreply, display(socket, snapshot)},
+      else: {:noreply, socket}
+  end
+
+  def handle_info(:tick, socket), do: {:noreply, display(socket, socket.assigns.snapshot)}
 
   @impl true
   def handle_event("map_ready", _params, socket), do: {:reply, socket.assigns.map, socket}
 
-  defp load(socket) do
-    settings = Operations.get_settings()
-    incidents = Operations.list_incidents(:active)
-    teams = Operations.list_teams()
-    stations = Operations.list_stations()
+  defp display(socket, snapshot) do
+    %{settings: settings, teams: teams, stations: stations} = snapshot
+    incidents = Snapshot.incidents(snapshot, :active)
     alerts = alerts(teams)
 
     map = %{
@@ -51,9 +53,10 @@ defmodule EmergencyResponseWeb.ScreenLive do
 
     socket
     |> assign(
+      snapshot: snapshot,
       settings: settings,
-      announcements: Enum.filter(Messaging.active_announcements(), & &1.on_screen),
-      stats: Operations.stats(),
+      announcements: Enum.filter(snapshot.announcements, & &1.on_screen),
+      stats: snapshot.stats,
       team_groups: BoardData.team_groups(stations, teams),
       incident_count: length(incidents),
       alerts: Enum.take(alerts, @max_alerts),

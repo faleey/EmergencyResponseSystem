@@ -1,0 +1,93 @@
+<.modal
+  id="team-modal"
+  title={if @live_action == :new_team, do: gettext("New team"), else: @editing.name}
+>
+  <.form for={@form} id="team-form" phx-change="validate_team" phx-submit="save_team">
+    <input
+      :if={@editing.id}
+      type="hidden"
+      id="team-base"
+      name="team[base]"
+      value={base(@editing)}
+    />
+    <div class="grid grid-cols-2 gap-x-3">
+      <.input
+        field={@form[:kind]}
+        type="select"
+        label={gettext("Kind")}
+        options={for k <- Team.kinds(), do: {Labels.team_kind(k), k}}
+      />
+      <.input
+        field={@form[:station_id]}
+        type="select"
+        label={gettext("Firehouse")}
+        prompt={gettext("– none –")}
+        options={for st <- @stations, do: {st.name, st.id}}
+      />
+      <.input
+        field={@form[:name]}
+        type="text"
+        label={gettext("Name")}
+        placeholder={gettext("e.g. Group 1, TLF, Pikett")}
+        autocomplete="off"
+        phx-mounted={JS.focus()}
+      />
+      <.input field={@form[:callsign]} type="text" label={gettext("Call sign")} />
+      <.input
+        field={@form[:members]}
+        type="number"
+        label={gettext("Crew size (if no crew list)")}
+        min="0"
+      />
+      <.input field={@form[:phone]} type="tel" label={gettext("Phone / radio")} />
+      <.input field={@form[:position]} type="number" label={gettext("Sort order")} />
+    </div>
+    <.input field={@form[:note]} type="text" label={gettext("Note")} />
+
+    <div :if={@live_action == :edit_team} class="grid grid-cols-2 gap-x-3">
+      <.input
+        field={@form[:status]}
+        type="select"
+        label={gettext("Status")}
+        options={for s <- Team.statuses(), do: {Labels.team_status(s), s}}
+      />
+      <.input
+        field={@form[:incident_id]}
+        type="select"
+        label={gettext("Incident")}
+        prompt={gettext("– none –")}
+        options={
+          for i <- @active_incidents, do: {"##{i.number} #{Labels.incident_label(i)}", i.id}
+        }
+      />
+    </div>
+
+    <div class="mt-2 flex flex-wrap items-center gap-2 border-t border-base-300 pt-4">
+      <.conflicts items={conflict_items(@conflicts, @editing)} />
+      <.button type="submit" id="save-team" phx-disable-with={gettext("Saving…")}>
+        {gettext("Save")}
+      </.button>
+      <.button patch={~p"/"} variant="quiet">
+        {gettext("Cancel")}
+      </.button>
+      <.button
+        :if={@live_action == :edit_team}
+        patch={~p"/teams/#{@editing.id}/crew"}
+        variant="quiet"
+      >
+        <.icon name="hero-users-micro" class="size-4" /> {gettext("Crew")}
+      </.button>
+      <.button
+        :if={@live_action == :edit_team}
+        type="button"
+        id="delete-team"
+        phx-click="delete_team"
+        data-confirm={gettext("Remove this team?")}
+        variant="danger"
+        class="ml-auto"
+      >
+        <.icon name="hero-trash-micro" class="size-4" /> {gettext("Remove")}
+      </.button>
+    </div>
+  </.form>
+</.modal>

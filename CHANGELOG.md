@@ -5,6 +5,9 @@ the release notes; the database is brought up to date when the board starts.
 
 ## Unreleased
 
+- With many devices open, a change needs far less work on the server: the board is loaded
+  once and sent to all boards, big screens and printouts, instead of each of them loading
+  it.
 - The German guides describe step by step how a command post switches from the server to a
   laptop when the internet fails, and how to practise it.
 - Settings show the running version.
