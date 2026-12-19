@@ -20,7 +20,7 @@ defmodule EmergencyResponse.Push do
   import Ecto.Query, warn: false
   require Logger
 
-  alias EmergencyResponse.{Boards, Repo}
+  alias EmergencyResponse.{Boards, Geocoder, Repo}
   alias EmergencyResponse.Operations.{Incident, Member, Message, Phone, Team}
   alias EmergencyResponse.Push.{Subscription, WebPush}
   alias EmergencyResponseWeb.PushText
@@ -105,10 +105,19 @@ defmodule EmergencyResponse.Push do
   returns how many were accepted by the push services.
   """
   def deliver(entries) do
-    entries
-    |> Enum.uniq()
-    |> Enum.flat_map(&notifications/1)
-    |> Task.async_stream(Boards.bind(&send_notification/1),
+    case entries |> Enum.uniq() |> Enum.flat_map(&notifications/1) do
+      [] -> 0
+      notifications -> send_all(notifications)
+    end
+  end
+
+  defp send_all(notifications) do
+    # Once for all of them: a single certificate of the computer that Erlang cannot read
+    # would otherwise make every request crash, see Geocoder.readable_certificates/1.
+    certificates = Geocoder.readable_certificates(:public_key.cacerts_get())
+
+    notifications
+    |> Task.async_stream(Boards.bind(&send_notification(&1, certificates)),
       max_concurrency: 8,
       timeout: :infinity
     )
@@ -162,7 +171,7 @@ defmodule EmergencyResponse.Push do
     )
   end
 
-  defp send_notification({%Subscription{} = subscription, text, opts}) do
+  defp send_notification({%Subscription{} = subscription, text, opts}, certificates) do
     payload = text.(subscription.locale) |> Map.put(:url, subscription.path) |> Jason.encode!()
     {p256dh, auth} = Subscription.keys(subscription)
     {headers, body} = WebPush.request(subscription.endpoint, p256dh, auth, payload, opts)
@@ -175,7 +184,8 @@ defmodule EmergencyResponse.Push do
       headers: headers,
       body: body,
       retry: false,
-      receive_timeout: 10_000
+      receive_timeout: 10_000,
+      connect_options: [transport_opts: [cacerts: certificates]]
     ]
     |> Keyword.merge(config()[:req_options] || [])
     |> Req.post()
