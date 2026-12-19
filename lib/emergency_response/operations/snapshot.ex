@@ -20,6 +20,9 @@ defmodule EmergencyResponse.Operations.Snapshot do
 
   @journal_limit 200
 
+  @doc "How many journal entries the snapshot has, and a page of older ones."
+  def journal_limit, do: @journal_limit
+
   @doc "Keeps track of the subscribed pages; started by the application."
   def child_spec(_opts), do: Registry.child_spec(keys: :duplicate, name: __MODULE__)
 
@@ -42,6 +45,8 @@ defmodule EmergencyResponse.Operations.Snapshot do
     {:ok, snapshot} =
       Repo.transact(
         fn ->
+          {journal, journal_older?} = Operations.journal_page(limit: @journal_limit)
+
           {:ok,
            %{
              version: version,
@@ -52,7 +57,9 @@ defmodule EmergencyResponse.Operations.Snapshot do
              stations: Operations.list_stations(),
              stats: Operations.stats(),
              incident_types: Operations.list_incident_types(),
-             journal: Operations.list_journal(limit: @journal_limit),
+             # The newest entries; a page loads older ones itself when somebody asks.
+             journal: journal,
+             journal_older?: journal_older?,
              announcements: Messaging.active_announcements(),
              unconfirmed_member_ids: Messaging.unconfirmed_member_ids(),
              present_members: Personnel.present_members(),

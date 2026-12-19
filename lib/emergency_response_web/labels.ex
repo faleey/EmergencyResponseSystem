@@ -379,6 +379,11 @@ defmodule EmergencyResponseWeb.Labels do
     dt |> DateTime.add(offset || 0, :minute) |> Calendar.strftime("%H:%M")
   end
 
+  @doc "The day of a UTC datetime in the viewer's timezone (offset in minutes)."
+  def local_date(%DateTime{} = dt, offset) do
+    dt |> DateTime.add(offset || 0, :minute) |> DateTime.to_date()
+  end
+
   def date_time(%DateTime{} = dt, offset) do
     dt |> DateTime.add(offset || 0, :minute) |> Calendar.strftime("%d.%m.%Y %H:%M")
   end

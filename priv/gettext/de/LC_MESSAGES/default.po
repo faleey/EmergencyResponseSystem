@@ -2788,3 +2788,13 @@ msgstr "noch keine Kopie geholt"
 #, elixir-autogen, elixir-format
 msgid "Standby: other version"
 msgstr "Bereitschaft: andere Version"
+
+#: lib/emergency_response_web/live/board_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Loading…"
+msgstr "Lädt…"
+
+#: lib/emergency_response_web/live/board_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Older entries"
+msgstr "Ältere Einträge"

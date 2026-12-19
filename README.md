@@ -107,7 +107,9 @@ For the people at the command post and in the crews, to print:
   setting a team available/out of service releases it; a closed incident has to be
   reopened before teams can be assigned.
 - **Journal** (Einsatzjournal): every change is logged automatically with time and
-  author (for incident details also the old and new text), plus manual entries. CSV export of journal and incidents.
+  author (for incident details also the old and new text), plus manual entries. The board
+  shows the newest 200 entries, and loads older ones with the button below them. CSV export
+  of journal and incidents.
 - **Map** (Leaflet) with swisstopo national map (colour/grey), SWISSIMAGE,
   OpenStreetMap or any XYZ tile URL, plus an optional overlay (e.g. a hazard map
   layer from map.geo.admin.ch). Address search via geo.admin.ch or Nominatim.
