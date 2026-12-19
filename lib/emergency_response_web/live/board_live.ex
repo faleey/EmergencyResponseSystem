@@ -14,7 +14,7 @@ defmodule EmergencyResponseWeb.BoardLive do
   import EmergencyResponseWeb.BoardComponents
   import EmergencyResponseWeb.BoardLive.Helpers
 
-  alias EmergencyResponse.{Accounts, Backup, Boards, Messaging, Operations}
+  alias EmergencyResponse.{Accounts, Backup, Boards, Messaging, Operations, Standby}
   alias EmergencyResponse.Operations.{Incident, Snapshot}
   alias EmergencyResponseWeb.{BoardData, Labels, LiveHooks, MapConfig}
 
@@ -352,6 +352,8 @@ defmodule EmergencyResponseWeb.BoardLive do
       incidents_empty?: incidents == [],
       active_incidents: Snapshot.incidents(snapshot, :active),
       backup: Backup.status(),
+      # On a laptop that could not take over the server's state, see Standby.
+      standby_outdated?: Standby.status().error == :other_version,
       pending_phones: snapshot.pending_phones,
       now: DateTime.utc_now()
     )

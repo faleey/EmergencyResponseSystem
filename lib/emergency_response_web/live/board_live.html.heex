@@ -64,6 +64,16 @@
           )}
         </.link>
         <.link
+          :if={@standby_outdated?}
+          patch={~p"/settings"}
+          id="standby-warning"
+          class="flex items-center gap-1.5 rounded-lg bg-red-600 px-2.5 min-h-10 text-xs font-bold whitespace-nowrap text-white transition hover:bg-red-700"
+        >
+          <.icon name="hero-exclamation-triangle-micro" class="size-4" /> {gettext(
+            "Standby: other version"
+          )}
+        </.link>
+        <.link
           :if={@pending_phones > 0}
           navigate={~p"/presence"}
           id="pending-phones-link"

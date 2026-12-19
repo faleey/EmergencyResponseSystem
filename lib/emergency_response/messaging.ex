@@ -23,52 +23,57 @@ defmodule EmergencyResponse.Messaging do
   "Finished" also releases the team, and closes the incident when no other team
   is assigned to it any more. If the settings leave closing to the command post,
   the last team stays assigned until it does so.
+
+  `seen_incident_id` is the incident the phone showed. Everything but a message is about
+  that job: if the team has been sent to another one since, nothing is saved and
+  `{:error, :other_incident}` is returned. A message is always delivered.
   """
-  def crew_feedback(%Member{id: id}, kind, note \\ "") do
-    # Read fresh: the command post may just have moved this person.
-    member = Personnel.get_member(id)
-    team = member && member.present_station_id && member.team
+  def crew_feedback(%Member{id: id}, kind, note \\ "", seen_incident_id \\ nil) do
+    Repo.transact(fn ->
+      # Read fresh: the command post may just have moved this person or their team.
+      member = Personnel.get_member(id)
+      team = member && member.present_station_id && member.team
 
-    cond do
-      is_nil(team) or team == false ->
-        {:error, :no_team}
+      cond do
+        is_nil(team) or team == false ->
+          {:error, :no_team}
 
-      kind != "message" and is_nil(team.incident_id) ->
-        {:error, :no_incident}
+        kind != "message" and is_nil(team.incident_id) ->
+          {:error, :no_incident}
 
-      kind in ["en_route", "on_site"] ->
-        Operations.set_team_status(team, kind, Personnel.self_actor(member))
+        kind != "message" and team.incident_id != seen_incident_id ->
+          {:error, :other_incident}
 
-      true ->
-        insert_feedback(team, kind, note, Personnel.self_actor(member))
+        kind in ["en_route", "on_site"] ->
+          actor = Personnel.self_actor(member)
+          {:ok, {Operations.report_status(team, kind, actor), actor, %{}}}
+
+        true ->
+          insert_feedback(team, kind, note, Personnel.self_actor(member))
+      end
+    end)
+    |> case do
+      {:ok, {result, actor, meta}} -> broadcast({:ok, result}, actor, meta)
+      error -> error
     end
   end
 
   defp insert_feedback(team, kind, note, actor) do
-    Repo.transact(fn ->
-      with {:ok, feedback} <-
-             %TeamFeedback{team_id: team.id, incident_id: team.incident_id, author: actor}
-             |> TeamFeedback.changeset(%{"kind" => kind, "note" => note})
-             |> Repo.insert() do
-        journal(
-          "team_feedback",
-          %{"name" => team.name, "kind" => kind, "note" => feedback.note},
-          actor,
-          team_id: team.id,
-          incident_id: team.incident_id
-        )
+    with {:ok, feedback} <-
+           %TeamFeedback{team_id: team.id, incident_id: team.incident_id, author: actor}
+           |> TeamFeedback.changeset(%{"kind" => kind, "note" => note})
+           |> Repo.insert() do
+      journal(
+        "team_feedback",
+        %{"name" => team.name, "kind" => kind, "note" => feedback.note},
+        actor,
+        team_id: team.id,
+        incident_id: team.incident_id
+      )
 
-        if kind == "finished", do: Operations.finish_job(team, actor)
+      if kind == "finished", do: Operations.finish_job(team, actor)
 
-        {:ok, feedback}
-      end
-    end)
-    |> case do
-      {:ok, feedback} = ok ->
-        broadcast(ok, actor, %{feedback: %{team: team.name, kind: kind, note: feedback.note}})
-
-      error ->
-        error
+      {:ok, {feedback, actor, %{feedback: %{team: team.name, kind: kind, note: feedback.note}}}}
     end
   end
 

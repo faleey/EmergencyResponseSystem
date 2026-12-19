@@ -2783,3 +2783,8 @@ msgstr "letzte Kopie geholt %{time}"
 #, elixir-autogen, elixir-format
 msgid "no copy fetched yet"
 msgstr "noch keine Kopie geholt"
+
+#: lib/emergency_response_web/live/board_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Standby: other version"
+msgstr "Bereitschaft: andere Version"

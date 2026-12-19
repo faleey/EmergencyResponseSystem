@@ -259,7 +259,7 @@
         <%= if @standby.at do %>
           <span class="opacity-70">
             {gettext("Copy of %{board} from the server, fetched %{time}.",
-              board: @standby.board,
+              board: @standby.board || "?",
               time: Labels.date_time(@standby.at, @tz_offset)
             )}
           </span>
@@ -267,7 +267,7 @@
           <span class="opacity-70">{gettext("No copy from the server yet.")}</span>
         <% end %>
         <span :if={@standby.error} id="standby-error" class="block font-semibold text-red-600">
-          {gettext("Last attempt failed: %{reason}", reason: @standby.error)}
+          {gettext("Last attempt failed: %{reason}", reason: standby_error(@standby.error))}
         </span>
       </p>
       <p class="opacity-70">

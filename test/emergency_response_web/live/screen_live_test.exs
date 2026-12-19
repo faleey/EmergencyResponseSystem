@@ -52,7 +52,7 @@ defmodule EmergencyResponseWeb.ScreenLiveTest do
   end
 
   test "crew feedback shows until acknowledged, support first", %{conn: conn, team: team} = ctx do
-    incident(%{}, [team.id])
+    job = incident(%{}, [team.id])
     {:ok, 1} = Personnel.import_members("Kpl Muster Hans", ctx.station.id, "t")
     {:ok, member} = Personnel.place_member(hd(Personnel.list_members()), team.id, "t")
 
@@ -60,7 +60,7 @@ defmodule EmergencyResponseWeb.ScreenLiveTest do
     refute has_element?(view, "#screen-alerts")
 
     for n <- 1..3, do: {:ok, _} = Messaging.crew_feedback(member, "message", "Meldung #{n}")
-    {:ok, support} = Messaging.crew_feedback(member, "support", "Pumpe")
+    {:ok, support} = Messaging.crew_feedback(member, "support", "Pumpe", job.id)
 
     assert has_element?(view, "#screen-alert-#{support.id}:first-child", "Pumpe")
     assert has_element?(view, "#screen-more-alerts", "+1")

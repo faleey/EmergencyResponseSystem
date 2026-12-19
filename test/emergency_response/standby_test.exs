@@ -33,7 +33,7 @@ defmodule EmergencyResponse.StandbyTest do
       req_options: [plug: {Req.Test, Standby}]
     )
 
-    Req.Test.stub(Standby, &EmergencyResponseWeb.Endpoint.call(&1, []))
+    Req.Test.stub(Standby, &server/1)
     pid = start_supervised!(Standby)
     Req.Test.allow(Standby, self(), pid)
     on_exit(fn -> File.rm_rf(Path.dirname(Standby.copy_path())) end)
@@ -46,6 +46,13 @@ defmodule EmergencyResponse.StandbyTest do
     before = Application.get_env(:emergency_response, key)
     Application.put_env(:emergency_response, key, value)
     on_exit(fn -> Application.put_env(:emergency_response, key, before) end)
+  end
+
+  # The stub runs in the laptop's process, which must not stay on the server's board.
+  defp server(conn) do
+    EmergencyResponseWeb.Endpoint.call(conn, [])
+  after
+    Boards.leave()
   end
 
   defp titles, do: Operations.list_incidents(:all) |> Enum.map(& &1.title) |> Enum.sort()
@@ -82,13 +89,60 @@ defmodule EmergencyResponse.StandbyTest do
     assert %{error: "the server cannot be reached" <> _, at: %DateTime{}} = Standby.status()
 
     # Withdrawn on the server.
-    Req.Test.stub(Standby, &EmergencyResponseWeb.Endpoint.call(&1, []))
+    Req.Test.stub(Standby, &server/1)
 
     Boards.run(ctx.board.code, fn ->
       {:ok, _} = Accounts.delete_device_link(hd(Accounts.list_device_links()), "t")
     end)
 
     assert {:error, "the server refused the standby key" <> _} = Standby.fetch_now()
+  end
+
+  test "reports a server of another version at the fetch and keeps the usable copy", ctx do
+    assert Standby.fetch_now() == :ok
+    good = File.read!(Standby.copy_path())
+
+    Boards.run(ctx.board.code, fn ->
+      Repo.query!("INSERT INTO schema_migrations (version) VALUES (99990101000000)")
+    end)
+
+    assert Standby.fetch_now() == {:error, :other_version}
+    assert %{error: :other_version, at: %DateTime{}} = Standby.status()
+    assert File.read!(Standby.copy_path()) == good
+    refute File.exists?(Standby.copy_path() <> ".partial")
+  end
+
+  test "still has the copy after a restart while the server is down" do
+    assert Standby.fetch_now() == :ok
+    fetched = Standby.status()
+
+    Req.Test.stub(Standby, &Req.Test.transport_error(&1, :econnrefused))
+    restart()
+
+    assert %{board: "Feuerwehr Nord", error: nil, at: %DateTime{} = at} =
+             status = Standby.status()
+
+    assert abs(DateTime.diff(at, fetched.at)) <= 2
+    assert abs(NaiveDateTime.diff(status.local, fetched.local)) <= 2
+
+    assert {:error, "the server cannot be reached" <> _} = Standby.fetch_now()
+    assert %{at: ^at} = Standby.status()
+    assert {:ok, %NaiveDateTime{}} = Standby.take_over("KP")
+    assert titles() == ["Keller Server"]
+  end
+
+  test "warns after a restart if the laptop has another version than its copy" do
+    assert Standby.fetch_now() == :ok
+    Repo.query!("INSERT INTO schema_migrations (version) VALUES (99990101000000)")
+    restart()
+    assert %{error: :other_version, at: %DateTime{}} = Standby.status()
+  end
+
+  # Like a restart of the laptop, which forgets everything in memory.
+  defp restart do
+    :ok = stop_supervised(Standby)
+    EmergencyResponse.Cache.delete({Standby, :status})
+    Req.Test.allow(Standby, self(), start_supervised!(Standby))
   end
 
   test "takes over nothing without a copy, or from another version" do
