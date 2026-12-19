@@ -159,6 +159,7 @@ msgstr "Pause"
 msgid "Call sign"
 msgstr "Funkrufname"
 
+#: lib/emergency_response_web/live/accounts_live.html.heex
 #: lib/emergency_response_web/live/board_live.html.heex
 #: lib/emergency_response_web/live/board_live/incident_dialog/incident_modal.html.heex
 #: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
@@ -215,6 +216,7 @@ msgstr "Kontakt vor Ort"
 msgid "Continue"
 msgstr "Weiter"
 
+#: lib/emergency_response_web/live/accounts_live.ex
 #: lib/emergency_response_web/live/board_live/helpers.ex
 #: lib/emergency_response_web/live/board_live/settings_dialog.ex
 #: lib/emergency_response_web/live/board_live/team_dialog.ex
@@ -229,6 +231,7 @@ msgstr "Speichern fehlgeschlagen."
 msgid "Custom tile URL"
 msgstr "Eigene Kachel-URL"
 
+#: lib/emergency_response_web/live/accounts_live.html.heex
 #: lib/emergency_response_web/live/board_live/incident_dialog/incident_modal.html.heex
 #: lib/emergency_response_web/live/presence_live.html.heex
 #, elixir-autogen, elixir-format
@@ -257,6 +260,7 @@ msgid "Details"
 msgstr "Details"
 
 #: lib/emergency_response_web/labels.ex
+#: lib/emergency_response_web/live/accounts_live.html.heex
 #: lib/emergency_response_web/live/board_live.html.heex
 #, elixir-autogen, elixir-format
 msgid "Done"
@@ -434,6 +438,7 @@ msgid "Move the map first, then try again."
 msgstr "Zuerst die Karte verschieben, dann nochmals versuchen."
 
 #: lib/emergency_response_web/labels.ex
+#: lib/emergency_response_web/live/accounts_live.html.heex
 #: lib/emergency_response_web/live/board_live/station_dialog.ex
 #: lib/emergency_response_web/live/board_live/team_dialog/team_modal.html.heex
 #: lib/emergency_response_web/live/board_live/type_dialog.ex
@@ -656,6 +661,7 @@ msgstr "Dach- / Hagelschaden"
 msgid "SWISSIMAGE aerial photo"
 msgstr "SWISSIMAGE Luftbild"
 
+#: lib/emergency_response_web/live/accounts_live.html.heex
 #: lib/emergency_response_web/live/board_live/incident_dialog/incident_modal.html.heex
 #: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
 #: lib/emergency_response_web/live/board_live/station_dialog.ex
@@ -1590,6 +1596,7 @@ msgstr "Durchsage an alle"
 msgid "Announcement to everybody: %{text}"
 msgstr "Durchsage an alle: %{text}"
 
+#: lib/emergency_response_web/labels.ex
 #: lib/emergency_response_web/live/join_live.ex
 #: lib/emergency_response_web/live/join_live.html.heex
 #, elixir-autogen, elixir-format
@@ -1912,21 +1919,6 @@ msgstr "Zugangsdaten: weiteres Gerät oder anderen KP dazunehmen"
 msgid "Board code"
 msgstr "Board-Code"
 
-#: lib/emergency_response_web/controllers/pin_controller.ex
-#, elixir-autogen, elixir-format
-msgid "Code or password is wrong."
-msgstr "Code oder Passwort ist falsch."
-
-#: lib/emergency_response_web/controllers/open_html/show.html.heex
-#, elixir-autogen, elixir-format
-msgid "Create a new password"
-msgstr "Neues Passwort erzeugen"
-
-#: lib/emergency_response_web/controllers/open_html/show.html.heex
-#, elixir-autogen, elixir-format
-msgid "Create a new password? All other devices are logged out immediately and need the new one."
-msgstr "Neues Passwort erzeugen? Alle anderen Geräte werden sofort abgemeldet und brauchen das neue."
-
 #: lib/emergency_response_web/controllers/open_html/new.html.heex
 #, elixir-autogen, elixir-format
 msgid "Join an existing board"
@@ -1947,11 +1939,6 @@ msgstr "Name der Feuerwehr"
 msgid "Needed once per fire brigade. The board stays and is used for every event."
 msgstr "Nur einmal pro Feuerwehr nötig. Das Board bleibt bestehen und dient für jedes Ereignis."
 
-#: lib/emergency_response_web/controllers/open_controller.ex
-#, elixir-autogen, elixir-format
-msgid "New password created. All other devices have been logged out."
-msgstr "Neues Passwort erzeugt. Alle anderen Geräte wurden abgemeldet."
-
 #: lib/emergency_response_web/controllers/open_html/new.html.heex
 #: lib/emergency_response_web/controllers/pin_html/join.html.heex
 #, elixir-autogen, elixir-format
@@ -1963,8 +1950,8 @@ msgstr "Neues Board eröffnen"
 msgid "Opening code"
 msgstr "Eröffnungscode"
 
-#: lib/emergency_response_web/controllers/open_html/show.html.heex
 #: lib/emergency_response_web/controllers/pin_html/join.html.heex
+#: lib/emergency_response_web/live/accounts_live.html.heex
 #, elixir-autogen, elixir-format
 msgid "Password"
 msgstr "Passwort"
@@ -1973,11 +1960,6 @@ msgstr "Passwort"
 #, elixir-autogen, elixir-format
 msgid "Please enter a name (80 characters at most)."
 msgstr "Bitte einen Namen eingeben (höchstens 80 Zeichen)."
-
-#: lib/emergency_response_web/controllers/open_html/show.html.heex
-#, elixir-autogen, elixir-format
-msgid "Print this page or write the data down and keep it at every command post. Every device enters it once. Whoever has it can see and change everything; people checking in only need the QR code."
-msgstr "Diese Seite ausdrucken oder die Daten aufschreiben und in jedem KP aufbewahren. Jedes Gerät gibt sie einmal ein. Wer sie hat, kann alles sehen und ändern. Zum Einrücken genügt der QR-Code."
 
 #: lib/emergency_response_web/controllers/open_controller.ex
 #, elixir-autogen, elixir-format
@@ -1989,7 +1971,9 @@ msgstr "Das Board konnte nicht eröffnet werden. Bitte beim Betreiber melden."
 msgid "The opening code is wrong."
 msgstr "Der Eröffnungscode ist falsch."
 
+#: lib/emergency_response_web/controllers/account_html/show.html.heex
 #: lib/emergency_response_web/controllers/open_html/show.html.heex
+#: lib/emergency_response_web/live/accounts_live.html.heex
 #, elixir-autogen, elixir-format
 msgid "To the board"
 msgstr "Zum Board"
@@ -1999,20 +1983,10 @@ msgstr "Zum Board"
 msgid "You get it from the operator of this server."
 msgstr "Du bekommst ihn vom Betreiber dieses Servers."
 
-#: lib/emergency_response_web/controllers/open_html/show.html.heex
-#, elixir-autogen, elixir-format
-msgid "if the current one got into the wrong hands."
-msgstr "falls das jetzige in falsche Hände geraten ist."
-
 #: lib/emergency_response_web/controllers/open_html/new.html.heex
 #, elixir-autogen, elixir-format
 msgid "Create board"
 msgstr "Board eröffnen"
-
-#: lib/emergency_response_web/controllers/pin_html/join.html.heex
-#, elixir-autogen, elixir-format
-msgid "Join"
-msgstr "Beitreten"
 
 #: lib/emergency_response_web/live/board_live.html.heex
 #, elixir-autogen, elixir-format
@@ -2100,3 +2074,336 @@ msgstr "Letzte verschlüsselte Kopie ausserhalb des Servers %{time}"
 #, elixir-autogen, elixir-format
 msgid "The first encrypted copy away from the server follows the next backup."
 msgstr "Die erste verschlüsselte Kopie ausserhalb des Servers folgt mit der nächsten Sicherung."
+
+#: lib/emergency_response_web/live/accounts_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Activate"
+msgstr "Aktivieren"
+
+#: lib/emergency_response_web/live/accounts_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Add login"
+msgstr "Login hinzufügen"
+
+#: lib/emergency_response_web/labels.ex
+#, elixir-autogen, elixir-format
+msgid "Board admin"
+msgstr "Board-Admin"
+
+#: lib/emergency_response_web/live/accounts_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Board code and address"
+msgstr "Board-Code und Adresse"
+
+#: lib/emergency_response_web/controllers/pin_controller.ex
+#, elixir-autogen, elixir-format
+msgid "Board code, username or password is wrong."
+msgstr "Board-Code, Benutzername oder Passwort ist falsch."
+
+#: lib/emergency_response_web/controllers/account_html/show.html.heex
+#, elixir-autogen, elixir-format
+msgid "Change password"
+msgstr "Passwort ändern"
+
+#: lib/emergency_response_web/live/accounts_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Create a new password for %{name}? Their devices are logged out."
+msgstr "Neues Passwort für %{name} erstellen? Die Geräte der Person werden abgemeldet."
+
+#: lib/emergency_response_web/live/accounts_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Create link"
+msgstr "Link erstellen"
+
+#: lib/emergency_response_web/controllers/account_html/setup.html.heex
+#, elixir-autogen, elixir-format
+msgid "Create my login"
+msgstr "Mein Login erstellen"
+
+#: lib/emergency_response_web/controllers/open_html/show.html.heex
+#, elixir-autogen, elixir-format
+msgid "Create the logins of the others"
+msgstr "Logins der anderen erstellen"
+
+#: lib/emergency_response_web/controllers/account_html/show.html.heex
+#, elixir-autogen, elixir-format
+msgid "Current password"
+msgstr "Aktuelles Passwort"
+
+#: lib/emergency_response_web/live/accounts_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Deactivate"
+msgstr "Deaktivieren"
+
+#: lib/emergency_response_web/live/accounts_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Delete the login of %{name}? The journal keeps the name."
+msgstr "Login von %{name} löschen? Das Journal behält den Namen."
+
+#: lib/emergency_response_web/live/accounts_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Device link %{name}"
+msgstr "Gerätelink %{name}"
+
+#: lib/emergency_response_web/labels.ex
+#, elixir-autogen, elixir-format
+msgid "Device link %{name} created"
+msgstr "Gerätelink %{name} erstellt"
+
+#: lib/emergency_response_web/labels.ex
+#, elixir-autogen, elixir-format
+msgid "Device link %{name} withdrawn"
+msgstr "Gerätelink %{name} zurückgezogen"
+
+#: lib/emergency_response_web/live/accounts_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Device links"
+msgstr "Gerätelinks"
+
+#: lib/emergency_response_web/live/accounts_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Device, e.g. big screen command post"
+msgstr "Gerät, z. B. Grossbildschirm Kommandoposten"
+
+#: lib/emergency_response_web/live/accounts_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Everybody of the command post has their own; the journal shows who did what. Board admins also manage the logins."
+msgstr "Alle im Kommandoposten haben ein eigenes; das Journal zeigt, wer was getan hat. Board-Admins verwalten auch die Logins."
+
+#: lib/emergency_response_web/controllers/open_html/show.html.heex
+#, elixir-autogen, elixir-format
+msgid "Everybody of the command post logs in at this address with the board code and their own username and password. People checking in only need the QR code."
+msgstr "Alle im Kommandoposten melden sich unter dieser Adresse mit dem Board-Code und dem eigenen Benutzernamen und Passwort an. Wer sich nur einträgt, braucht bloss den QR-Code."
+
+#: lib/emergency_response_web/live/accounts_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "For a big screen or a printer in the command post: shows the big screen and the printout without a login. Withdraw it if the device is lost."
+msgstr "Für einen Grossbildschirm oder Drucker im Kommandoposten: zeigt den Grossbildschirm und den Ausdruck ohne Login. Zieh ihn zurück, wenn das Gerät verloren geht."
+
+#: lib/emergency_response_web/controllers/account_html/setup.html.heex
+#, elixir-autogen, elixir-format
+msgid "From now on everybody logs in with their own username, and the journal shows who did what. Create your own login as the board's admin; then create the others'. The board password no longer works afterwards."
+msgstr "Ab jetzt melden sich alle mit dem eigenen Benutzernamen an, und das Journal zeigt, wer was getan hat. Erstelle dein eigenes Login als Admin des Boards, danach die der anderen. Das Board-Passwort funktioniert danach nicht mehr."
+
+#: lib/emergency_response_web/live/accounts_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Give it to the person now: it is shown only this once. They can change it under their name on the board."
+msgstr "Gib es der Person jetzt: Es wird nur dieses eine Mal angezeigt. Sie kann es auf dem Board unter ihrem Namen ändern."
+
+#: lib/emergency_response_web/controllers/pin_html/join.html.heex
+#, elixir-autogen, elixir-format
+msgid "Log in"
+msgstr "Anmelden"
+
+#: lib/emergency_response_web/controllers/account_html/show.html.heex
+#, elixir-autogen, elixir-format
+msgid "Log out"
+msgstr "Abmelden"
+
+#: lib/emergency_response_web/labels.ex
+#, elixir-autogen, elixir-format
+msgid "Login for %{name} created (%{role})"
+msgstr "Login für %{name} erstellt (%{role})"
+
+#: lib/emergency_response_web/live/accounts_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Login of %{name}"
+msgstr "Login von %{name}"
+
+#: lib/emergency_response_web/labels.ex
+#, elixir-autogen, elixir-format
+msgid "Login of %{name} activated again"
+msgstr "Login von %{name} wieder aktiviert"
+
+#: lib/emergency_response_web/labels.ex
+#, elixir-autogen, elixir-format
+msgid "Login of %{name} changed (%{role})"
+msgstr "Login von %{name} geändert (%{role})"
+
+#: lib/emergency_response_web/labels.ex
+#, elixir-autogen, elixir-format
+msgid "Login of %{name} deactivated"
+msgstr "Login von %{name} deaktiviert"
+
+#: lib/emergency_response_web/labels.ex
+#, elixir-autogen, elixir-format
+msgid "Login of %{name} deleted"
+msgstr "Login von %{name} gelöscht"
+
+#: lib/emergency_response_web/live/accounts_live.ex
+#: lib/emergency_response_web/live/accounts_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Logins"
+msgstr "Logins"
+
+#: lib/emergency_response_web/controllers/account_html/show.html.heex
+#: lib/emergency_response_web/live/accounts_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Logins and device links"
+msgstr "Logins und Gerätelinks"
+
+#: lib/emergency_response_web/live/accounts_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Make admin"
+msgstr "Zum Admin machen"
+
+#: lib/emergency_response_web/live/accounts_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Make command post"
+msgstr "Zu Kommandoposten machen"
+
+#: lib/emergency_response_web/live/accounts_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "New password"
+msgstr "Neues Passwort"
+
+#: lib/emergency_response_web/controllers/account_html/show.html.heex
+#, elixir-autogen, elixir-format
+msgid "New password (at least 10 characters)"
+msgstr "Neues Passwort (mindestens 10 Zeichen)"
+
+#: lib/emergency_response_web/labels.ex
+#, elixir-autogen, elixir-format
+msgid "New password for %{name}"
+msgstr "Neues Passwort für %{name}"
+
+#: lib/emergency_response_web/live/accounts_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "No device links."
+msgstr "Keine Gerätelinks."
+
+#: lib/emergency_response_web/controllers/pin_html/join.html.heex
+#, elixir-autogen, elixir-format
+msgid "No login yet? Your board admin creates one for you. A board from before personal logins: leave the username empty and enter the board password once, to create its first admin."
+msgstr "Noch kein Login? Dein Board-Admin erstellt es für dich. Ein Board aus der Zeit vor den persönlichen Logins: Lass den Benutzernamen leer und gib einmal das Board-Passwort ein, um den ersten Admin zu erstellen."
+
+#: lib/emergency_response_web/live/accounts_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Open it once on the big screen's device, or scan the code: it shows the big screen and the printout, nothing else. It is shown only this once."
+msgstr "Öffne ihn einmal auf dem Gerät des Grossbildschirms oder scanne den Code: Er zeigt den Grossbildschirm und den Ausdruck, sonst nichts. Er wird nur dieses eine Mal angezeigt."
+
+#: lib/emergency_response_web/controllers/account_html/setup.html.heex
+#: lib/emergency_response_web/controllers/open_html/new.html.heex
+#, elixir-autogen, elixir-format
+msgid "Password (at least 10 characters)"
+msgstr "Passwort (mindestens 10 Zeichen)"
+
+#: lib/emergency_response_web/controllers/account_controller.ex
+#, elixir-autogen, elixir-format
+msgid "Password changed. Your other devices have been logged out."
+msgstr "Passwort geändert. Deine anderen Geräte wurden abgemeldet."
+
+#: lib/emergency_response_web/controllers/account_html/setup.html.heex
+#, elixir-autogen, elixir-format
+msgid "Personal logins"
+msgstr "Persönliche Logins"
+
+#: lib/emergency_response_web/controllers/open_controller.ex
+#, elixir-autogen, elixir-format
+msgid "Please enter your name and a username of 2 to 40 letters a–z, digits, dot, dash or underscore."
+msgstr "Bitte gib deinen Namen und einen Benutzernamen aus 2 bis 40 Zeichen ein: Buchstaben a–z, Ziffern, Punkt, Bindestrich oder Unterstrich."
+
+#: lib/emergency_response_web/controllers/pin_controller.ex
+#, elixir-autogen, elixir-format
+msgid "Please enter your username."
+msgstr "Bitte gib deinen Benutzernamen ein."
+
+#: lib/emergency_response_web/live/accounts_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Role"
+msgstr "Rolle"
+
+#: lib/emergency_response_web/live/accounts_live.ex
+#, elixir-autogen, elixir-format
+msgid "The board needs at least one active admin."
+msgstr "Das Board braucht mindestens einen aktiven Admin."
+
+#: lib/emergency_response_web/controllers/account_controller.ex
+#, elixir-autogen, elixir-format
+msgid "The current password is wrong."
+msgstr "Das aktuelle Passwort ist falsch."
+
+#: lib/emergency_response_web/controllers/account_html/show.html.heex
+#, elixir-autogen, elixir-format
+msgid "The journal shows what you do under this name. Only a board admin can change it."
+msgstr "Das Journal zeigt unter diesem Namen, was du tust. Nur ein Board-Admin kann ihn ändern."
+
+#: lib/emergency_response_web/controllers/open_controller.ex
+#, elixir-autogen, elixir-format
+msgid "The password needs at least %{count} characters."
+msgstr "Das Passwort braucht mindestens %{count} Zeichen."
+
+#: lib/emergency_response_web/controllers/device_controller.ex
+#, elixir-autogen, elixir-format
+msgid "This device link is not valid (any more)."
+msgstr "Dieser Gerätelink ist nicht (mehr) gültig."
+
+#: lib/emergency_response_web/controllers/account_html/setup.html.heex
+#: lib/emergency_response_web/controllers/open_html/new.html.heex
+#: lib/emergency_response_web/controllers/pin_html/join.html.heex
+#: lib/emergency_response_web/live/accounts_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Username"
+msgstr "Benutzername"
+
+#: lib/emergency_response_web/live/accounts_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Withdraw"
+msgstr "Zurückziehen"
+
+#: lib/emergency_response_web/live/accounts_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Withdraw the link of %{name}?"
+msgstr "Link von %{name} zurückziehen?"
+
+#: lib/emergency_response_web/controllers/account_html/show.html.heex
+#: lib/emergency_response_web/live/board_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Your login"
+msgstr "Dein Login"
+
+#: lib/emergency_response_web/controllers/account_controller.ex
+#, elixir-autogen, elixir-format
+msgid "Your login is ready. Now create the logins of the others."
+msgstr "Dein Login ist bereit. Erstelle jetzt die Logins der anderen."
+
+#: lib/emergency_response_web/controllers/account_html/setup.html.heex
+#: lib/emergency_response_web/controllers/open_html/new.html.heex
+#, elixir-autogen, elixir-format
+msgid "Your name"
+msgstr "Dein Name"
+
+#: lib/emergency_response_web/controllers/account_html/show.html.heex
+#, elixir-autogen, elixir-format
+msgid "Your other devices are logged out and need the new password."
+msgstr "Deine anderen Geräte werden abgemeldet und brauchen das neue Passwort."
+
+#: lib/emergency_response_web/controllers/open_html/new.html.heex
+#, elixir-autogen, elixir-format
+msgid "Your own login as the board's admin. You then create the logins of the others."
+msgstr "Dein eigenes Login als Admin des Boards. Danach erstellst du die Logins der anderen."
+
+#: lib/emergency_response_web/live/accounts_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "deactivated"
+msgstr "deaktiviert"
+
+#: lib/emergency_response_web/live/accounts_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "last login %{time}"
+msgstr "letztes Login %{time}"
+
+#: lib/emergency_response_web/live/accounts_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "last opened %{time}"
+msgstr "zuletzt geöffnet %{time}"
+
+#: lib/emergency_response_web/live/accounts_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "not opened yet"
+msgstr "noch nicht geöffnet"
+
+#: lib/emergency_response_web/live/accounts_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "you"
+msgstr "du"

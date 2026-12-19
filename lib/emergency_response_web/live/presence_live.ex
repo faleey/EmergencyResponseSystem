@@ -21,7 +21,7 @@ defmodule EmergencyResponseWeb.PresenceLive do
     socket =
       socket
       |> assign(
-        actor: connect_params |> Map.get("user_name", "") |> to_string() |> String.trim(),
+        actor: LiveHooks.actor(socket, connect_params["user_name"]),
         search: "",
         station: nil,
         join_url: nil,

@@ -125,19 +125,49 @@ defmodule EmergencyResponse.Backup do
 
   @doc """
   The current state as `{:ok, file name, content}`, for downloading. Independent of
-  the backup folder.
+  the backup folder. Without the logins and device links: the copy is for a laptop,
+  which has its PIN, and must not carry the password hashes along.
   """
   # sobelow_skip ["Traversal.FileModule"]
   def snapshot(database \\ database()) do
     with {:ok, path} <- write(database, System.tmp_dir!(), "board") do
       try do
-        case File.read(path) do
-          {:ok, content} -> {:ok, Path.basename(path), content}
-          {:error, reason} -> {:error, to_text(reason)}
+        with :ok <- without_logins(path) do
+          read_copy(path)
         end
       after
         File.rm(path)
       end
+    end
+  end
+
+  # Deleted rows would stay in the file's free pages until VACUUM.
+  defp without_logins(path) do
+    with {:ok, conn} <- Sqlite3.open(path) do
+      try do
+        Enum.reduce_while(
+          ["DELETE FROM accounts", "DELETE FROM device_links", "VACUUM"],
+          :ok,
+          fn sql, :ok ->
+            case Sqlite3.execute(conn, sql) do
+              :ok -> {:cont, :ok}
+              # A copy from before personal logins has no such tables.
+              {:error, "no such table" <> _} -> {:cont, :ok}
+              {:error, reason} -> {:halt, {:error, to_text(reason)}}
+            end
+          end
+        )
+      after
+        Sqlite3.close(conn)
+      end
+    end
+  end
+
+  # sobelow_skip ["Traversal.FileModule"]
+  defp read_copy(path) do
+    case File.read(path) do
+      {:ok, content} -> {:ok, Path.basename(path), content}
+      {:error, reason} -> {:error, to_text(reason)}
     end
   end
 

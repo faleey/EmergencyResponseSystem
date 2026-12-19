@@ -16,8 +16,11 @@ einsetzt.
 | **Journal**: jede Änderung mit Zeit und dem Namen oder der Funktion der erfassenden Person | automatisch | Nachvollziehbarkeit |
 | **Nachrichten und Rückmeldungen**, wer sie verstanden hat | KP und Handys | Kommunikation |
 
-Nicht gespeichert werden: Standorte der Handys (es gibt kein GPS-Tracking), Konten,
-E-Mail-Adressen, Passwörter von Personen. Es gibt kein Tracking und keine Werbung; das
+**Logins des Kommandopostens**: Name, Benutzername, Rolle, letzte Anmeldung und das
+Passwort als Hash (nicht lesbar). Sie fehlen in Downloads und Kopien des Boards.
+
+Nicht gespeichert werden: Standorte der Handys (es gibt kein GPS-Tracking),
+E-Mail-Adressen. Es gibt kein Tracking und keine Werbung; das
 einzige Cookie ist die Anmeldung des Geräts (bis 180 Tage).
 
 ## Wo die Daten liegen
@@ -38,8 +41,9 @@ unverschlüsselt (HTTP): darum ein eigenes WLAN mit Passwort, kein Gästenetz.
 
 ## Wer was sieht
 
-- **Geräte mit Zugang** (Board-Code und Passwort, im eigenen Netzwerk allenfalls die
-  Zugangs-PIN): alles.
+- **Personen mit Login** (Board-Code, Benutzername und Passwort; im eigenen Netzwerk
+  allenfalls die Zugangs-PIN): alles. Board-Admins verwalten zudem die Logins.
+- **Geräte mit Gerätelink** (Grossbildschirm, Drucker): Grossbildschirm und Ausdruck.
 - **Freigegebene Handys**: den eigenen Auftrag, die eigene Besatzung, Nachrichten an sich.
 - **Wer den QR-Code eines Magazins hat**: kann einrücken und Namen in der AdF-Liste suchen,
   sieht aber ohne Freigabe weder Aufträge noch Nachrichten. Den QR-Code darum nicht
