@@ -42,6 +42,8 @@ defmodule EmergencyResponseWeb.Router do
     get "/health", HealthController, :show, log: false
     # The standby laptop's copy, with a standby key in the header, see SyncController.
     get "/sync/latest.db", SyncController, :latest
+    # Map tiles the laptop keeps for the time without internet, see TileController.
+    get "/tiles/:key/:z/:x/:y", TileController, :show, log: false
   end
 
   scope "/", EmergencyResponseWeb do

@@ -2788,3 +2788,118 @@ msgstr "noch keine Kopie geholt"
 #, elixir-autogen, elixir-format
 msgid "Standby: other version"
 msgstr "Bereitschaft: andere Version"
+
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "%{count} are not there: the download was stopped, or the map service does not have them."
+msgstr "%{count} fehlen: Das Herunterladen wurde angehalten, oder der Kartendienst hat sie nicht."
+
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "%{km} km around"
+msgstr "%{km} km im Umkreis"
+
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "%{tiles} map tiles (%{size} MB), %{radius} km around the centre, up to zoom %{zoom}, of %{time}."
+msgstr "%{tiles} Kartenkacheln (%{size} MB), %{radius} km um die Kartenmitte, bis Zoom %{zoom}, vom %{time}."
+
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "%{tiles} map tiles are too many: choose a smaller area or less detail."
+msgstr "%{tiles} Kartenkacheln sind zu viele: kleineres Gebiet oder weniger Detail wählen."
+
+#: lib/emergency_response_web/live/board_live/settings_dialog.ex
+#, elixir-autogen, elixir-format
+msgid "A download is already running."
+msgstr "Es wird bereits heruntergeladen."
+
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "About %{tiles} map tiles, roughly %{size} MB. Zoom 17 shows single houses."
+msgstr "Etwa %{tiles} Kartenkacheln, rund %{size} MB. Zoom 17 zeigt einzelne Häuser."
+
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "Area"
+msgstr "Gebiet"
+
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "Delete downloaded map"
+msgstr "Heruntergeladene Karte löschen"
+
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "Delete the downloaded map from this laptop?"
+msgstr "Die heruntergeladene Karte auf diesem Laptop löschen?"
+
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "Detail"
+msgstr "Detail"
+
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "Download map"
+msgstr "Karte herunterladen"
+
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "Download the map around the map's centre while this laptop has internet. All devices then get it from the laptop, also when the internet fails. It uses the map settings as they are saved."
+msgstr "Die Karte rund um die Kartenmitte herunterladen, solange dieser Laptop Internet hat. Alle Geräte holen sie dann vom Laptop, auch wenn das Internet ausfällt. Es gelten die gespeicherten Karteneinstellungen."
+
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "Downloading: %{done} of %{total} map tiles"
+msgstr "Lädt herunter: %{done} von %{total} Kartenkacheln"
+
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "Map without internet"
+msgstr "Karte ohne Internet"
+
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "No map downloaded yet."
+msgstr "Noch keine Karte heruntergeladen."
+
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "OpenStreetMap does not allow downloading its map. Choose a swisstopo map, or a tile server of your own."
+msgstr "OpenStreetMap erlaubt das Herunterladen seiner Karte nicht. Eine swisstopo-Karte wählen, oder einen eigenen Kachelserver."
+
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "Stop"
+msgstr "Anhalten"
+
+#: lib/emergency_response_web/live/board_live/settings_dialog.ex
+#, elixir-autogen, elixir-format
+msgid "The map is being downloaded. The board can be used meanwhile."
+msgstr "Die Karte wird heruntergeladen. Die Lage kann währenddessen benutzt werden."
+
+#: lib/emergency_response_web/live/board_live/settings_dialog.ex
+#, elixir-autogen, elixir-format
+msgid "This map may not be downloaded."
+msgstr "Diese Karte darf nicht heruntergeladen werden."
+
+#: lib/emergency_response_web/live/board_live/settings_dialog.ex
+#, elixir-autogen, elixir-format
+msgid "Too large: choose a smaller area or less detail."
+msgstr "Zu gross: kleineres Gebiet oder weniger Detail wählen."
+
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "up to zoom %{zoom}"
+msgstr "bis Zoom %{zoom}"
+
+#: lib/emergency_response_web/live/board_live/settings_dialog.ex
+#, elixir-autogen, elixir-format
+msgid "The download stopped unexpectedly. Start it again to go on."
+msgstr "Das Herunterladen hat unerwartet aufgehört. Neu starten, um weiterzumachen."
+
+#: lib/emergency_response_web/live/board_live/settings_dialog.ex
+#, elixir-autogen, elixir-format
+msgid "The download stopped: the map service cannot be reached. Start it again to go on."
+msgstr "Das Herunterladen hat aufgehört: Der Kartendienst ist nicht erreichbar. Neu starten, um weiterzumachen."

@@ -8,6 +8,12 @@ the release notes; the database is brought up to date when the board starts.
 - On a new board whose settings nobody has saved yet, changes made at the same moment
   could leave open pages without the newest state until the next change ("Database busy"
   in the log). Showing a board no longer writes to its database.
+- Map without internet, for the laptop in the command post's own network: settings → "Map
+  without internet" downloads the map of 2 to 20 km around the map's centre while the
+  laptop has internet. All devices then get it from the laptop, also when the internet
+  fails. The tiles are in the folder `tiles` next to the database. OpenStreetMap's own
+  tiles cannot be downloaded, as its usage policy forbids that; swisstopo's maps and tile
+  servers of one's own can. See "Map without internet" in the README.
 
 ## 2.0.1 – 2026-12-19
 

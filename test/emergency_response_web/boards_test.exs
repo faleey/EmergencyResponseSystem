@@ -535,6 +535,11 @@ defmodule EmergencyResponseWeb.BoardsTest do
       refute download.(ctx.south) =~ "Keller Nord"
       # The copy is for a laptop: without the logins and their password hashes.
       refute download.(ctx.north) =~ "pbkdf2"
+
+      # A server keeps no map for the time without internet, and serves none.
+      {:ok, view, _} = live(logged_in(ctx.north), ~p"/settings")
+      refute has_element?(view, "#offline-map-status")
+      assert response(get(new_conn(), "/tiles/0123456789abcdef/6/33/22"), 404)
     end
 
     test "a quiet board is not copied over and over", ctx do

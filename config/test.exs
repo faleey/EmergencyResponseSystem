@@ -46,5 +46,10 @@ config :emergency_response, EmergencyResponse.Alerts,
   # The tests check when they want to (Alerts.check_now/0).
   check_seconds: 3600
 
+# Map tiles for the time without internet come from a map service of the test.
+config :emergency_response, EmergencyResponse.OfflineMap,
+  dir: Path.expand("../tmp/test_tiles", __DIR__),
+  req_options: [plug: {Req.Test, EmergencyResponse.OfflineMap}, retry: false]
+
 # Passwords are hashed with far fewer rounds than on a server.
 config :emergency_response, password_iterations: 1_000

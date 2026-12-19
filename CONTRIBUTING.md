@@ -40,7 +40,8 @@ builds the Docker image. Sobelow, part of `mix precommit`, checks the code for s
 problems. A finding you have looked at and that is not one gets a
 `# sobelow_skip ["Check.Name"]` comment above its function, with the reason nearby. A few rules the code follows:
 
-- **Everything works without internet**, except the map background and the address search.
+- **Everything works without internet**, except the address search and the map background
+  outside the area a laptop has downloaded.
   No external service may become necessary for the board itself.
 - **Every change goes through the journal** (`EmergencyResponse.Operations.Changes`), so
   all devices update and the event can be traced afterwards.

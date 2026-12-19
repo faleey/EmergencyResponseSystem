@@ -297,6 +297,149 @@
       </div>
     <% end %>
 
+    <%= if @offline_map do %>
+      <h3 class="pt-2 font-bold">{gettext("Map without internet")}</h3>
+      <p class="opacity-70">
+        {gettext(
+          "Download the map around the map's centre while this laptop has internet. All devices then get it from the laptop, also when the internet fails. It uses the map settings as they are saved."
+        )}
+      </p>
+      <p id="offline-map-status" class="break-words">
+        <%= case @offline_map.state do %>
+          <% :none -> %>
+            <span class="opacity-70">{gettext("No map downloaded yet.")}</span>
+          <% :running -> %>
+            <span class="font-semibold">
+              {gettext("Downloading: %{done} of %{total} map tiles",
+                done: @offline_map.tiles + @offline_map.missing,
+                total: @offline_map.total
+              )}
+            </span>
+          <% _ready_or_failed -> %>
+            <span class="opacity-70">
+              {gettext(
+                "%{tiles} map tiles (%{size} MB), %{radius} km around the centre, up to zoom %{zoom}, of %{time}.",
+                tiles: @offline_map.tiles,
+                size: megabytes(@offline_map.bytes),
+                radius: @offline_map.radius_km,
+                zoom: @offline_map.max_zoom,
+                time: Labels.date_time(@offline_map.at, @tz_offset)
+              )}
+            </span>
+            <span
+              :if={@offline_map.missing > 0 and @offline_map.state == :ready}
+              id="offline-map-missing"
+              class="block opacity-70"
+            >
+              {gettext(
+                "%{count} are not there: the download was stopped, or the map service does not have them.",
+                count: @offline_map.total - @offline_map.tiles
+              )}
+            </span>
+        <% end %>
+        <span
+          :if={@offline_map.state == :failed}
+          id="offline-map-error"
+          class="block font-semibold text-red-600"
+        >
+          {offline_error(@offline_map.error)}
+        </span>
+      </p>
+      <%= cond do %>
+        <% @offline_map.state == :running -> %>
+          <button
+            type="button"
+            id="offline-map-cancel"
+            phx-click="offline_map_cancel"
+            class="ers-btn-outline"
+          >
+            <.icon name="hero-stop-micro" class="size-4" /> {gettext("Stop")}
+          </button>
+        <% !@offline_plan.allowed? -> %>
+          <p id="offline-map-not-allowed" class="font-semibold">
+            {gettext(
+              "OpenStreetMap does not allow downloading its map. Choose a swisstopo map, or a tile server of your own."
+            )}
+          </p>
+        <% true -> %>
+          <form
+            id="offline-map-form"
+            phx-change="offline_map_plan"
+            phx-submit="offline_map_download"
+            class="flex flex-wrap items-end gap-2"
+          >
+            <label class="text-xs font-semibold">
+              {gettext("Area")}
+              <select
+                name="offline[radius]"
+                id="offline-map-radius"
+                class="mt-1 block rounded-lg border border-base-300 bg-base-100 px-2 py-2 text-sm font-normal"
+              >
+                <option
+                  :for={radius <- offline_radii()}
+                  value={radius}
+                  selected={radius == @offline_plan.radius}
+                >
+                  {gettext("%{km} km around", km: radius)}
+                </option>
+              </select>
+            </label>
+            <label class="text-xs font-semibold">
+              {gettext("Detail")}
+              <select
+                name="offline[zoom]"
+                id="offline-map-zoom"
+                class="mt-1 block rounded-lg border border-base-300 bg-base-100 px-2 py-2 text-sm font-normal"
+              >
+                <option
+                  :for={zoom <- offline_zooms()}
+                  value={zoom}
+                  selected={zoom == @offline_plan.zoom}
+                >
+                  {gettext("up to zoom %{zoom}", zoom: zoom)}
+                </option>
+              </select>
+            </label>
+            <button
+              type="submit"
+              id="offline-map-download"
+              disabled={@offline_plan.too_many?}
+              class="ers-btn-outline disabled:opacity-40"
+            >
+              <.icon name="hero-arrow-down-tray-micro" class="size-4" /> {gettext("Download map")}
+            </button>
+          </form>
+          <p
+            id="offline-map-plan"
+            class={[@offline_plan.too_many? && "font-semibold text-red-600"]}
+          >
+            <%= if @offline_plan.too_many? do %>
+              {gettext("%{tiles} map tiles are too many: choose a smaller area or less detail.",
+                tiles: @offline_plan.tiles
+              )}
+            <% else %>
+              <span class="opacity-70">
+                {gettext(
+                  "About %{tiles} map tiles, roughly %{size} MB. Zoom 17 shows single houses.",
+                  tiles: @offline_plan.tiles,
+                  size: @offline_plan.megabytes
+                )}
+              </span>
+            <% end %>
+          </p>
+      <% end %>
+      <button
+        :if={@offline_map.state in [:ready, :failed]}
+        type="button"
+        id="offline-map-delete"
+        phx-click="offline_map_delete"
+        data-confirm={gettext("Delete the downloaded map from this laptop?")}
+        class="ers-btn-ghost"
+      >
+        <.icon name="hero-trash-micro" class="size-4" /> {gettext("Delete downloaded map")}
+      </button>
+    <% end %>
+
     <h3 class="pt-2 font-bold text-red-600">{gettext("End event")}</h3>
     <p class="opacity-70">
       {gettext(

@@ -14,14 +14,28 @@ const debounce = (fn, ms) => {
   }
 }
 
+// A layer of map tiles. Where the laptop keeps tiles for the time without internet
+// (source.offline), it is asked first, and the map service only for a tile it does not
+// have.
+const tileLayer = (source, options) => {
+  if (!source.offline) return L.tileLayer(source.url, options)
+  const layer = L.tileLayer(source.offline, options)
+  layer.on("tileerror", ({tile, coords}) => {
+    if (tile.dataset.upstream) return
+    tile.dataset.upstream = "1"
+    tile.src = L.Util.template(source.url, {s: "a", r: "", z: coords.z, x: coords.x, y: coords.y})
+  })
+  return layer
+}
+
 // Adds base layer + optional overlay described by EmergencyResponseWeb.MapConfig.
 const addLayers = (map, config) => {
   const layers = []
-  const {url, attribution, maxNativeZoom, maxZoom} = config.base
-  layers.push(L.tileLayer(url, {attribution, maxNativeZoom, maxZoom}).addTo(map))
+  const {attribution, maxNativeZoom, maxZoom} = config.base
+  layers.push(tileLayer(config.base, {attribution, maxNativeZoom, maxZoom}).addTo(map))
   if (config.overlay && config.overlay.url) {
     layers.push(
-      L.tileLayer(config.overlay.url, {opacity: config.overlay.opacity ?? 0.6, maxZoom: 20}).addTo(map),
+      tileLayer(config.overlay, {opacity: config.overlay.opacity ?? 0.6, maxZoom: 20}).addTo(map),
     )
   }
   map.setMaxZoom(maxZoom || 20)

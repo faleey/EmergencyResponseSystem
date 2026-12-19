@@ -35,6 +35,9 @@ emergency_response-*.tar
 npm-debug.log
 /assets/node_modules/
 
+# Map tiles kept for the time without internet (EmergencyResponse.OfflineMap).
+/tiles/
+
 # Database files
 *.db
 *.db-*

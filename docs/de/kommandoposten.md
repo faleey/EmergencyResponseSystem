@@ -64,6 +64,10 @@ Das Tablet im Magazin kann ebenfalls freigeben: nicht unbeaufsichtigt liegen las
   weiterarbeiten. Darum regelmässig drucken.
 - **«Datensicherung fehlgeschlagen»**: z. B. USB-Stick abgezogen. Stick wieder einstecken;
   die nächste Sicherung kommt nach ein paar Minuten.
+- **Karte bleibt leer** (Laptop im eigenen Netzwerk, ohne Internet): Sie zeigt nur das
+  Gebiet, das vorher heruntergeladen wurde (Einstellungen → «Karte ohne Internet»), und
+  nur bis zum heruntergeladenen Detail. Herauszoomen. Einsätze, Journal und Meldungen
+  gehen ohne Karte weiter; die Adresssuche braucht Internet.
 - **Internet fällt aus** (Einsatzlage auf einem Server im Internet): Handy als Hotspot.
   Wenn das nicht geht: [Wechsel auf den Laptop](#wechsel-auf-den-laptop).
 

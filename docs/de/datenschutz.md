@@ -58,7 +58,9 @@ unverschlüsselt (HTTP): darum ein eigenes WLAN mit Passwort, kein Gästenetz.
 
 - **Karte**: Jedes Gerät lädt die Kartenkacheln direkt von swisstopo (geo.admin.ch),
   OpenStreetMap oder dem in den Einstellungen gewählten Dienst. Dieser sieht die
-  IP-Adresse des Geräts und den angezeigten Kartenausschnitt.
+  IP-Adresse des Geräts und den angezeigten Kartenausschnitt. Hat der Laptop im KP die
+  Karte des Gebiets heruntergeladen («Karte ohne Internet»), kommen diese Kacheln vom
+  Laptop, und der Dienst sieht nur noch Ausschnitte ausserhalb davon.
 - **Adresssuche**: Der Server (bzw. der Laptop) schickt den eingegebenen Suchtext an
   geo.admin.ch oder Nominatim (OpenStreetMap).
 
