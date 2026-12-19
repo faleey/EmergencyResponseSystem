@@ -105,6 +105,19 @@ Only translating, without the code? Send the `.po` file in an issue; we put it i
 
 ## Releases
 
+Merging is not releasing. Changes collect on `main`, under "Unreleased" in the changelog,
+and reach servers and laptops only with the next version. Every release means a short
+restart and an update of the standby laptops, so there is no release for every fix:
+
+- **Right away**: a bug that can mislead people or lose data during an event, and security
+  problems.
+- **Everything else** waits until an update is worth it, for example once a month, or a
+  week or two before an exercise, so that there is time to try it.
+- **Not just before an exercise or a forecast storm**, except for what has to go out right
+  away.
+
+To release:
+
 1. Note the changes in [CHANGELOG.md](CHANGELOG.md) and set the version in `mix.exs`.
 2. After merging, tag `vX.Y.Z` and publish a GitHub release for it. The tag publishes the
    Docker image (`.github/workflows/image.yml`); the workflows refuse a tag that does not
