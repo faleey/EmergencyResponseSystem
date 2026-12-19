@@ -11,7 +11,8 @@ defmodule EmergencyResponse.Application do
       [
         EmergencyResponseWeb.Telemetry,
         {Phoenix.PubSub, name: EmergencyResponse.PubSub},
-        EmergencyResponse.Operations.Snapshot
+        EmergencyResponse.Operations.Snapshot,
+        EmergencyResponse.Alerts
       ] ++
         data() ++
         [

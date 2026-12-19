@@ -1,26 +1,17 @@
 defmodule EmergencyResponseWeb.HealthController do
   @moduledoc """
-  `/health` for Docker's health check: 200 while the board can work with its data,
-  503 otherwise. Without PIN or session, and not logged, as it is asked every 30 seconds.
+  `/health` for Docker's health check and the operator's monitoring: 200 "ok" while the
+  data answers and the disk has room (`EmergencyResponse.Health`), 503 with the problems
+  otherwise. Without PIN or session, and not logged, as it is asked every 30 seconds.
   """
   use EmergencyResponseWeb, :controller
 
-  def show(conn, _params) do
-    if healthy?(),
-      do: send_resp(conn, 200, "ok"),
-      else: send_resp(conn, 503, "unavailable")
-  end
+  alias EmergencyResponse.Health
 
-  # On the internet every board opens its own database when it is used, so only the
-  # supervisor of the boards is checked. In the command post's network the one database
-  # has to answer.
-  defp healthy? do
-    if EmergencyResponse.internet?() do
-      Process.whereis(EmergencyResponse.Boards) != nil
-    else
-      match?({:ok, _}, Ecto.Adapters.SQL.query(EmergencyResponse.Repo, "SELECT 1", []))
+  def show(conn, _params) do
+    case Health.problems() do
+      [] -> send_resp(conn, 200, "ok")
+      problems -> send_resp(conn, 503, Enum.map_join(problems, "\n", &elem(&1, 1)))
     end
-  rescue
-    _ -> false
   end
 end

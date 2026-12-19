@@ -315,6 +315,18 @@ docker compose run --rm --no-deps -T app \
 docker compose up -d
 ```
 
+### Monitoring
+
+- `https://<PHX_HOST>/health` answers `ok` (200) while the data answers and the disk has
+  more than `MIN_FREE_DISK_MB` (default 500) free, otherwise 503 with the problem. Point an
+  uptime monitor at it; Docker uses it as well (`docker ps` shows "unhealthy").
+- With `ALERT_WEBHOOK_URL` in `.env`, the server posts to that webhook (Slack, Teams
+  workflow, Mattermost, a monitoring service) when a backup or a copy away from the
+  server fails, the disk runs full or the data does not answer, and once more when it
+  is over. The JSON has `text`, `status` (`failed`/`resolved`), `host` and `about`.
+  Without it, the alerts are only in the log (`docker compose logs app | grep Alert`).
+- Docker keeps at most 5 × 10 MB of log per container.
+
 ### If the internet fails at a command post
 
 Its board stops, while the others continue. Prepare for it: a mobile phone as hotspot, a
@@ -357,6 +369,8 @@ custom base map or as overlay.
   all open boards, big screens and printouts
 - `lib/emergency_response/operations/*` – schemas (incident, team, journal entry, settings)
 - `lib/emergency_response/backup.ex` – regular backups and archives of the database
+- `lib/emergency_response/offsite.ex` – encrypted copies in object storage, and their restore
+- `lib/emergency_response/health.ex`, `alerts.ex` – `/health` and the operator's alerts
 - `lib/emergency_response/boards.ex` – several separate boards in one installation, and
   `Boards.async/1` and friends for work in other processes
 - `lib/emergency_response_web/plugs/`, `login_limiter.ex` – login and operation behind a proxy

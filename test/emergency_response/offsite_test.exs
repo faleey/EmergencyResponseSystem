@@ -208,6 +208,17 @@ defmodule EmergencyResponse.OffsiteTest do
       send(pid, :backup)
       _ = :sys.get_state(pid)
       assert %{offsite_error: "upload of " <> _} = Backup.status()
+
+      # The operator hears of it once, and when it works again.
+      _ = :sys.get_state(EmergencyResponse.Alerts)
+      key = {:offsite, ctx.north.code}
+      assert %{^key => "Board " <> _} = EmergencyResponse.Alerts.active()
+
+      Req.Test.stub(Offsite, &FakeS3.call(&1, ctx.store))
+      send(pid, :backup)
+      _ = :sys.get_state(pid)
+      _ = :sys.get_state(EmergencyResponse.Alerts)
+      refute Map.has_key?(EmergencyResponse.Alerts.active(), key)
     end
   end
 end

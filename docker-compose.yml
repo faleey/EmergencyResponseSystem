@@ -19,8 +19,16 @@ services:
       OFFSITE_SECRET_ACCESS_KEY: ${OFFSITE_SECRET_ACCESS_KEY:-}
       OFFSITE_PASSPHRASE: ${OFFSITE_PASSPHRASE:-}
       OFFSITE_KEEP_DAYS: ${OFFSITE_KEEP_DAYS:-}
+      ALERT_WEBHOOK_URL: ${ALERT_WEBHOOK_URL:-}
+      MIN_FREE_DISK_MB: ${MIN_FREE_DISK_MB:-}
     volumes:
       - boards:/data
+    # At most 5 × 10 MB of log, then the oldest is deleted.
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "5"
 
   proxy:
     image: caddy:2-alpine
@@ -31,6 +39,11 @@ services:
       - "443:443"
     volumes:
       - caddy:/data
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "5"
     depends_on:
       app:
         condition: service_healthy
