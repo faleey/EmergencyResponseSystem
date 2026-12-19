@@ -39,13 +39,22 @@ defmodule EmergencyResponse.Application do
     if EmergencyResponse.Boards.enabled?() do
       [EmergencyResponse.Boards]
     else
-      [
-        EmergencyResponse.Repo,
-        {Ecto.Migrator,
-         repos: Application.fetch_env!(:emergency_response, :ecto_repos), skip: skip_migrations?()},
-        EmergencyResponse.Backup
-      ]
+      [EmergencyResponse.Repo] ++
+        before_update() ++
+        [
+          {Ecto.Migrator,
+           repos: Application.fetch_env!(:emergency_response, :ecto_repos),
+           skip: skip_migrations?()},
+          EmergencyResponse.Backup
+        ]
     end
+  end
+
+  # Keeps the state before the migrations of a new version run.
+  defp before_update do
+    if skip_migrations?(),
+      do: [],
+      else: [%{id: :before_update, start: {EmergencyResponse.Backup, :start_before_update, []}}]
   end
 
   defp skip_migrations?() do

@@ -89,6 +89,10 @@ defmodule EmergencyResponse.Boards do
     database = Path.join(path(code), "board.db")
     :ok = create_database(database)
 
+    backups = Path.join(path(code), "backups")
+    File.mkdir_p!(backups)
+    Backup.before_update(database, backups, Enum.map(migrations(), &elem(&1, 0)))
+
     opts = [
       name: nil,
       database: database,
@@ -287,6 +291,55 @@ defmodule EmergencyResponse.Boards do
   end
 
   def get(_), do: nil
+
+  @doc """
+  Boards changed in the last `hours`, newest first, as `{board, last change}`: the ones
+  an update would interrupt.
+  """
+  def recent(hours \\ 24) do
+    since = System.os_time(:second) - hours * 3600
+
+    for board <- list(),
+        changed = last_change(board.code),
+        changed >= since do
+      {board, DateTime.from_unix!(changed)}
+    end
+    |> Enum.sort_by(fn {_, at} -> at end, {:desc, DateTime})
+  end
+
+  defp last_change(code) do
+    for file <- ["board.db", "board.db-wal"],
+        {:ok, %{mtime: mtime}} <- [File.stat(Path.join(path(code), file), time: :posix)],
+        reduce: nil do
+      newest -> max(newest || mtime, mtime)
+    end
+  end
+
+  @doc """
+  For the operator before an update (`bin/emergency_response eval`): prints the boards
+  changed in the last `hours`, in the server's time zone.
+  """
+  def print_recent(hours \\ 24) do
+    case recent(hours) do
+      [] ->
+        IO.puts("No board changed in the last #{hours} hours.")
+
+      boards ->
+        for {board, at} <- boards do
+          local = at |> DateTime.to_naive() |> NaiveDateTime.add(utc_offset(), :second)
+          IO.puts("#{board.code}  #{Calendar.strftime(local, "%Y-%m-%d %H:%M")}  #{board.name}")
+        end
+    end
+
+    :ok
+  end
+
+  defp utc_offset do
+    NaiveDateTime.diff(NaiveDateTime.local_now(), NaiveDateTime.utc_now(), :second)
+    |> Kernel./(60)
+    |> round()
+    |> Kernel.*(60)
+  end
 
   @doc "Creates an empty board with a new code and password."
   def open(name) do
