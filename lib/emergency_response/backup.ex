@@ -153,7 +153,13 @@ defmodule EmergencyResponse.Backup do
     with {:ok, conn} <- Sqlite3.open(path) do
       try do
         Enum.reduce_while(
-          ["DELETE FROM accounts", "DELETE FROM device_links", "VACUUM"],
+          [
+            "DELETE FROM accounts",
+            "DELETE FROM device_links",
+            # Addresses of the phones' notifications: of no use on another computer.
+            "DELETE FROM push_subscriptions",
+            "VACUUM"
+          ],
           :ok,
           fn sql, :ok ->
             case Sqlite3.execute(conn, sql) do

@@ -28,7 +28,7 @@ defmodule EmergencyResponse.Operations do
   import EmergencyResponse.Operations.Changes,
     only: [broadcast: 2, broadcast: 3, journal: 3, journal: 4, unless_gone: 1]
 
-  alias EmergencyResponse.{Backup, Repo}
+  alias EmergencyResponse.{Backup, Push, Repo}
 
   alias EmergencyResponse.Operations.{
     Changes,
@@ -500,6 +500,7 @@ defmodule EmergencyResponse.Operations do
         )
 
         if incident.status == "open", do: do_incident_status(incident, "assigned", actor)
+        Push.queue({:job, team.id, incident.id})
       end
     end
 

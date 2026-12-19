@@ -45,6 +45,10 @@ funktioniert. Am besten an einer Übung durchgehen.
 
 - [ ] Alle AdF scannen den QR-Code und lassen ihr **Handy freigeben**. Das dauert pro
       Person einen Moment und soll nicht in der Ernstfallnacht passieren.
+- [ ] Server im Internet: Wer will, schaltet nach der Freigabe die **Mitteilungen** ein.
+      iPhones legen die Seite dafür zuerst auf den Home-Bildschirm, **vor** dem Wählen des
+      Namens (siehe [Einrücken mit dem Handy](handy.md)). Eine Durchsage schicken und
+      schauen, bei wem sie auf dem gesperrten Handy ankommt.
 - [ ] Ein paar Einsätze erfassen, Einheiten zuweisen, Status und Rückmeldungen vom Handy
       durchspielen, eine Durchsage an alle senden.
 - [ ] Einmal **Lage drucken** und mit Papier weiterarbeiten.

@@ -1581,6 +1581,7 @@ msgstr "Auch auf dem Grossbildschirm anzeigen"
 
 #: lib/emergency_response_web/live/board_live/message_dialog.ex
 #: lib/emergency_response_web/live/join_live.ex
+#: lib/emergency_response_web/push_text.ex
 #, elixir-autogen, elixir-format
 msgid "Announcement"
 msgstr "Durchsage"
@@ -1603,6 +1604,7 @@ msgstr "Durchsage an alle: %{text}"
 #: lib/emergency_response_web/labels.ex
 #: lib/emergency_response_web/live/join_live.ex
 #: lib/emergency_response_web/live/join_live.html.heex
+#: lib/emergency_response_web/push_text.ex
 #, elixir-autogen, elixir-format
 msgid "Command post"
 msgstr "Kommandoposten"
@@ -1672,6 +1674,7 @@ msgid "understood by %{count}"
 msgstr "von %{count} verstanden"
 
 #: lib/emergency_response_web/live/join_live.ex
+#: lib/emergency_response_web/push_text.ex
 #, elixir-autogen, elixir-format
 msgid "Message for you"
 msgstr "Nachricht für dich"
@@ -2788,3 +2791,68 @@ msgstr "noch keine Kopie geholt"
 #, elixir-autogen, elixir-format
 msgid "Standby: other version"
 msgstr "Bereitschaft: andere Version"
+
+#: lib/emergency_response_web/live/join_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "An iPhone only allows them for a page on the Home Screen: tap Share, then \"Add to Home Screen\", and open the page from there. Do this before you choose your name, as the phone is approved for the page on the Home Screen."
+msgstr "Ein iPhone erlaubt sie nur für eine Seite auf dem Home-Bildschirm: «Teilen» antippen, dann «Zum Home-Bildschirm», und die Seite von dort öffnen. Mach das, bevor du deinen Namen wählst: Freigegeben wird das Handy für die Seite auf dem Home-Bildschirm."
+
+#: lib/emergency_response_web/live/join_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Get a new job and messages from the command post also while this page is closed or the phone is locked."
+msgstr "Neue Aufträge und Nachrichten vom KP auch erhalten, wenn diese Seite geschlossen oder das Handy gesperrt ist."
+
+#: lib/emergency_response_web/push_text.ex
+#, elixir-autogen, elixir-format
+msgid "New job #%{number}: %{title}"
+msgstr "Neuer Auftrag #%{number}: %{title}"
+
+#: lib/emergency_response_web/live/join_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Notifications"
+msgstr "Mitteilungen"
+
+#: lib/emergency_response_web/live/join_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Notifications are blocked"
+msgstr "Mitteilungen sind blockiert"
+
+#: lib/emergency_response_web/live/join_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Notifications are on."
+msgstr "Mitteilungen sind eingeschaltet."
+
+#: lib/emergency_response_web/live/join_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Notifications could not be turned on"
+msgstr "Mitteilungen konnten nicht eingeschaltet werden"
+
+#: lib/emergency_response_web/live/join_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Notifications on an iPhone"
+msgstr "Mitteilungen auf dem iPhone"
+
+#: lib/emergency_response_web/live/join_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "The radio remains the main means."
+msgstr "Der Funk bleibt das Hauptmittel."
+
+#: lib/emergency_response_web/live/join_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "This phone does not allow notifications for this page. Allow them in the settings of the browser or the phone, then open the page again."
+msgstr "Dieses Handy erlaubt keine Mitteilungen für diese Seite. Erlaube sie in den Einstellungen des Browsers oder des Handys und öffne die Seite neu."
+
+#: lib/emergency_response_web/live/join_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Try again"
+msgstr "Nochmals versuchen"
+
+#: lib/emergency_response_web/live/join_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Turn off"
+msgstr "Ausschalten"
+
+#: lib/emergency_response_web/live/join_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Turn on notifications"
+msgstr "Mitteilungen einschalten"

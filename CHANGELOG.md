@@ -8,6 +8,14 @@ the release notes; the database is brought up to date when the board starts.
 - On a new board whose settings nobody has saved yet, changes made at the same moment
   could leave open pages without the newest state until the next change ("Database busy"
   in the log). Showing a board no longer writes to its database.
+- Notifications for the crews' phones, on a server on the internet: an approved phone can
+  turn them on on its check-in page, and is then told about a new job for its unit, a
+  message or an announcement also while the page is closed or the phone is locked. Only
+  people who are checked in are told. An iPhone needs the page on its Home Screen first
+  (`docs/de/handy.md`). The server sends them, encrypted for the phone, to the push
+  services of Apple, Google, Mozilla and Microsoft, which it has to reach over HTTPS;
+  there is nothing to set up. The database gets a new table. A laptop in the command
+  post's own network has no notifications, as browsers want HTTPS for them.
 
 ## 2.0.1 – 2026-12-19
 

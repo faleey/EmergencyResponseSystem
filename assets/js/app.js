@@ -24,7 +24,7 @@ import {Socket} from "phoenix"
 import {LiveSocket} from "phoenix_live_view"
 import {hooks as colocatedHooks} from "phoenix-colocated/emergency_response"
 import topbar from "../vendor/topbar"
-import {OpsMap, LocationPicker, JobMap, ScreenMap, BigScreen, AutoPage, Clock} from "./hooks"
+import {OpsMap, LocationPicker, JobMap, ScreenMap, BigScreen, AutoPage, Clock, Push, endPush} from "./hooks"
 
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content")
 const liveSocket = new LiveSocket("/live", Socket, {
@@ -37,7 +37,7 @@ const liveSocket = new LiveSocket("/live", Socket, {
     compact: localStorage.getItem("ers:compact") === "1",
     tz_offset: -new Date().getTimezoneOffset(),
   }),
-  hooks: {...colocatedHooks, OpsMap, LocationPicker, JobMap, ScreenMap, BigScreen, AutoPage, Clock},
+  hooks: {...colocatedHooks, OpsMap, LocationPicker, JobMap, ScreenMap, BigScreen, AutoPage, Clock, Push},
 })
 
 // Remember the name of the person using this device (set via the name dialog).
@@ -47,7 +47,11 @@ window.addEventListener("phx:store-name", (e) => localStorage.setItem("ers:user"
 window.addEventListener("phx:store-compact", (e) => localStorage.setItem("ers:compact", e.detail.compact ? "1" : "0"))
 
 // Remember on a personal phone who checked in with the QR code ("" forgets).
-window.addEventListener("phx:store-member", (e) => localStorage.setItem("ers:member", e.detail.token))
+// A phone that no longer belongs to anybody gets no notifications either.
+window.addEventListener("phx:store-member", (e) => {
+  localStorage.setItem("ers:member", e.detail.token)
+  if (e.detail.token === "") endPush()
+})
 
 // Copies an element's text. The clipboard API only exists on https/localhost,
 // so fall back to selecting it on plain http in the local network.
