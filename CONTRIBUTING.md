@@ -41,6 +41,11 @@ CI runs the same checks and builds the Docker image. A few rules the code follow
   No external service may become necessary for the board itself.
 - **Every change goes through the journal** (`EmergencyResponse.Operations.Changes`), so
   all devices update and the event can be traced afterwards.
+- **Every process works on one board.** On a server with several boards, the board of a
+  request or page is kept in its own process, and a new process does not inherit it. Start
+  other processes with `Boards.async/1`, `Boards.start_task/1` or `Boards.bind/1`
+  (`EmergencyResponse.Boards`), never with `Task` or `spawn` directly. A plain `Task`
+  works with a single board, so the mistake only shows on the server.
 - **No references to a particular fire brigade** in the repository: examples use invented
   names (`Magazin 1`, `Kpl Muster Hans`). Your own firehouses go into
   `priv/repo/seeds.local.exs`, which Git ignores.

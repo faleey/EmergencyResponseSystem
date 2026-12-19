@@ -4,6 +4,7 @@ This is a web application written using the Phoenix web framework.
 
 - Use `mix precommit` alias when you are done with all changes and fix any pending issues
 - Use the already included and available `:req` (`Req`) library for HTTP requests, **avoid** `:httpoison`, `:tesla`, and `:httpc`. Req is included by default and is the preferred HTTP client for Phoenix apps
+- **Never** pass a plain function to `Task.*`, `spawn` or any other API that runs it in a new process in `lib/`. With several boards (see `EmergencyResponse.Boards`), the current board lives in the process dictionary and is not inherited. **Always** use `Boards.async/1`, `Boards.start_task/1`, or wrap the function with `Boards.bind/1` (e.g. `Task.async_stream(items, Boards.bind(&work/1))`). A plain `Task` passes the tests with a single board and only fails on a server with several
 
 ### Phoenix v1.8 guidelines
 

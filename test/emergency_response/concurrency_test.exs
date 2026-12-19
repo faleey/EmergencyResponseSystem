@@ -24,28 +24,21 @@ defmodule EmergencyResponse.ConcurrencyTest do
     %{board: board, station: station}
   end
 
-  defp at_once(board, items, fun) do
+  defp at_once(items, fun) do
     items
-    |> Task.async_stream(
-      fn item ->
-        :ok = Boards.enter(board.code)
-        fun.(item)
-      end,
-      max_concurrency: @at_once,
-      timeout: :infinity
-    )
+    |> Task.async_stream(Boards.bind(fun), max_concurrency: @at_once, timeout: :infinity)
     |> Enum.map(fn {:ok, result} -> result end)
   end
 
-  test "incidents reported at the same time all get a number of their own", %{board: board} do
+  test "incidents reported at the same time all get a number of their own" do
     results =
-      at_once(board, 1..40, &Operations.create_incident(%{"title" => "Keller #{&1}"}, [], "EL"))
+      at_once(1..40, &Operations.create_incident(%{"title" => "Keller #{&1}"}, [], "EL"))
 
     numbers = for {:ok, incident} <- results, do: incident.number
     assert Enum.sort(numbers) == Enum.to_list(1..40)
   end
 
-  test "everybody checking in at the same time is present", %{board: board, station: station} do
+  test "everybody checking in at the same time is present", %{station: station} do
     members =
       for n <- 1..40 do
         {:ok, member} = Personnel.create_member(%{"name" => "Muster #{n}"}, "test")
@@ -53,15 +46,15 @@ defmodule EmergencyResponse.ConcurrencyTest do
       end
 
     {tablet, phones} = Enum.split(members, 20)
-    results = at_once(board, tablet, &Personnel.check_in(&1, station.id, "Tablet"))
+    results = at_once(tablet, &Personnel.check_in(&1, station.id, "Tablet"))
     assert Enum.all?(results, &match?({:ok, _}, &1))
-    results = at_once(board, phones, &Personnel.register_phone(&1, station))
+    results = at_once(phones, &Personnel.register_phone(&1, station))
     assert Enum.all?(results, &match?({:ok, _}, &1))
 
     assert Operations.stats().present == 40
   end
 
-  test "teams assigned at the same time all arrive", %{board: board} do
+  test "teams assigned at the same time all arrive" do
     teams =
       for n <- 1..20 do
         {:ok, team} = Operations.create_team(%{"name" => "Gruppe #{n}"}, "test")
@@ -69,7 +62,7 @@ defmodule EmergencyResponse.ConcurrencyTest do
       end
 
     {:ok, incident} = Operations.create_incident(%{"title" => "Damm"}, [], "EL")
-    results = at_once(board, teams, &Operations.assign_team(&1, incident.id, "EL"))
+    results = at_once(teams, &Operations.assign_team(&1, incident.id, "EL"))
 
     assert Enum.all?(results, &match?({:ok, _}, &1))
     assert length(Operations.get_incident!(incident.id).teams) == 20

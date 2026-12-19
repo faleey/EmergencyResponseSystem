@@ -13,6 +13,9 @@ defmodule EmergencyResponse.Boards do
   From then on `EmergencyResponse.Repo` uses that board's database. The shared
   default database is not running in this mode, so code that forgets to enter a board
   fails instead of reading the data of another one.
+
+  A process started from there does not inherit the board. Start it with `async/1`,
+  `start_task/1` or `bind/1`, never with `Task` or `spawn` directly.
   """
   require Logger
 
@@ -177,6 +180,52 @@ defmodule EmergencyResponse.Boards do
     case get(current()) do
       %Board{name: name} -> name
       nil -> nil
+    end
+  end
+
+  ## Work in other processes
+
+  # A new process does not inherit the board: `current/0` is nil there, and `Repo` uses
+  # the default database, which is not running when there are several boards. With a
+  # single board it is, so a plain `Task` works on a laptop and only fails on the server.
+
+  @doc "Like `Task.async/1`, on the board of the calling process."
+  def async(fun) when is_function(fun, 0), do: fun |> bind() |> Task.async()
+
+  @doc "Like `Task.start/1`, on the board of the calling process."
+  def start_task(fun) when is_function(fun, 0), do: fun |> bind() |> Task.start()
+
+  @doc """
+  Returns a function that runs `fun` on the board of the calling process, whichever
+  process calls it. The board is taken when `bind/1` is called. For other functions
+  that run code elsewhere, such as `Task.async_stream/3`:
+
+      Task.async_stream(items, Boards.bind(&work/1))
+  """
+  def bind(fun) when is_function(fun, 0) do
+    code = current()
+
+    fn ->
+      enter!(code)
+      fun.()
+    end
+  end
+
+  def bind(fun) when is_function(fun, 1) do
+    code = current()
+
+    fn arg ->
+      enter!(code)
+      fun.(arg)
+    end
+  end
+
+  # With a single board there is none to enter: the default database is the right one.
+  defp enter!(nil), do: leave()
+
+  defp enter!(code) do
+    with {:error, reason} <- enter(code) do
+      raise "Board #{code} could not be entered: #{reason}"
     end
   end
 
