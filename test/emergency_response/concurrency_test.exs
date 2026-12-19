@@ -6,6 +6,7 @@ defmodule EmergencyResponse.ConcurrencyTest do
   use ExUnit.Case, async: false
 
   alias EmergencyResponse.{Boards, Operations, Personnel}
+  alias EmergencyResponse.Operations.Snapshot
 
   @moduletag :tmp_dir
   @at_once 5
@@ -66,5 +67,25 @@ defmodule EmergencyResponse.ConcurrencyTest do
 
     assert Enum.all?(results, &match?({:ok, _}, &1))
     assert length(Operations.get_incident!(incident.id).teams) == 20
+  end
+
+  test "the newest snapshot has every change made at the same time" do
+    :ok = Snapshot.subscribe()
+    at_once(1..40, &Operations.create_incident(%{"title" => "Keller #{&1}"}, [], "EL"))
+
+    snapshots = received_snapshots()
+    newest = Enum.max_by(snapshots, & &1.version)
+
+    assert length(newest.incidents) == 40
+    # Changes made while a snapshot was loading are sent with the next one.
+    assert length(snapshots) <= 40
+  end
+
+  defp received_snapshots do
+    receive do
+      {Snapshot, snapshot} -> [snapshot | received_snapshots()]
+    after
+      0 -> []
+    end
   end
 end

@@ -10,7 +10,8 @@ defmodule EmergencyResponse.Application do
     children =
       [
         EmergencyResponseWeb.Telemetry,
-        {Phoenix.PubSub, name: EmergencyResponse.PubSub}
+        {Phoenix.PubSub, name: EmergencyResponse.PubSub},
+        EmergencyResponse.Operations.Snapshot
       ] ++
         data() ++
         [

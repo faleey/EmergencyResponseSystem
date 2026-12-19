@@ -317,6 +317,8 @@ custom base map or as overlay.
 - `lib/emergency_response/personnel.ex` – AdF, presence, crews and personal phones
 - `lib/emergency_response/messaging.ex` – messages to crews and their feedback
 - `lib/emergency_response/operations/changes.ex` – journal entry and PubSub notice of every write
+- `lib/emergency_response/operations/snapshot.ex` – the board's state, loaded once per change for
+  all open boards, big screens and printouts
 - `lib/emergency_response/operations/*` – schemas (incident, team, journal entry, settings)
 - `lib/emergency_response/backup.ex` – regular backups and archives of the database
 - `lib/emergency_response/boards.ex` – several separate boards in one installation

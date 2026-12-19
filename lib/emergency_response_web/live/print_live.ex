@@ -5,8 +5,7 @@ defmodule EmergencyResponseWeb.PrintLive do
   """
   use EmergencyResponseWeb, :live_view
 
-  alias EmergencyResponse.Operations
-  alias EmergencyResponse.Operations.{Member, Team}
+  alias EmergencyResponse.Operations.{Member, Snapshot, Team}
   alias EmergencyResponseWeb.{BoardData, Labels}
 
   @blank_rows 6
@@ -14,7 +13,7 @@ defmodule EmergencyResponseWeb.PrintLive do
   @impl true
   def mount(_params, _session, socket) do
     if connected?(socket) do
-      Operations.subscribe()
+      Snapshot.subscribe()
       :timer.send_interval(30_000, :tick)
     end
 
@@ -25,19 +24,25 @@ defmodule EmergencyResponseWeb.PrintLive do
        board_name: EmergencyResponse.Boards.current_name(),
        blank_rows: @blank_rows
      )
-     |> load()}
+     |> display(Snapshot.load())}
   end
 
   @impl true
-  def handle_info({Operations, {:changed, _meta}}, socket), do: {:noreply, load(socket)}
-  def handle_info(:tick, socket), do: {:noreply, load(socket)}
+  def handle_info({Snapshot, snapshot}, socket) do
+    if Snapshot.newer?(snapshot, socket.assigns.snapshot),
+      do: {:noreply, display(socket, snapshot)},
+      else: {:noreply, socket}
+  end
 
-  defp load(socket) do
+  def handle_info(:tick, socket), do: {:noreply, display(socket, socket.assigns.snapshot)}
+
+  defp display(socket, snapshot) do
     assign(socket,
-      settings: Operations.get_settings(),
-      stats: Operations.stats(),
-      incidents: Operations.list_incidents(:active),
-      team_groups: BoardData.team_groups(Operations.list_stations(), Operations.list_teams()),
+      snapshot: snapshot,
+      settings: snapshot.settings,
+      stats: snapshot.stats,
+      incidents: Snapshot.incidents(snapshot, :active),
+      team_groups: BoardData.team_groups(snapshot.stations, snapshot.teams),
       now: DateTime.utc_now()
     )
   end
