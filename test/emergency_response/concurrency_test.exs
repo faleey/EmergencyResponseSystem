@@ -5,8 +5,8 @@ defmodule EmergencyResponse.ConcurrencyTest do
   """
   use ExUnit.Case, async: false
 
-  alias EmergencyResponse.{Boards, Operations, Personnel}
-  alias EmergencyResponse.Operations.Snapshot
+  alias EmergencyResponse.{Boards, Operations, Personnel, Repo}
+  alias EmergencyResponse.Operations.{Settings, Snapshot}
 
   @moduletag :tmp_dir
   @at_once 5
@@ -79,6 +79,38 @@ defmodule EmergencyResponse.ConcurrencyTest do
     assert length(newest.incidents) == 40
     # Changes made while a snapshot was loading are sent with the next one.
     assert length(snapshots) <= 40
+  end
+
+  test "a new board is only read when it is shown, so others can write meanwhile", ctx do
+    {:ok, board} = Boards.open("Feuerwehr Neu")
+    :ok = Boards.enter(board.code)
+
+    # As in Snapshot.load/0: a read transaction, in which somebody else commits a change.
+    assert {:ok, %Settings{event_name: ""}} =
+             Repo.transact(
+               fn ->
+                 assert Operations.list_incidents() == []
+
+                 task = Boards.async(fn -> Operations.add_note(%{"note" => "Lage"}, "EL") end)
+                 assert {:ok, _} = Task.await(task)
+
+                 {:ok, Operations.get_settings()}
+               end,
+               mode: :deferred
+             )
+
+    assert Repo.aggregate(Settings, :count) == 0
+    :ok = Boards.enter(ctx.board.code)
+  end
+
+  test "settings saved for the first time on two devices stay a single row" do
+    # Both have opened the dialog before anything was saved.
+    seen = Operations.get_settings()
+    {:ok, _} = Operations.update_settings(seen, %{"event_name" => "Sturm"}, "EL")
+    {:ok, _} = Operations.update_settings(seen, %{"map_zoom" => 12}, "KP")
+
+    assert %Settings{event_name: "Sturm", map_zoom: 12} = Operations.get_settings()
+    assert Repo.aggregate(Settings, :count) == 1
   end
 
   defp received_snapshots do
