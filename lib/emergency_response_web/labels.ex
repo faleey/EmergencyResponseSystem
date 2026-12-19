@@ -182,6 +182,11 @@ defmodule EmergencyResponseWeb.Labels do
   # Longer texts are shortened on the screen, but not in the export.
   @max_value 120
 
+  @doc "Role of a login."
+  def role("admin"), do: gettext("Board admin")
+  def role("command_post"), do: gettext("Command post")
+  def role(other), do: to_string(other)
+
   @doc "With `full: true` nothing is shortened."
   def journal_text(entry, opts \\ [])
 
@@ -309,6 +314,30 @@ defmodule EmergencyResponseWeb.Labels do
 
       "event_reset" ->
         gettext("Board reset – new journal started")
+
+      "account_created" ->
+        gettext("Login for %{name} created (%{role})", name: p["name"], role: role(p["role"]))
+
+      "account_changed" ->
+        gettext("Login of %{name} changed (%{role})", name: p["name"], role: role(p["role"]))
+
+      "account_password_reset" ->
+        gettext("New password for %{name}", name: p["name"])
+
+      "account_deactivated" ->
+        gettext("Login of %{name} deactivated", name: p["name"])
+
+      "account_activated" ->
+        gettext("Login of %{name} activated again", name: p["name"])
+
+      "account_deleted" ->
+        gettext("Login of %{name} deleted", name: p["name"])
+
+      "device_link_created" ->
+        gettext("Device link %{name} created", name: p["name"])
+
+      "device_link_deleted" ->
+        gettext("Device link %{name} withdrawn", name: p["name"])
 
       other ->
         other

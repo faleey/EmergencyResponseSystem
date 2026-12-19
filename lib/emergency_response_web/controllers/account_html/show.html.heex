@@ -1,0 +1,71 @@
+<Layouts.app flash={@flash}>
+  <div class="mx-auto max-w-lg space-y-4 p-6">
+    <.link
+      navigate={~p"/"}
+      id="back-to-board"
+      class="inline-flex items-center gap-1 text-sm font-semibold hover:underline"
+    >
+      <.icon name="hero-arrow-left-micro" class="size-4" /> {gettext("To the board")}
+    </.link>
+
+    <section id="own-account" class="space-y-1 rounded-2xl border border-base-300 bg-base-100 p-6">
+      <p class="text-sm opacity-70">{gettext("Your login")}</p>
+      <h1 class="text-2xl font-bold break-words">{@account.name}</h1>
+      <p class="text-sm">
+        <span class="font-mono">{@account.username}</span>
+        · {EmergencyResponseWeb.Labels.role(@account.role)}
+      </p>
+      <p class="pt-2 text-sm opacity-80">
+        {gettext(
+          "The journal shows what you do under this name. Only a board admin can change it."
+        )}
+      </p>
+    </section>
+
+    <form
+      id="password-form"
+      action={~p"/account/password"}
+      method="post"
+      class="space-y-4 rounded-2xl border border-base-300 bg-base-100 p-6"
+    >
+      <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
+      <h2 class="font-bold">{gettext("Change password")}</h2>
+      <.field
+        id="current-password"
+        name="current"
+        type="password"
+        label={gettext("Current password")}
+        autocomplete="current-password"
+      />
+      <.field
+        id="new-password"
+        name="new"
+        type="password"
+        label={gettext("New password (at least 10 characters)")}
+        minlength="10"
+        autocomplete="new-password"
+      />
+      <p :if={@error} id="password-error" class="text-sm font-medium text-red-600">{@error}</p>
+      <p class="text-xs opacity-70">
+        {gettext("Your other devices are logged out and need the new password.")}
+      </p>
+      <.button type="submit">{gettext("Change password")}</.button>
+    </form>
+
+    <div class="flex flex-wrap gap-2">
+      <.link
+        :if={@account.role == "admin"}
+        navigate={~p"/accounts"}
+        id="to-accounts"
+        class="ers-btn-outline"
+      >
+        <.icon name="hero-users-micro" class="size-4" /> {gettext("Logins and device links")}
+      </.link>
+      <.link href={~p"/logout"} method="delete" id="logout" class="ers-btn-outline">
+        <.icon name="hero-arrow-right-start-on-rectangle-micro" class="size-4" /> {gettext(
+          "Log out"
+        )}
+      </.link>
+    </div>
+  </div>
+</Layouts.app>

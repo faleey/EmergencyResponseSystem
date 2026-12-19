@@ -23,6 +23,12 @@ the release notes; the database is brought up to date when the board starts.
 - Pages send a Content Security Policy: scripts only from the board, connections only to
   the board, and no embedding in other sites. CI checks the code with Sobelow and the
   dependencies against known vulnerabilities, the latter also every Monday.
+- Personal logins replace the shared board password: everybody of the command post logs
+  in with their own username and password, and the journal names them. Board admins
+  create and withdraw logins and device links for big screens and printouts
+  (`/accounts`). A board opened before keeps its password until its admin has created
+  their own login (log in with an empty username). The laptop's `ACCESS_PIN` and the
+  check-in by QR code are unchanged. Opening a board now asks for its first admin.
 - With many devices open, a change needs far less work on the server: the board is loaded
   once and sent to all boards, big screens and printouts, instead of each of them loading
   it.

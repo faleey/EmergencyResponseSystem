@@ -25,7 +25,7 @@
             name="board"
             value={@code}
             inputmode="numeric"
-            autocomplete="username"
+            autocomplete="off"
             placeholder="123 456"
             maxlength="12"
             autofocus={@code == ""}
@@ -34,26 +34,42 @@
           />
         </label>
         <label class="block space-y-1">
-          <span class="text-sm font-semibold">{gettext("Password")}</span>
+          <span class="text-sm font-semibold">{gettext("Username")}</span>
           <input
-            id="board-password"
+            id="login-username"
             type="text"
-            name="password"
-            autocomplete="current-password"
+            name="username"
+            value={@username}
+            autocomplete="username"
             autocapitalize="none"
             autocorrect="off"
             spellcheck="false"
-            placeholder="abcd-efgh-jkmn"
             maxlength="40"
             autofocus={@code != ""}
+            class="w-full rounded-lg border border-base-300 bg-base-200 px-4 py-3 text-lg focus:outline-none focus:ring-2 focus:ring-red-600"
+          />
+        </label>
+        <label class="block space-y-1">
+          <span class="text-sm font-semibold">{gettext("Password")}</span>
+          <input
+            id="board-password"
+            type="password"
+            name="password"
+            autocomplete="current-password"
+            maxlength="200"
             required
-            class="w-full rounded-lg border border-base-300 bg-base-200 px-4 py-3 font-mono text-xl tracking-wider focus:outline-none focus:ring-2 focus:ring-red-600"
+            class="w-full rounded-lg border border-base-300 bg-base-200 px-4 py-3 text-lg focus:outline-none focus:ring-2 focus:ring-red-600"
           />
         </label>
         <p :if={@error} id="login-error" class="text-sm font-medium text-red-600">{@error}</p>
         <.button type="submit" variant="large">
-          {gettext("Join")}
+          {gettext("Log in")}
         </.button>
+        <p class="text-xs opacity-70">
+          {gettext(
+            "No login yet? Your board admin creates one for you. A board from before personal logins: leave the username empty and enter the board password once, to create its first admin."
+          )}
+        </p>
       </form>
       <.link
         href={~p"/open"}

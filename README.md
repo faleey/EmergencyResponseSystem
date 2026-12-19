@@ -232,11 +232,21 @@ that matches the version in `mix.exs`; then set `IMAGE` to it instead.
 ### Boards
 
 - **Open** (`/open`): once per fire brigade, with its name and the `OPENING_CODE` you gave
-  it. The board gets a six-digit code and a password, both generated.
-- **Join** (`/login`): every device enters code and password once. Settings → "Access data"
-  shows them again, with a link and for printing. A new password created there logs all
-  other devices out.
-- **Check-in** by QR code needs neither.
+  it. The person opening it chooses their own login as the board's admin. The board gets
+  a six-digit code.
+- **Logins** (your name at the top of the board → "Logins and device links"): the board admin creates a
+  personal login for everybody of the command post, with the role *command post* or
+  *board admin*. The password is generated and shown once; everybody can change their own.
+  The journal names the person logged in. A new password, deactivating or deleting a login
+  closes its open pages at once.
+- **Log in** (`/login`): board code, username and password.
+- **Device links** for a big screen or a printer: open once on the device, they show the
+  big screen and the printout without a login, until the admin withdraws them.
+- **Check-in** by QR code needs none of this.
+
+A board opened before personal logins keeps working with its board password until its
+admin logs in once with it (username empty), and creates their own login; from then on
+the board password no longer works.
 
 The board stays for all events: firehouses, vehicles, people, settings and approved phones
 are entered once. "Reset board" clears incidents and journal after an event.
@@ -245,9 +255,9 @@ For the operator of the server, who can also read the data of all boards:
 
 ```sh
 docker compose exec app bin/emergency_response eval 'EmergencyResponse.Boards.print_list()'
-# if a fire brigade has lost its password
-docker compose exec app bin/emergency_response eval 'EmergencyResponse.Boards.print_new_password("482913")'
-docker compose restart app      # closes pages still open with the old password
+# if a fire brigade has lost its admin's access: new password for the login "anna",
+# made an active admin (a new admin login if there is none of that name)
+docker compose exec app bin/emergency_response rpc 'EmergencyResponse.Boards.print_admin_password("482913", "anna")'
 # delete a board with its backups, for good
 docker compose stop app
 docker compose run --rm --no-deps app rm -r /data/boards/482913
@@ -255,8 +265,9 @@ docker compose up -d
 ```
 
 Everything is in the volume `boards` (`docker compose down -v` would delete it), including
-`.emergency_response_secret`. Without this key the passwords cannot be read any more and
-have to be renewed as above, so back it up as well.
+`.emergency_response_secret`. Without this key all devices have to log in again, so back
+it up as well. Copies of a board for download and away from the server contain no logins
+(no password hashes).
 
 ### What is different from the command post's own network
 

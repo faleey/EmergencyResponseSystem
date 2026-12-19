@@ -100,7 +100,18 @@
             data-connecting={gettext("Connecting…")}
           ></span>
         </span>
+        <.link
+          :if={@account}
+          href={~p"/account"}
+          id="account-link"
+          class="ers-tap inline-flex max-w-[9rem] items-center gap-1 rounded-lg px-2 text-sm transition hover:bg-base-200"
+          title={gettext("Your login")}
+        >
+          <.icon name="hero-user-circle" class="size-5 shrink-0" />
+          <span class="truncate">{@actor}</span>
+        </.link>
         <button
+          :if={!@account}
           type="button"
           id="user-button"
           phx-click="edit_name"

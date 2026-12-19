@@ -8,8 +8,11 @@ funktioniert. Am besten an einer Übung durchgehen.
 - [ ] **Wo läuft sie?** Auf einem Server im Internet (alle KP und Magazine erreichen ihn)
       oder auf einem Laptop im eigenen Netzwerk des KP. Siehe README.
 - [ ] **Board eröffnen** (Server) oder auf dem Laptop mit Docker Desktop starten. Server:
-      Zugangsdaten (Einstellungen → «Zugangsdaten») ausdrucken und beim KP-Material
-      versorgen.
+      Zugangsdaten (Board-Code und Adresse, Einstellungen → «Zugangsdaten») ausdrucken
+      und beim KP-Material versorgen.
+- [ ] Server: **Logins** für alle im KP erstellen (eigener Name oben auf dem
+      Board → «Logins und Gerätelinks»), mindestens zwei Board-Admins. Für Grossbildschirm und
+      Drucker je einen **Gerätelink**.
 - [ ] **Magazine** mit Standort auf der Karte erfassen.
 - [ ] **Einheiten**: Fahrzeuge und Gruppen mit Funkrufname, je Magazin.
 - [ ] **AdF-Liste** unter `/people`: eine Person pro Zeile einfügen, z. B. `Kpl Muster Hans`,

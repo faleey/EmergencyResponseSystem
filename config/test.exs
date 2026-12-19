@@ -42,3 +42,6 @@ config :emergency_response, EmergencyResponse.Alerts,
   req_options: [plug: {Req.Test, EmergencyResponse.Alerts}, retry: false],
   # The tests check when they want to (Alerts.check_now/0).
   check_seconds: 3600
+
+# Passwords are hashed with far fewer rounds than on a server.
+config :emergency_response, password_iterations: 1_000

@@ -12,8 +12,24 @@ defmodule EmergencyResponseWeb.Router do
     plug EmergencyResponseWeb.Plugs.Locale
   end
 
+  # Who may open what, see RequirePin: a person's login or the laptop's PIN ...
   pipeline :protected do
     plug EmergencyResponseWeb.Plugs.RequirePin
+  end
+
+  # ... also a big screen's device link ...
+  pipeline :display do
+    plug EmergencyResponseWeb.Plugs.RequirePin, allow: [:account, :pin, :device]
+  end
+
+  # ... only a person's login ...
+  pipeline :account do
+    plug EmergencyResponseWeb.Plugs.RequirePin, allow: [:account]
+  end
+
+  # ... or the board password of a board without logins, to create its first admin.
+  pipeline :setup do
+    plug EmergencyResponseWeb.Plugs.RequirePin, allow: [:setup]
   end
 
   # Docker's health check, see HealthController.
@@ -29,6 +45,7 @@ defmodule EmergencyResponseWeb.Router do
     delete "/logout", PinController, :delete
     get "/open", OpenController, :new
     post "/open", OpenController, :create
+    get "/device/:token", DeviceController, :show
 
     # Opened by scanning a firehouse's QR code; deliberately without PIN.
     live_session :join, on_mount: {EmergencyResponseWeb.LiveHooks, :public} do
@@ -37,10 +54,35 @@ defmodule EmergencyResponseWeb.Router do
   end
 
   scope "/", EmergencyResponseWeb do
-    pipe_through [:browser, :protected]
+    pipe_through [:browser, :setup]
+
+    get "/setup", AccountController, :setup
+    post "/setup", AccountController, :create_admin
+  end
+
+  scope "/", EmergencyResponseWeb do
+    pipe_through [:browser, :account]
 
     get "/access", OpenController, :show
-    post "/access/password", OpenController, :renew
+    get "/account", AccountController, :show
+    post "/account/password", AccountController, :change_password
+
+    live_session :admin, on_mount: {EmergencyResponseWeb.LiveHooks, :admin} do
+      live "/accounts", AccountsLive, :index
+    end
+  end
+
+  scope "/", EmergencyResponseWeb do
+    pipe_through [:browser, :display]
+
+    live_session :display, on_mount: {EmergencyResponseWeb.LiveHooks, :display} do
+      live "/screen", ScreenLive, :show
+      live "/print", PrintLive, :show
+    end
+  end
+
+  scope "/", EmergencyResponseWeb do
+    pipe_through [:browser, :protected]
     get "/export/journal.csv", ExportController, :journal
     get "/export/incidents.csv", ExportController, :incidents
     get "/export/backup.db", ExportController, :backup
@@ -64,8 +106,6 @@ defmodule EmergencyResponseWeb.Router do
       live "/types/new", BoardLive, :new_type
       live "/types/:id", BoardLive, :edit_type
       live "/settings", BoardLive, :settings
-      live "/screen", ScreenLive, :show
-      live "/print", PrintLive, :show
     end
   end
 

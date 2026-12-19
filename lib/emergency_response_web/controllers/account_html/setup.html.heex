@@ -1,0 +1,48 @@
+<Layouts.app flash={@flash}>
+  <div class="grid min-h-dvh place-items-center p-6">
+    <form
+      id="setup-form"
+      action={~p"/setup"}
+      method="post"
+      class="w-full max-w-sm space-y-5 rounded-2xl border border-base-300 bg-base-100 p-8 shadow-xl"
+    >
+      <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
+      <div>
+        <h1 class="text-lg font-bold">{gettext("Personal logins")}</h1>
+        <p class="text-sm opacity-80">
+          {gettext(
+            "From now on everybody logs in with their own username, and the journal shows who did what. Create your own login as the board's admin; then create the others'. The board password no longer works afterwards."
+          )}
+        </p>
+      </div>
+      <.field
+        id="setup-name"
+        name="name"
+        label={gettext("Your name")}
+        value={@name}
+        maxlength="80"
+        autocomplete="name"
+        autofocus
+      />
+      <.field
+        id="setup-username"
+        name="username"
+        label={gettext("Username")}
+        value={@username}
+        maxlength="40"
+        autocomplete="username"
+        autocapitalize="none"
+      />
+      <.field
+        id="setup-password"
+        name="password"
+        type="password"
+        label={gettext("Password (at least 10 characters)")}
+        minlength="10"
+        autocomplete="new-password"
+      />
+      <p :if={@error} id="setup-error" class="text-sm font-medium text-red-600">{@error}</p>
+      <.button type="submit" variant="large">{gettext("Create my login")}</.button>
+    </form>
+  </div>
+</Layouts.app>

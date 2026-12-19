@@ -14,7 +14,7 @@ defmodule EmergencyResponseWeb.BoardLive do
   import EmergencyResponseWeb.BoardComponents
   import EmergencyResponseWeb.BoardLive.Helpers
 
-  alias EmergencyResponse.{Backup, Boards, Messaging, Operations}
+  alias EmergencyResponse.{Accounts, Backup, Boards, Messaging, Operations}
   alias EmergencyResponse.Operations.{Incident, Snapshot}
   alias EmergencyResponseWeb.{BoardData, Labels, LiveHooks, MapConfig}
 
@@ -49,14 +49,19 @@ defmodule EmergencyResponseWeb.BoardLive do
       :timer.send_interval(30_000, :tick)
     end
 
-    actor = connect_params |> Map.get("user_name", "") |> to_string() |> clean_name()
+    actor =
+      LiveHooks.actor(
+        socket,
+        connect_params |> Map.get("user_name", "") |> to_string() |> clean_name()
+      )
 
     socket =
       socket
       |> assign(
         actor: actor,
         board_name: Boards.current_name(),
-        ask_name: connected?(socket) and actor == "",
+        # A login has its name; a laptop's device is asked for one.
+        ask_name: connected?(socket) and actor == "" and socket.assigns.account == nil,
         name_form: to_form(%{"name" => actor}, as: :user),
         filter: "active",
         tab: "incidents",
@@ -251,6 +256,11 @@ defmodule EmergencyResponseWeb.BoardLive do
   end
 
   ## User name
+
+  # With a login, the name is the login's.
+  def handle_event(event, _params, %{assigns: %{account: %Accounts.Account{}}} = socket)
+      when event in ~w(edit_name save_name),
+      do: {:noreply, socket}
 
   def handle_event("edit_name", _params, socket) do
     {:noreply,

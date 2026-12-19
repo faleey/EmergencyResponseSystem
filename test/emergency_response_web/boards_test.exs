@@ -10,11 +10,12 @@ defmodule EmergencyResponseWeb.BoardsTest do
   import Phoenix.LiveViewTest
   import Plug.Conn
 
-  alias EmergencyResponse.{Backup, Boards, Messaging, Operations, Personnel, Repo}
+  alias EmergencyResponse.{Accounts, Backup, Boards, Messaging, Operations, Personnel, Repo}
   alias EmergencyResponse.Operations.IncidentTypes
 
   @endpoint EmergencyResponseWeb.Endpoint
   @opening_code "oeffne dich bitte"
+  @password "sicheres passwort"
   @moduletag :tmp_dir
 
   setup %{tmp_dir: dir} do
@@ -26,6 +27,15 @@ defmodule EmergencyResponseWeb.BoardsTest do
 
     {:ok, north} = Boards.open("Feuerwehr Nord")
     {:ok, south} = Boards.open("Feuerwehr Süd")
+
+    # Every board has its admin, with the same username on both.
+    for board <- [north, south] do
+      {:ok, _} =
+        on(board, fn ->
+          Accounts.create_first_admin(%{"name" => "Admin", "username" => "admin"}, @password)
+        end)
+    end
+
     %{conn: new_conn(), north: north, south: south}
   end
 
@@ -44,10 +54,10 @@ defmodule EmergencyResponseWeb.BoardsTest do
     |> put_req_header("x-forwarded-proto", "https")
   end
 
-  defp login(conn, code, password),
-    do: post(conn, ~p"/login", %{"board" => code, "password" => password})
+  defp login(conn, code, username, password),
+    do: post(conn, ~p"/login", %{"board" => code, "username" => username, "password" => password})
 
-  defp logged_in(board), do: login(new_conn(), board.code, board.password)
+  defp logged_in(board), do: login(new_conn(), board.code, "admin", @password)
 
   # Runs on a board without leaving it set in the test's process.
   defp on(board, fun) do
@@ -61,29 +71,44 @@ defmodule EmergencyResponseWeb.BoardsTest do
     do: on(board, fn -> Operations.create_incident(%{"title" => title}, [], "t") end)
 
   describe "opening" do
-    test "creates a board with code and password and logs in", %{conn: conn} do
-      params = %{"name" => "Feuerwehr West", "opening_code" => @opening_code}
-      conn = post(conn, ~p"/open", params)
+    @opening %{
+      "name" => "Feuerwehr West",
+      "opening_code" => @opening_code,
+      "admin_name" => "Muster Anna",
+      "username" => "anna",
+      "password" => @password
+    }
+
+    test "creates a board with its first admin and logs in", %{conn: conn} do
+      conn = post(conn, ~p"/open", @opening)
       assert redirected_to(conn) == "/access"
 
       [west] = Enum.filter(Boards.list(), &(&1.name == "Feuerwehr West"))
       assert west.code =~ ~r/\A\d{6}\z/
-      assert west.password =~ ~r/\A[a-z2-9]{4}-[a-z2-9]{4}-[a-z2-9]{4}\z/
 
       page = conn |> get(~p"/access") |> html_response(200)
-      assert page =~ west.password
       assert page =~ "/login?board=#{west.code}"
+      refute page =~ west.password
+
       assert {:ok, view, _} = live(conn, ~p"/")
       assert has_element?(view, "#board-title", "Feuerwehr West")
+      assert has_element?(view, "#account-link", "Muster Anna")
+      assert {:ok, _, _} = live(conn, ~p"/accounts")
+
+      assert [%{username: "anna", role: "admin"}] = on(west, &Accounts.list_accounts/0)
+      assert redirected_to(login(new_conn(), west.code, "anna", @password)) == "/"
     end
 
-    test "needs the opening code and a name", %{conn: conn} do
+    test "needs the opening code, a name and the admin's login", %{conn: conn} do
       for params <- [
-            %{"name" => "X", "opening_code" => "falsch"},
-            %{"name" => "X", "opening_code" => ""},
-            %{"name" => "X"},
-            %{"name" => " ", "opening_code" => @opening_code},
-            %{"opening_code" => @opening_code}
+            %{@opening | "opening_code" => "falsch"},
+            %{@opening | "opening_code" => ""},
+            Map.delete(@opening, "opening_code"),
+            %{@opening | "name" => " "},
+            Map.delete(@opening, "name"),
+            %{@opening | "admin_name" => ""},
+            %{@opening | "username" => "Anna Muster"},
+            %{@opening | "password" => "zu kurz"}
           ] do
         assert html_response(post(conn, ~p"/open", params), 200)
       end
@@ -93,60 +118,276 @@ defmodule EmergencyResponseWeb.BoardsTest do
 
     test "is closed if the operator has not set a code", %{conn: conn} do
       Application.put_env(:emergency_response, :opening_code, "")
-      assert html_response(post(conn, ~p"/open", %{"name" => "X", "opening_code" => ""}), 200)
+      assert html_response(post(conn, ~p"/open", %{@opening | "opening_code" => ""}), 200)
       assert length(Boards.list()) == 2
     end
   end
 
   describe "login" do
-    test "forgives how code and password are typed", %{north: north} do
+    test "forgives how code and username are typed", %{north: north} do
       code = String.slice(north.code, 0, 3) <> " " <> String.slice(north.code, 3, 3)
-      password = " " <> (north.password |> String.upcase() |> String.replace("-", " "))
-      assert redirected_to(login(new_conn(), code, password)) == "/"
+      assert redirected_to(login(new_conn(), code, " Admin ", @password)) == "/"
     end
 
-    test "needs the password of this very board", ctx do
-      for {code, password} <- [
-            {ctx.north.code, ctx.south.password},
-            {ctx.north.code, ""},
-            {"000000", ctx.north.password},
-            {"../" <> ctx.north.code, ctx.south.password},
-            {nil, nil},
-            {%{"a" => "b"}, ["c"]}
+    test "needs the login of this very board", ctx do
+      on(ctx.south, fn ->
+        {:ok, _, _} =
+          Accounts.create_account(
+            %{"name" => "Süd", "username" => "sued", "role" => "admin"},
+            "t"
+          )
+      end)
+
+      for {code, username, password} <- [
+            {ctx.north.code, "admin", "falsch"},
+            {ctx.north.code, "sued", @password},
+            {ctx.north.code, "admin", ""},
+            {ctx.north.code, "", ctx.north.password},
+            {"000000", "admin", @password},
+            {"../" <> ctx.north.code, "sued", @password},
+            {nil, nil, nil},
+            {%{"a" => "b"}, ["c"], %{}}
           ] do
-        assert html_response(login(new_conn(), code, password), 200)
+        assert html_response(login(new_conn(), code, username, password), 200)
       end
     end
 
     test "blocks an address after too many attempts", %{conn: conn, north: north} do
-      for _ <- 1..10, do: login(conn, north.code, "falsch")
-      assert html_response(login(conn, north.code, north.password), 429)
-      params = %{"name" => "X", "opening_code" => @opening_code}
-      assert html_response(post(conn, ~p"/open", params), 429)
+      for _ <- 1..10, do: login(conn, north.code, "admin", "falsch")
+      assert html_response(login(conn, north.code, "admin", @password), 429)
+      assert html_response(post(conn, ~p"/open", %{"name" => "X"}), 429)
       assert redirected_to(logged_in(north)) == "/"
     end
 
     test "is required for everything", %{conn: conn} do
-      for path <- [~p"/access", ~p"/export/backup.db", ~p"/export/journal.csv", ~p"/", ~p"/print"],
+      for path <-
+            ~w(/access /account /accounts /setup /export/backup.db /export/journal.csv / /print /screen),
           do: assert(redirected_to(get(conn, path)) == "/login")
     end
 
     test "uses a secure cookie and the visitor's address from the proxy", %{north: north} do
-      conn = login(new_conn(), north.code, north.password)
+      conn = logged_in(north)
       assert conn.resp_cookies["_emergency_response_key"].secure
       assert [_] = get_resp_header(conn, "strict-transport-security")
       assert {10, _, _, _} = conn.remote_ip
     end
 
-    test "a new password logs the other devices out, not the own one", %{north: north} do
+    test "a new own password logs the other devices out, not the own one", %{north: north} do
       other = logged_in(north)
-      own = post(logged_in(north), ~p"/access/password")
-      assert redirected_to(own) == "/access"
 
+      own =
+        post(logged_in(north), ~p"/account/password", %{
+          "current" => @password,
+          "new" => "neues langes passwort"
+        })
+
+      assert redirected_to(own) == "/account"
       assert {:ok, _, _} = live(own, ~p"/")
       assert {:error, {:redirect, %{to: "/login"}}} = live(other, ~p"/")
-      assert html_response(login(new_conn(), north.code, north.password), 200)
-      assert redirected_to(logged_in(Boards.get(north.code))) == "/"
+      assert html_response(login(new_conn(), north.code, "admin", @password), 200)
+      assert redirected_to(login(new_conn(), north.code, "admin", "neues langes passwort")) == "/"
+    end
+
+    test "the board password no longer works once the board has logins", %{north: north} do
+      assert html_response(login(new_conn(), north.code, "", north.password), 200)
+    end
+  end
+
+  describe "logins of the command post" do
+    defp revealed(view) do
+      view
+      |> render()
+      |> LazyHTML.from_fragment()
+      |> LazyHTML.query("#revealed-value")
+      |> LazyHTML.text()
+      |> String.trim()
+    end
+
+    defp add_login(view, username, role \\ "command_post") do
+      view
+      |> form("#account-form",
+        account: %{name: "Muster #{username}", username: username, role: role}
+      )
+      |> render_submit()
+
+      revealed(view)
+    end
+
+    defp account_id(board, username),
+      do: on(board, fn -> Enum.find(Accounts.list_accounts(), &(&1.username == username)).id end)
+
+    test "an admin adds a login, which logs in with the shown password", %{north: north} do
+      {:ok, view, _} = live(logged_in(north), ~p"/accounts")
+      password = add_login(view, "beat")
+      assert has_element?(view, "#revealed-username", "beat")
+
+      conn = login(new_conn(), north.code, "beat", password)
+      assert redirected_to(conn) == "/"
+      {:ok, board, _} = live(conn, ~p"/")
+      assert has_element?(board, "#account-link")
+      refute has_element?(board, "#user-button")
+
+      # A command post login does not manage logins.
+      assert {:error, {:redirect, %{to: "/"}}} = live(conn, ~p"/accounts")
+    end
+
+    test "a new password, a deactivation or a deletion logs the login out", %{north: north} do
+      {:ok, admin, _} = live(logged_in(north), ~p"/accounts")
+      first = add_login(admin, "beat")
+      id = account_id(north, "beat")
+
+      beat = login(new_conn(), north.code, "beat", first)
+      {:ok, _, _} = live(beat, ~p"/")
+      # Phoenix closes the socket with this id, and with it the open pages.
+      EmergencyResponseWeb.Endpoint.subscribe("account:#{north.code}:#{id}")
+
+      admin |> element("#reset-#{id}") |> render_click()
+      second = revealed(admin)
+      refute second == first
+      assert_receive %Phoenix.Socket.Broadcast{event: "disconnect"}
+      assert {:error, {:redirect, %{to: "/login"}}} = live(beat, ~p"/")
+      assert html_response(login(new_conn(), north.code, "beat", first), 200)
+
+      beat = login(new_conn(), north.code, "beat", second)
+      admin |> element("#active-#{id}") |> render_click()
+      assert {:error, {:redirect, %{to: "/login"}}} = live(beat, ~p"/")
+      assert html_response(login(new_conn(), north.code, "beat", second), 200)
+
+      admin |> element("#active-#{id}") |> render_click()
+      assert redirected_to(login(new_conn(), north.code, "beat", second)) == "/"
+
+      admin |> element("#delete-#{id}") |> render_click()
+      refute has_element?(admin, "#accounts-#{id}")
+      assert html_response(login(new_conn(), north.code, "beat", second), 200)
+    end
+
+    test "a new admin manages logins, and the last admin stays", %{north: north} do
+      {:ok, admin, _} = live(logged_in(north), ~p"/accounts")
+      password = add_login(admin, "beat")
+      id = account_id(north, "beat")
+      own = account_id(north, "admin")
+
+      admin |> element("#role-#{id}") |> render_click()
+      assert {:ok, _, _} = live(login(new_conn(), north.code, "beat", password), ~p"/accounts")
+
+      # One's own login cannot be changed here.
+      refute has_element?(admin, "#delete-#{own}")
+      render_click(admin, "delete_account", %{"id" => to_string(own)})
+      assert on(north, fn -> Accounts.get_account(own) end)
+    end
+
+    test "a login is only for its own board", %{north: north, south: south} do
+      {:ok, view, _} = live(logged_in(north), ~p"/accounts")
+      password = add_login(view, "beat")
+      assert html_response(login(new_conn(), south.code, "beat", password), 200)
+    end
+  end
+
+  describe "device links" do
+    defp device_link(board, name) do
+      {:ok, view, _} = live(logged_in(board), ~p"/accounts")
+      view |> form("#device-form", device_link: %{name: name}) |> render_submit()
+
+      url =
+        view
+        |> render()
+        |> LazyHTML.from_fragment()
+        |> LazyHTML.query("#revealed-value")
+        |> LazyHTML.text()
+        |> String.trim()
+
+      {view, URI.parse(url).path}
+    end
+
+    test "open the big screen and the printout, nothing else", %{north: north} do
+      {_, path} = device_link(north, "Grossbildschirm")
+      assert path =~ ~r"\A/device/#{north.code}-"
+
+      conn = get(new_conn(), path)
+      assert redirected_to(conn) == "/screen"
+      conn = recycle(conn)
+
+      assert {:ok, _, _} = live(conn, ~p"/screen")
+      assert {:ok, _, _} = live(conn, ~p"/print")
+      assert {:error, {:redirect, %{to: "/screen"}}} = live(conn, ~p"/")
+      assert redirected_to(get(conn, ~p"/export/backup.db")) == "/screen"
+      assert redirected_to(get(conn, ~p"/account")) == "/screen"
+    end
+
+    test "stop working when withdrawn", %{north: north} do
+      {admin, path} = device_link(north, "Grossbildschirm")
+      conn = recycle(get(new_conn(), path))
+      {:ok, _, _} = live(conn, ~p"/screen")
+      id = on(north, fn -> hd(Accounts.list_device_links()).id end)
+      EmergencyResponseWeb.Endpoint.subscribe("device:#{north.code}:#{id}")
+
+      admin |> element("#delete-device-#{id}") |> render_click()
+
+      assert_receive %Phoenix.Socket.Broadcast{event: "disconnect"}
+      assert {:error, {:redirect, %{to: "/login"}}} = live(conn, ~p"/screen")
+      assert redirected_to(get(new_conn(), path)) == "/login"
+    end
+
+    test "do not open another board", %{north: north, south: south} do
+      {_, path} = device_link(north, "Grossbildschirm")
+      [_, token] = Regex.run(~r"-(.+)\z", path)
+      assert redirected_to(get(new_conn(), "/device/#{south.code}-#{token}")) == "/login"
+      assert redirected_to(get(new_conn(), "/device/kaputt")) == "/login"
+    end
+  end
+
+  describe "the operator" do
+    test "gives a board's admin a new password, or a new login", %{north: north} do
+      out =
+        ExUnit.CaptureIO.capture_io(fn -> Boards.print_admin_password(north.code, "admin") end)
+
+      [_, password] = Regex.run(~r/password (\S+)/, out)
+      assert html_response(login(new_conn(), north.code, "admin", @password), 200)
+      assert redirected_to(login(new_conn(), north.code, "admin", password)) == "/"
+
+      out =
+        ExUnit.CaptureIO.capture_io(fn -> Boards.print_admin_password(north.code, "Notfall") end)
+
+      [_, password] = Regex.run(~r/password (\S+)/, out)
+      conn = login(new_conn(), north.code, "notfall", password)
+      assert {:ok, _, _} = live(conn, ~p"/accounts")
+
+      assert ExUnit.CaptureIO.capture_io(fn -> Boards.print_admin_password("000000", "x") end) =~
+               "no board"
+
+      assert Boards.current() == nil
+    end
+  end
+
+  describe "a board from before personal logins" do
+    setup do
+      {:ok, west} = Boards.open("Feuerwehr West")
+      %{west: west}
+    end
+
+    test "its admin logs in with the board password once and creates a login", %{west: west} do
+      conn = login(new_conn(), west.code, "", west.password)
+      assert redirected_to(conn) == "/setup"
+      conn = recycle(conn)
+      assert {:error, {:redirect, %{to: "/setup"}}} = live(conn, ~p"/")
+
+      assert html_response(
+               post(conn, ~p"/setup", %{
+                 "name" => "Anna",
+                 "username" => "anna",
+                 "password" => "kurz"
+               }),
+               200
+             )
+
+      conn =
+        post(conn, ~p"/setup", %{"name" => "Anna", "username" => "anna", "password" => @password})
+
+      assert redirected_to(conn) == "/accounts"
+      assert {:ok, _, _} = live(recycle(conn), ~p"/accounts")
+
+      assert html_response(login(new_conn(), west.code, "", west.password), 200)
+      assert redirected_to(login(new_conn(), west.code, "anna", @password)) == "/"
     end
   end
 
@@ -190,6 +431,7 @@ defmodule EmergencyResponseWeb.BoardsTest do
       forged =
         init_test_session(new_conn(), %{
           "board" => ctx.south.code,
+          "account" => get_session(conn, "account"),
           "key" => get_session(conn, "key")
         })
 
@@ -214,6 +456,8 @@ defmodule EmergencyResponseWeb.BoardsTest do
       download = fn board -> response(get(logged_in(board), ~p"/export/backup.db"), 200) end
       assert download.(ctx.north) =~ "Keller Nord"
       refute download.(ctx.south) =~ "Keller Nord"
+      # The copy is for a laptop: without the logins and their password hashes.
+      refute download.(ctx.north) =~ "pbkdf2"
     end
 
     test "a quiet board is not copied over and over", ctx do

@@ -411,6 +411,27 @@ defmodule EmergencyResponse.Boards do
     end
   end
 
+  @doc """
+  Gives a board's login `username` a new password and makes it an active admin, or
+  creates it. Run in the server with `rpc`, see README.md.
+  """
+  def print_admin_password(code, username) do
+    with %Board{} = board <- get(code),
+         :ok <- enter(board.code),
+         {:ok, account, password} <-
+           EmergencyResponse.Accounts.recover_admin(username, "Server operator") do
+      IO.puts(
+        "#{board.name}: code #{board.code}, username #{account.username}, password #{password}"
+      )
+    else
+      nil -> IO.puts("There is no board #{code}.")
+      {:error, %Ecto.Changeset{}} -> IO.puts("Not a valid username: #{username}")
+      error -> IO.puts("Failed: #{inspect(error)}")
+    end
+  after
+    leave()
+  end
+
   ## Helpers
 
   # sobelow_skip ["Traversal.FileModule"]

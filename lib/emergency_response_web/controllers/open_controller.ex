@@ -1,65 +1,99 @@
 defmodule EmergencyResponseWeb.OpenController do
   @moduledoc """
-  Opens a new board and shows the access data of the own one. Only with several boards.
+  Opens a new board with its first admin, and shows the board's code and address to its
+  people. Only with several boards.
 
   Opening needs the OPENING_CODE, which the operator of the server gives to the fire
   brigades. Otherwise anybody on the internet could create boards here.
   """
   use EmergencyResponseWeb, :controller
 
-  alias EmergencyResponse.Boards
+  alias EmergencyResponse.{Accounts, Boards}
+  alias EmergencyResponse.Accounts.Account
   alias EmergencyResponseWeb.LoginLimiter
   alias EmergencyResponseWeb.Plugs.RequirePin
 
   plug :only_with_boards
 
-  def new(conn, _params), do: form(conn, nil, "")
+  def new(conn, _params), do: form(conn, nil, %{})
 
   def create(conn, params) do
-    name = if is_binary(params["name"]), do: params["name"], else: ""
+    name = text(params["name"])
+    admin = %{"name" => text(params["admin_name"]), "username" => text(params["username"])}
+    password = text(params["password"])
 
     with :ok <- LoginLimiter.attempt(conn.remote_ip),
          true <- valid_opening_code?(params["opening_code"]),
-         {:ok, board} <- Boards.open(name) do
+         :ok <- Accounts.check_first_admin(admin, password),
+         {:ok, board} <- Boards.open(name),
+         :ok <- Boards.enter(board.code),
+         {:ok, account} <- Accounts.create_first_admin(admin, password) do
       LoginLimiter.reset(conn.remote_ip)
 
       conn
       |> configure_session(renew: true)
-      |> RequirePin.log_in(board)
+      |> RequirePin.log_in(board, account)
       |> redirect(to: ~p"/access")
     else
       {:wait, seconds} ->
         conn
         |> put_status(:too_many_requests)
-        |> form(LoginLimiter.message(seconds), name)
+        |> form(LoginLimiter.message(seconds), params)
 
       false ->
-        form(conn, gettext("The opening code is wrong."), name)
+        form(conn, gettext("The opening code is wrong."), params)
 
       {:error, :invalid_name} ->
-        form(conn, gettext("Please enter a name (80 characters at most)."), name)
+        form(conn, gettext("Please enter a name (80 characters at most)."), params)
 
-      {:error, :not_available} ->
-        form(conn, gettext("The board could not be created. Please contact the operator."), name)
+      {:error, :invalid_admin} ->
+        form(conn, admin_error(), params)
+
+      {:error, :weak_password} ->
+        form(conn, password_error(), params)
+
+      {:error, _} ->
+        form(
+          conn,
+          gettext("The board could not be created. Please contact the operator."),
+          params
+        )
     end
   end
 
+  @doc false
+  def admin_error,
+    do:
+      gettext(
+        "Please enter your name and a username of 2 to 40 letters a–z, digits, dot, dash or underscore."
+      )
+
+  @doc false
+  def password_error,
+    do:
+      gettext("The password needs at least %{count} characters.", count: Accounts.min_password())
+
   def show(conn, _params) do
     board = Boards.get(Boards.current())
-    render(conn, :show, board: board, link: url(~p"/login?#{[board: board.code]}"))
+
+    render(conn, :show,
+      board: board,
+      link: url(~p"/login?#{[board: board.code]}"),
+      admin?: match?({:account, %Account{role: "admin"}}, conn.assigns.access)
+    )
   end
 
-  def renew(conn, _params) do
-    {:ok, board} = Boards.renew_password(Boards.current())
-    RequirePin.disconnect_all(board.code)
-
-    conn
-    |> RequirePin.log_in(board)
-    |> put_flash(:info, gettext("New password created. All other devices have been logged out."))
-    |> redirect(to: ~p"/access")
+  defp form(conn, error, params) do
+    render(conn, :new,
+      error: error,
+      name: text(params["name"]),
+      admin_name: text(params["admin_name"]),
+      username: text(params["username"])
+    )
   end
 
-  defp form(conn, error, name), do: render(conn, :new, error: error, name: name)
+  defp text(value) when is_binary(value), do: value
+  defp text(_), do: ""
 
   defp valid_opening_code?(given) when is_binary(given) do
     code = Application.get_env(:emergency_response, :opening_code, "")
