@@ -49,6 +49,12 @@ defmodule EmergencyResponseWeb.JoinLink do
       else: :ok
   end
 
+  @doc """
+  The QR code of `url` as markup to put into a page: an inline SVG that scales with its
+  container. Safe, as EQRCode draws only rectangles.
+  """
+  def qr(url), do: {:safe, qr_svg(url)}
+
   @doc "QR code as an inline SVG that scales with its container."
   def qr_svg(url) do
     url

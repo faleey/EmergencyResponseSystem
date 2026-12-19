@@ -1,0 +1,26 @@
+name: Audit
+
+# New vulnerabilities become known without a change to the code: check the dependencies
+# every Monday, not only when somebody opens a pull request.
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    env:
+      MIX_ENV: test
+    steps:
+      - uses: actions/checkout@v7
+      - uses: erlef/setup-beam@v1
+        with:
+          version-file: .tool-versions
+          version-type: strict
+      - run: mix deps.get
+      - run: mix deps.audit
+      - run: mix hex.audit

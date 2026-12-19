@@ -1,0 +1,26 @@
+# Settings for `mix sobelow --config` (security checks, run by CI).
+#
+# Ignored checks:
+# - Config.HTTPS: HTTPS is done by the proxy (Caddy) in front of the board, and the
+#   command post's own network has none.
+# - Config.CSP: set by EmergencyResponseWeb.Plugs.ContentSecurityPolicy with a nonce per
+#   request, which Sobelow does not recognise (tested in content_security_policy_test.exs).
+# - Config.CSWH: the websocket's origin check is set in config/runtime.exs (`check_origin`),
+#   where Sobelow does not look.
+#
+# Single findings that were looked at and are not a problem are marked in the code with
+# `# sobelow_skip [...]` above the function, e.g. files whose path comes from the
+# configuration or a board's six-digit code.
+[
+  verbose: false,
+  private: true,
+  skip: true,
+  router: "lib/emergency_response_web/router.ex",
+  exit: "low",
+  format: "txt",
+  out: "",
+  threshold: "low",
+  ignore: ["Config.HTTPS", "Config.CSP", "Config.CSWH"],
+  ignore_files: [""],
+  version: false
+]

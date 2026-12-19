@@ -44,6 +44,7 @@ defmodule EmergencyResponse.Boards do
   end
 
   @doc false
+  # sobelow_skip ["Traversal.FileModule"]
   def start_all do
     File.mkdir_p!(dir())
 
@@ -85,6 +86,7 @@ defmodule EmergencyResponse.Boards do
   end
 
   @doc false
+  # sobelow_skip ["Traversal.FileModule"]
   def start_repo(code) do
     database = Path.join(path(code), "board.db")
     :ok = create_database(database)
@@ -118,6 +120,7 @@ defmodule EmergencyResponse.Boards do
   end
 
   # Loaded once, as Ecto would otherwise compile the files again for every new board.
+  # sobelow_skip ["RCE.Compile"]
   defp migrations do
     key = {__MODULE__, :migrations}
 
@@ -279,6 +282,7 @@ defmodule EmergencyResponse.Boards do
         do: board
   end
 
+  # sobelow_skip ["Traversal.FileModule"]
   def get(code) when is_binary(code) do
     with true <- code =~ ~r/\A\d{6}\z/,
          {:ok, json} <- code |> path() |> Path.join("board.json") |> File.read(),
@@ -342,6 +346,7 @@ defmodule EmergencyResponse.Boards do
   end
 
   @doc "Creates an empty board with a new code and password."
+  # sobelow_skip ["Traversal.FileModule"]
   def open(name) do
     name = name |> to_string() |> String.trim()
 
@@ -408,6 +413,7 @@ defmodule EmergencyResponse.Boards do
 
   ## Helpers
 
+  # sobelow_skip ["Traversal.FileModule"]
   defp reserve_code do
     code = (:rand.uniform(900_000) + 99_999) |> to_string()
 
@@ -434,6 +440,7 @@ defmodule EmergencyResponse.Boards do
 
   defp normalize(password), do: password |> String.downcase() |> String.replace(~r/[\s-]/, "")
 
+  # sobelow_skip ["Traversal.FileModule"]
   defp write!(board) do
     file = board.code |> path() |> Path.join("board.json")
     json = Jason.encode!(%{name: board.name, password: encrypt(board.password)})

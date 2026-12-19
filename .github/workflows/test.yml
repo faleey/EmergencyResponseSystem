@@ -26,6 +26,10 @@ jobs:
       - run: mix compile --warnings-as-errors
       - run: mix gettext.extract --check-up-to-date
       - run: mix test
+      # Security: the code (.sobelow-conf), known vulnerabilities and retired packages.
+      - run: mix sobelow --config
+      - run: mix deps.audit
+      - run: mix hex.audit
 
   docker:
     # The server on the internet is built from the Dockerfile: check that it still builds.
