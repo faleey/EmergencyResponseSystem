@@ -2085,3 +2085,18 @@ msgstr "Quellcode (AGPL-3.0)"
 #, elixir-autogen, elixir-format
 msgid "Version %{version}"
 msgstr "Version %{version}"
+
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "Copy away from the server failed: %{reason}"
+msgstr "Kopie ausserhalb des Servers fehlgeschlagen: %{reason}"
+
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "Last encrypted copy away from the server %{time}"
+msgstr "Letzte verschlüsselte Kopie ausserhalb des Servers %{time}"
+
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "The first encrypted copy away from the server follows the next backup."
+msgstr "Die erste verschlüsselte Kopie ausserhalb des Servers folgt mit der nächsten Sicherung."

@@ -2085,3 +2085,18 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "Version %{version}"
 msgstr ""
+
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "Copy away from the server failed: %{reason}"
+msgstr ""
+
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "Last encrypted copy away from the server %{time}"
+msgstr ""
+
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "The first encrypted copy away from the server follows the next backup."
+msgstr ""

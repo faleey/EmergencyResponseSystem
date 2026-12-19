@@ -3,7 +3,7 @@ defmodule EmergencyResponseWeb.SettingsDialogTest do
 
   import Phoenix.LiveViewTest
 
-  alias EmergencyResponse.{Backup, Operations, Personnel}
+  alias EmergencyResponse.{Backup, FakeS3, Offsite, Operations, Personnel}
 
   setup %{conn: conn} do
     {:ok, station} = Operations.create_station(%{"name" => "Musterdorf"}, "t")
@@ -57,6 +57,38 @@ defmodule EmergencyResponseWeb.SettingsDialogTest do
     view |> element("#reset-event") |> render_click()
     assert_patch(view, ~p"/")
     assert Operations.list_incidents(:all) == []
+  end
+
+  @tag :tmp_dir
+  test "settings show whether the copy away from the server went out", ctx do
+    configure_backup(ctx.tmp_dir)
+    {:ok, view, _} = live(ctx.conn, ~p"/settings")
+    refute has_element?(view, "#offsite-status")
+
+    before = Application.get_env(:emergency_response, Offsite)
+    on_exit(fn -> Application.put_env(:emergency_response, Offsite, before) end)
+
+    Application.put_env(
+      :emergency_response,
+      Offsite,
+      Keyword.merge(before,
+        endpoint: "https://storage.example.ch",
+        bucket: "bucket",
+        access_key_id: "id",
+        secret_access_key: "secret",
+        passphrase: "a long passphrase for the test"
+      )
+    )
+
+    store = start_supervised!(FakeS3)
+    Req.Test.stub(Offsite, &FakeS3.call(&1, store))
+
+    {:ok, view, _} = live(ctx.conn, ~p"/settings")
+    view |> element("#reset-event") |> render_click()
+    {:ok, view, _} = live(ctx.conn, ~p"/settings")
+
+    assert view |> element("#offsite-status") |> render() =~ "Letzte verschlüsselte Kopie"
+    assert [_archive] = Map.keys(FakeS3.objects(store))
   end
 
   test "nothing is deleted if the archive cannot be written", ctx do

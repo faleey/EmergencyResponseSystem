@@ -221,6 +221,24 @@
           {gettext("The first backup is about to be written to %{dir}.", dir: @backup_dir)}
       <% end %>
     </p>
+    <p
+      :if={@backup_dir && @offsite}
+      id="offsite-status"
+      class={["break-words", !@backup.offsite_error && "opacity-70"]}
+    >
+      <%= cond do %>
+        <% @backup.offsite_error -> %>
+          <span class="font-semibold text-red-600">
+            {gettext("Copy away from the server failed: %{reason}", reason: @backup.offsite_error)}
+          </span>
+        <% @backup.offsite_at -> %>
+          {gettext("Last encrypted copy away from the server %{time}",
+            time: Labels.date_time(@backup.offsite_at, @tz_offset)
+          )}
+        <% true -> %>
+          {gettext("The first encrypted copy away from the server follows the next backup.")}
+      <% end %>
+    </p>
 
     <a
       href={~p"/export/backup.db"}
