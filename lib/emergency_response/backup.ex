@@ -16,12 +16,15 @@ defmodule EmergencyResponse.Backup do
 
   Without `:dir` there are no backups. The folder has to exist: if it is on a USB
   stick that was pulled out, creating it would silently write to the internal disk.
+
+  With `EmergencyResponse.Offsite` configured, every backup and archive is also copied
+  to object storage away from the server.
   """
   use GenServer
 
   require Logger
 
-  alias EmergencyResponse.{Boards, Repo}
+  alias EmergencyResponse.{Boards, Offsite, Repo}
   alias Exqlite.Sqlite3
 
   # One day at the default interval.
@@ -44,15 +47,29 @@ defmodule EmergencyResponse.Backup do
 
   @doc """
   Result of the last scheduled backup: `%{at: time of the last good one or nil,
-  error: text or nil}`.
+  error: text or nil}`, and the same for its copy away from the server as
+  `offsite_at` and `offsite_error`.
   """
-  def status, do: :persistent_term.get(status_key(), %{at: nil, error: nil})
+  def status,
+    do:
+      :persistent_term.get(status_key(), %{
+        at: nil,
+        error: nil,
+        offsite_at: nil,
+        offsite_error: nil
+      })
 
   @doc "Keeps the current state for good. `{:ok, nil}` if backups are switched off."
   def archive do
     case dir() do
-      nil -> {:ok, nil}
-      dir -> write(database(), dir, "archive")
+      nil ->
+        {:ok, nil}
+
+      dir ->
+        with {:ok, path} <- write(database(), dir, "archive") do
+          copy_offsite(fn -> Offsite.upload_archive(path) end, "archive")
+          {:ok, path}
+        end
     end
   end
 
@@ -109,21 +126,30 @@ defmodule EmergencyResponse.Backup do
     end
 
     if dir(), do: Process.send_after(self(), :backup, :timer.seconds(10))
-    {:ok, nil}
+    # The day whose copy away from the server has been written.
+    {:ok, %{last_run: nil, daily: nil}}
   end
 
   @impl true
-  def handle_info(:backup, last_run) do
+  def handle_info(:backup, state) do
     started = System.os_time(:second)
-    if unchanged?(last_run), do: put_status(%{status() | at: now()}), else: run()
+
+    state =
+      if unchanged?(state.last_run) do
+        put_status(%{status() | at: now()})
+        state
+      else
+        run(state)
+      end
+
     Process.send_after(self(), :backup, :timer.minutes(config()[:interval_minutes] || 5))
-    {:noreply, started}
+    {:noreply, %{state | last_run: started}}
   end
 
   # Most of the time nothing happens. Without this, the copies of the last event would
-  # be pushed out by identical ones within a day.
+  # be pushed out by identical ones within a day. A failed copy is tried again.
   defp unchanged?(last_run) do
-    last_run != nil and status().error == nil and
+    last_run != nil and status().error == nil and status().offsite_error == nil and
       dir() |> Path.join("backup-*.db") |> Path.wildcard() != [] and
       Enum.all?([database(), database() <> "-wal"], fn file ->
         case File.stat(file, time: :posix) do
@@ -133,15 +159,40 @@ defmodule EmergencyResponse.Backup do
       end)
   end
 
-  defp run do
+  defp run(state) do
     case write(database(), dir(), "backup") do
-      {:ok, _path} ->
+      {:ok, path} ->
         prune(dir())
-        put_status(%{at: now(), error: nil})
+        put_status(%{status() | at: now(), error: nil})
+        today = NaiveDateTime.local_now() |> NaiveDateTime.to_date()
+        daily = if state.daily != today, do: today
+
+        if copy_offsite(fn -> Offsite.upload_backup(path, daily: daily) end, "backup") == :ok,
+          do: %{state | daily: today},
+          else: state
 
       {:error, reason} ->
         Logger.error("Backup to #{dir()} failed: #{reason}")
         put_status(%{status() | error: reason})
+        state
+    end
+  end
+
+  # Nothing to do without object storage; a failure is kept for the settings and logged.
+  defp copy_offsite(upload, what) do
+    if Offsite.enabled?() do
+      case upload.() do
+        :ok ->
+          put_status(%{status() | offsite_at: now(), offsite_error: nil})
+          :ok
+
+        {:error, reason} = error ->
+          Logger.error("Copy of the #{what} away from the server failed: #{reason}")
+          put_status(%{status() | offsite_error: reason})
+          error
+      end
+    else
+      :ok
     end
   end
 

@@ -29,6 +29,9 @@ einzige Cookie ist die Anmeldung des Geräts (bis 180 Tage).
   Server. **Wer den Server betreibt, kann die Daten aller Boards lesen.** Betreibt ihn
   nicht die Feuerwehr selbst, braucht es eine Vereinbarung über die Auftragsbearbeitung
   mit dem Betreiber, und der Serverstandort sollte bekannt sein (z. B. Schweiz).
+  Kopien ausserhalb des Servers (falls eingerichtet) liegen in einem Objektspeicher und
+  sind auf dem Server verschlüsselt; der Anbieter des Speichers kann sie nicht lesen, wohl
+  aber, wer den Server betreibt und die Passphrase kennt.
 
 Die Verbindung zum Server ist verschlüsselt (HTTPS). Im eigenen Netzwerk des KP läuft sie
 unverschlüsselt (HTTP): darum ein eigenes WLAN mit Passwort, kein Gästenetz.
@@ -59,6 +62,8 @@ Sonst werden keine Daten an Dritte geschickt.
   automatisch gelöscht. Wer sie nicht aufbewahren will oder darf, löscht sie von Hand im
   Sicherungsordner.
 - **Sicherungen** alle paar Minuten: die neusten 288 bleiben, ältere werden gelöscht.
+  Kopien ausserhalb des Servers: die neuste, eine pro Tag für 30 Tage (einstellbar) und
+  alle Archive.
 - **AdF-Liste, freigegebene Handys**: bleiben bis zur Löschung unter `/people`.
 - **Server**: Ein Board wird mit seinen Sicherungen nur vom Betreiber gelöscht (siehe README).
 - Fehlgeschlagene Anmeldungen: die IP-Adresse wird kurz im Arbeitsspeicher gehalten,

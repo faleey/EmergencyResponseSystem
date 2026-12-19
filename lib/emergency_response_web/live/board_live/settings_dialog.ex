@@ -128,6 +128,7 @@ defmodule EmergencyResponseWeb.BoardLive.SettingsDialog do
 
   attr :backup, :map, required: true
   attr :backup_dir, :string, required: true
+  attr :offsite, :boolean, default: false
   attr :locale, :string, required: true
 
   def settings_modal(assigns)

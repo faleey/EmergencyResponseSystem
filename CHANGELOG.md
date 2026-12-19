@@ -5,6 +5,9 @@ the release notes; the database is brought up to date when the board starts.
 
 ## Unreleased
 
+- Encrypted copies of every board can go to S3-compatible object storage away from the
+  server (`OFFSITE_` settings), with daily copies, and a command that brings all boards
+  back on a new server. Settings show when the last copy went out.
 - With many devices open, a change needs far less work on the server: the board is loaded
   once and sent to all boards, big screens and printouts, instead of each of them loading
   it.

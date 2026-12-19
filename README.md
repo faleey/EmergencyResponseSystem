@@ -268,9 +268,43 @@ already logged in carry on, but a new one at the same command post has to wait a
 
 ### Backups on the server
 
-Every board writes to its own folder `/data/boards/<code>/backups` on the same server. Have
-the hosting provider back up the server, or regularly copy everything elsewhere:
-`docker compose cp app:/data ./copy`.
+Every board writes to its own folder `/data/boards/<code>/backups` on the same server.
+That does not help if the server is lost, so also keep copies elsewhere (next section).
+
+### Copies away from the server
+
+With `OFFSITE_BUCKET` and the other `OFFSITE_` settings in `.env` (see `.env.example`), every
+board is copied to S3-compatible object storage, e.g. a Swiss provider or a bucket in
+another data centre:
+
+- after each backup the newest copy, once a day a copy of the day (kept
+  `OFFSITE_KEEP_DAYS`, default 30), every archive before "Reset board", the board's name
+  and password, and the server's key;
+- encrypted on the server with `OFFSITE_PASSPHRASE` (AES-256-GCM). The storage provider
+  cannot read them. Without the passphrase, nobody can: keep it apart from the server.
+
+Settings show when the last copy went out, or why it failed. Check the settings, list the
+copies, and bring everything back on a new server:
+
+```sh
+alias ers='docker compose run --rm --no-deps app bin/emergency_response eval'
+ers 'EmergencyResponse.Offsite.check()'        # writes, reads and deletes a test object
+ers 'EmergencyResponse.Offsite.print_list()'   # boards with their newest copies
+
+# new server: same .env, start once so the volume exists, stop, then
+docker compose stop app
+ers 'EmergencyResponse.Offsite.restore_all()'  # every board, its name, password and key
+docker compose up -d
+```
+
+`restore_all` leaves boards that already exist on the server alone. One board, from the
+copy of a certain day, replacing its current data:
+
+```sh
+docker compose stop app
+ers 'EmergencyResponse.Offsite.restore("482913", "2026-12-18", overwrite: true)'
+docker compose up -d
+```
 
 Restore a backup, or bring a board from a laptop along. This replaces the board's data:
 

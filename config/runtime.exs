@@ -206,3 +206,39 @@ if config_env() != :test do
     dir: backup_dir,
     interval_minutes: String.to_integer(System.get_env("BACKUP_INTERVAL_MINUTES", "5"))
 end
+
+# Copies of the backups in S3-compatible object storage, away from the server (see
+# EmergencyResponse.Offsite). Off without OFFSITE_BUCKET.
+if config_env() != :test do
+  case System.get_env("OFFSITE_BUCKET", "") do
+    "" ->
+      :ok
+
+    bucket ->
+      required = fn name ->
+        case System.get_env(name, "") do
+          "" -> raise "environment variable #{name} is missing, needed with OFFSITE_BUCKET"
+          value -> value
+        end
+      end
+
+      passphrase = required.("OFFSITE_PASSPHRASE")
+
+      if String.length(passphrase) < 20 do
+        raise """
+        OFFSITE_PASSPHRASE has to have at least 20 characters. The copies are encrypted
+        with it, and cannot be restored without it: keep it apart from the server.
+        """
+      end
+
+      config :emergency_response, EmergencyResponse.Offsite,
+        endpoint: required.("OFFSITE_ENDPOINT"),
+        bucket: bucket,
+        prefix: System.get_env("OFFSITE_PREFIX", ""),
+        region: System.get_env("OFFSITE_REGION", "us-east-1"),
+        access_key_id: required.("OFFSITE_ACCESS_KEY_ID"),
+        secret_access_key: required.("OFFSITE_SECRET_ACCESS_KEY"),
+        passphrase: passphrase,
+        keep_days: String.to_integer(System.get_env("OFFSITE_KEEP_DAYS", "30"))
+  end
+end
