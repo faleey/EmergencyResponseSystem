@@ -186,17 +186,30 @@ defmodule EmergencyResponse.Operations do
 
   ## Settings
 
-  def get_settings do
-    Repo.one(from s in Settings, limit: 1) || Repo.insert!(%Settings{})
-  end
+  @doc """
+  The settings, or the defaults if nobody has saved any yet. Only reads: it is part of
+  the snapshot's read transaction, which SQLite does not let write once somebody else has.
+  """
+  def get_settings, do: saved_settings() || %Settings{}
+
+  defp saved_settings, do: Repo.one(from s in Settings, order_by: s.id, limit: 1)
 
   def change_settings(%Settings{} = settings, attrs \\ %{}),
     do: Settings.changeset(settings, attrs)
 
   def update_settings(%Settings{} = settings, attrs, actor) do
-    settings
-    |> Settings.changeset(attrs)
-    |> Repo.update()
+    changeset = Settings.changeset(settings, attrs)
+
+    Repo.transact(fn ->
+      if settings.id || not changeset.valid? do
+        Repo.update(changeset)
+      else
+        # Saved for the first time, unless another device has done so since.
+        (saved_settings() || Repo.insert!(%Settings{}))
+        |> Ecto.Changeset.change(changeset.changes)
+        |> Repo.update()
+      end
+    end)
     |> broadcast(actor, %{settings: true})
   end
 

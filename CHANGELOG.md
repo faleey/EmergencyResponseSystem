@@ -3,6 +3,12 @@
 What changed for the people who run the board. Upgrading never needs more than the steps in
 the release notes; the database is brought up to date when the board starts.
 
+## Unreleased
+
+- On a new board whose settings nobody has saved yet, changes made at the same moment
+  could leave open pages without the newest state until the next change ("Database busy"
+  in the log). Showing a board no longer writes to its database.
+
 ## 2.0.1 – 2026-12-19
 
 To update: `docker compose pull && docker compose up -d`. Update the server and its standby
