@@ -25,8 +25,19 @@ defmodule EmergencyResponse.Personnel do
     |> Repo.all()
   end
 
-  def get_member(id) when is_integer(id),
-    do: Member |> preload([:present_station, team: [:incident, :leader]]) |> Repo.get(id)
+  # One query with joins instead of one per association: every open phone loads its
+  # person after every change.
+  def get_member(id) when is_integer(id) do
+    Repo.one(
+      from m in Member,
+        where: m.id == ^id,
+        left_join: s in assoc(m, :present_station),
+        left_join: t in assoc(m, :team),
+        left_join: i in assoc(t, :incident),
+        left_join: l in assoc(t, :leader),
+        preload: [present_station: s, team: {t, incident: i, leader: l}]
+    )
+  end
 
   def get_member(_), do: nil
 

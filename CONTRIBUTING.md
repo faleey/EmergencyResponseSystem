@@ -51,6 +51,9 @@ CI runs the same checks and builds the Docker image. A few rules the code follow
   once after every change and sent to all of them. To show something new there, add it to
   `Snapshot.load/0`, not as a query in the page: with many devices open, a query per page
   runs once for every one of them after every change.
+- **Nothing changing in `:persistent_term`.** Changing a persistent term makes every
+  process of the server go through a garbage collection. Values that change, even every
+  few minutes, go to `EmergencyResponse.Cache` (ETS).
 - **No references to a particular fire brigade** in the repository: examples use invented
   names (`Magazin 1`, `Kpl Muster Hans`). Your own firehouses go into
   `priv/repo/seeds.local.exs`, which Git ignores.
@@ -58,6 +61,25 @@ CI runs the same checks and builds the Docker image. A few rules the code follow
   `mix gettext.extract --merge` and fill in the new German `msgstr`. German uses Swiss
   spelling (ss, not ß) and Swiss fire service terms (AdF, KP, Magazin).
 - Test the new behaviour, with the element ids of the templates rather than their text.
+
+### Load test
+
+`test/load/canton_test.exs` simulates a storm over a canton on one server: 80 boards,
+20 of them busy at once with three boards, a big screen, a printout and ten crews' phones
+open each, all making changes; then every board's backup at the same moment. It is not
+part of `mix test`:
+
+```sh
+mix test --only load
+LOAD_BOARDS=150 LOAD_ACTIVE=40 LOAD_PHONES=30 mix test --only load
+```
+
+It prints the time per change, the queries per change of all pages together, memory, and
+which part of the server did the work. The pages run in the test without browsers, and
+the test's clients, which stand in for the browsers, do most of the work. So the time
+per change is far above what the server needs; compare runs with each other, not with
+reality. Run it before and after a change to the board's pages or to what happens after
+every change.
 
 ## A new language
 
