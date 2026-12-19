@@ -22,7 +22,9 @@ defmodule EmergencyResponseWeb.BoardLive do
     IncidentDialog,
     MessageDialog,
     SettingsDialog,
-    TeamDialog
+    StationDialog,
+    TeamDialog,
+    TypeDialog
   }
 
   @filters ~w(active done all)
@@ -31,7 +33,9 @@ defmodule EmergencyResponseWeb.BoardLive do
   @incident_events ~w(validate_incident save_incident delete_incident geocode pick_location clear_location toggle_more)
   @team_events ~w(validate_team save_team delete_team toggle_crew choose_leader recover_crew save_crew)
   @message_events ~w(send_message end_announcement)
-  @settings_events ~w(validate_station save_station delete_station clear_station_location validate_type save_type validate_settings save_settings use_map_view reset_event)
+  @station_events ~w(validate_station save_station delete_station clear_station_location)
+  @type_events ~w(validate_type save_type)
+  @settings_events ~w(validate_settings save_settings use_map_view reset_event)
 
   ## Lifecycle
 
@@ -98,7 +102,9 @@ defmodule EmergencyResponseWeb.BoardLive do
   defp dialog(action) when action in [:messages, :member_messages, :announcements],
     do: MessageDialog
 
-  defp dialog(_settings), do: SettingsDialog
+  defp dialog(action) when action in [:new_station, :edit_station], do: StationDialog
+  defp dialog(action) when action in [:new_type, :edit_type], do: TypeDialog
+  defp dialog(:settings), do: SettingsDialog
 
   defp refresh_dialog(%{assigns: %{live_action: :index}} = socket), do: socket
   defp refresh_dialog(socket), do: dialog(socket.assigns.live_action).refresh(socket)
@@ -288,6 +294,12 @@ defmodule EmergencyResponseWeb.BoardLive do
 
   def handle_event(event, params, socket) when event in @message_events,
     do: MessageDialog.handle_event(event, params, socket)
+
+  def handle_event(event, params, socket) when event in @station_events,
+    do: StationDialog.handle_event(event, params, socket)
+
+  def handle_event(event, params, socket) when event in @type_events,
+    do: TypeDialog.handle_event(event, params, socket)
 
   def handle_event(event, params, socket) when event in @settings_events,
     do: SettingsDialog.handle_event(event, params, socket)

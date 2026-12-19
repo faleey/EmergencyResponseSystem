@@ -325,7 +325,8 @@ custom base map or as overlay.
 - `lib/emergency_response_web/plugs/`, `login_limiter.ex` – login and operation behind a proxy
 - `lib/emergency_response/geocoder.ex` – geo.admin.ch / Nominatim search
 - `lib/emergency_response_web/live/board_live.*` – the board LiveView and template
-- `lib/emergency_response_web/live/board_live/*_dialog.ex` – the dialogs on the board with their events
+- `lib/emergency_response_web/live/board_live/*_dialog.ex` – the dialogs on the board with their
+  events; the longer ones keep their markup in `board_live/*_dialog/*.html.heex`
 - `lib/emergency_response_web/live/board_components.ex` – cards, modal, journal items
 - `lib/emergency_response_web/labels.ex` – translated labels, colours, journal texts
 - `assets/js/hooks.js` – Leaflet map, location picker, clock

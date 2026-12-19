@@ -333,6 +333,9 @@ defmodule EmergencyResponseWeb.BoardLive.TeamDialog do
 
   ## Templates
 
+  # The markup is in team_dialog/*.html.heex.
+  embed_templates "team_dialog/*"
+
   attr :live_action, :atom, required: true
   attr :form, :any, required: true
   attr :editing, :any, required: true
@@ -340,195 +343,12 @@ defmodule EmergencyResponseWeb.BoardLive.TeamDialog do
   attr :active_incidents, :list, required: true
   attr :conflicts, :list, required: true, doc: "fields somebody else has changed as well"
 
-  def team_modal(assigns) do
-    ~H"""
-    <.modal
-      id="team-modal"
-      title={if @live_action == :new_team, do: gettext("New team"), else: @editing.name}
-    >
-      <.form for={@form} id="team-form" phx-change="validate_team" phx-submit="save_team">
-        <input
-          :if={@editing.id}
-          type="hidden"
-          id="team-base"
-          name="team[base]"
-          value={base(@editing)}
-        />
-        <div class="grid grid-cols-2 gap-x-3">
-          <.input
-            field={@form[:kind]}
-            type="select"
-            label={gettext("Kind")}
-            options={for k <- Team.kinds(), do: {Labels.team_kind(k), k}}
-          />
-          <.input
-            field={@form[:station_id]}
-            type="select"
-            label={gettext("Firehouse")}
-            prompt={gettext("– none –")}
-            options={for st <- @stations, do: {st.name, st.id}}
-          />
-          <.input
-            field={@form[:name]}
-            type="text"
-            label={gettext("Name")}
-            placeholder={gettext("e.g. Group 1, TLF, Pikett")}
-            autocomplete="off"
-            phx-mounted={JS.focus()}
-          />
-          <.input field={@form[:callsign]} type="text" label={gettext("Call sign")} />
-          <.input
-            field={@form[:members]}
-            type="number"
-            label={gettext("Crew size (if no crew list)")}
-            min="0"
-          />
-          <.input field={@form[:phone]} type="tel" label={gettext("Phone / radio")} />
-          <.input field={@form[:position]} type="number" label={gettext("Sort order")} />
-        </div>
-        <.input field={@form[:note]} type="text" label={gettext("Note")} />
-
-        <div :if={@live_action == :edit_team} class="grid grid-cols-2 gap-x-3">
-          <.input
-            field={@form[:status]}
-            type="select"
-            label={gettext("Status")}
-            options={for s <- Team.statuses(), do: {Labels.team_status(s), s}}
-          />
-          <.input
-            field={@form[:incident_id]}
-            type="select"
-            label={gettext("Incident")}
-            prompt={gettext("– none –")}
-            options={
-              for i <- @active_incidents, do: {"##{i.number} #{Labels.incident_label(i)}", i.id}
-            }
-          />
-        </div>
-
-        <div class="mt-2 flex flex-wrap items-center gap-2 border-t border-base-300 pt-4">
-          <.conflicts items={conflict_items(@conflicts, @editing)} />
-          <.button type="submit" id="save-team" phx-disable-with={gettext("Saving…")}>
-            {gettext("Save")}
-          </.button>
-          <.button patch={~p"/"} variant="quiet">
-            {gettext("Cancel")}
-          </.button>
-          <.button
-            :if={@live_action == :edit_team}
-            patch={~p"/teams/#{@editing.id}/crew"}
-            variant="quiet"
-          >
-            <.icon name="hero-users-micro" class="size-4" /> {gettext("Crew")}
-          </.button>
-          <.button
-            :if={@live_action == :edit_team}
-            type="button"
-            id="delete-team"
-            phx-click="delete_team"
-            data-confirm={gettext("Remove this team?")}
-            variant="danger"
-            class="ml-auto"
-          >
-            <.icon name="hero-trash-micro" class="size-4" /> {gettext("Remove")}
-          </.button>
-        </div>
-      </.form>
-    </.modal>
-    """
-  end
+  def team_modal(assigns)
 
   attr :editing, :any, required: true
   attr :crew_candidates, :list, required: true
   attr :crew_ids, :list, required: true
   attr :leader_id, :integer, required: true
 
-  def crew_modal(assigns) do
-    ~H"""
-    <.modal
-      id="crew-modal"
-      title={gettext("Crew %{team}", team: @editing.name)}
-    >
-      <p class="mb-3 text-sm opacity-70">
-        {gettext(
-          "Tap to add or remove. People who are not checked in yet are checked in at the unit's firehouse."
-        )}
-      </p>
-      <div :if={@crew_candidates == []} class="rounded-lg bg-base-200 p-4 text-sm">
-        {gettext("No AdF registered yet.")}
-        <.link navigate={~p"/people"} class="font-semibold underline">{gettext("Manage AdF")}</.link>
-      </div>
-      <div id="crew-candidates" class="grid gap-1.5 sm:grid-cols-2">
-        <button
-          :for={m <- @crew_candidates}
-          type="button"
-          id={"crew-member-#{m.id}"}
-          phx-click="toggle_crew"
-          phx-value-id={m.id}
-          class={[
-            "flex items-center gap-2 rounded-lg border px-2.5 py-2 text-left text-sm transition active:scale-[0.98]",
-            if(m.id in @crew_ids,
-              do: "border-red-600 bg-red-600/10",
-              else: "border-base-300 hover:border-base-content/30"
-            )
-          ]}
-        >
-          <.icon
-            name={if m.id in @crew_ids, do: "hero-check-circle-solid", else: "hero-plus-circle"}
-            class={[
-              "size-5 shrink-0",
-              if(m.id in @crew_ids, do: "text-red-600", else: "opacity-30")
-            ]}
-          />
-          <span class="min-w-0 flex-1">
-            <span class="block truncate font-medium">{Member.display_name(m)}</span>
-            <span class="block truncate text-xs opacity-60">
-              <%= cond do %>
-                <% m.team_id && m.team_id != @editing.id -> %>
-                  {gettext("in crew %{team}", team: m.team.name)}
-                <% m.present_station -> %>
-                  {gettext("present in %{station}", station: m.present_station.name)}
-                <% true -> %>
-                  {gettext("not checked in")}
-              <% end %>
-              <span :if={m.function != ""}>· {m.function}</span>
-            </span>
-          </span>
-        </button>
-      </div>
-      <form
-        id="crew-leader-form"
-        phx-change="choose_leader"
-        phx-auto-recover="recover_crew"
-        class="mt-4"
-      >
-        <input type="hidden" id="crew-base" name="crew[base]" value={crew_base(@editing)} />
-        <input
-          type="hidden"
-          id="crew-selected"
-          name="crew[selected]"
-          value={Jason.encode!(@crew_ids)}
-        />
-        <.input
-          :if={@crew_ids != []}
-          type="select"
-          id="crew-leader"
-          name="leader_id"
-          label={gettext("Leader")}
-          prompt={gettext("– none –")}
-          value={@leader_id}
-          options={for m <- @crew_candidates, m.id in @crew_ids, do: {Member.display_name(m), m.id}}
-        />
-      </form>
-      <div class="mt-4 flex items-center gap-2 border-t border-base-300 pt-4">
-        <.button type="button" id="save-crew" phx-click="save_crew">
-          {gettext("Save")} ({length(@crew_ids)})
-        </.button>
-        <.button patch={~p"/"} variant="quiet">
-          {gettext("Cancel")}
-        </.button>
-      </div>
-    </.modal>
-    """
-  end
+  def crew_modal(assigns)
 end

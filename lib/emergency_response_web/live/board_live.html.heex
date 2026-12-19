@@ -465,7 +465,7 @@
     unconfirmed_member_ids={@unconfirmed_member_ids}
   />
 
-  <SettingsDialog.station_modal
+  <StationDialog.station_modal
     :if={@live_action in [:new_station, :edit_station] && @form}
     live_action={@live_action}
     form={@form}
@@ -474,7 +474,7 @@
     map_config={@map_config}
   />
 
-  <SettingsDialog.type_modal
+  <TypeDialog.type_modal
     :if={@live_action in [:new_type, :edit_type] && @form}
     live_action={@live_action}
     form={@form}

@@ -1,0 +1,279 @@
+<.modal id="settings-modal" title={gettext("Settings")}>
+  <.link
+    :if={EmergencyResponse.internet?()}
+    href={~p"/access"}
+    id="access-link"
+    class="mb-4 flex items-center gap-2 rounded-lg border border-base-300 px-3 py-2.5 text-sm font-semibold transition hover:border-red-600"
+  >
+    <.icon name="hero-key" class="size-5" />
+    {gettext("Access data: let another device or command post in")}
+  </.link>
+  <div
+    id="device-settings"
+    class="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-base-300 pb-4"
+  >
+    <span class="text-sm font-bold">{gettext("This device")}</span>
+    <div class="flex items-center gap-3">
+      <div
+        class="flex overflow-hidden rounded-lg border border-base-300 text-sm font-semibold"
+        role="group"
+        aria-label="Sprache / Language"
+      >
+        <a
+          :for={{locale, name} <- [{"de", "Deutsch"}, {"en", "English"}]}
+          href={~p"/settings?locale=#{locale}"}
+          id={"locale-#{locale}"}
+          aria-current={@locale == locale && "true"}
+          class={[
+            "ers-tap grid place-items-center px-3 transition",
+            if(@locale == locale,
+              do: "bg-base-content text-base-100",
+              else: "hover:bg-base-200"
+            )
+          ]}
+        >
+          {name}
+        </a>
+      </div>
+      <Layouts.theme_toggle />
+    </div>
+  </div>
+  <.form
+    for={@form}
+    id="settings-form"
+    phx-change="validate_settings"
+    phx-submit="save_settings"
+  >
+    <.input
+      field={@form[:event_name]}
+      type="text"
+      label={gettext("Event")}
+      placeholder={gettext("e.g. Storm 10.12.2026")}
+    />
+
+    <.input
+      field={@form[:crew_closes_incidents]}
+      type="checkbox"
+      label={gettext("\"Job finished\" on a crew's phone closes the incident")}
+    />
+    <p class="-mt-1 mb-2 text-xs opacity-70">
+      {gettext(
+        "Only approved phones can report. Switch this off if only the command post should close incidents."
+      )}
+    </p>
+
+    <h3 class="mt-4 mb-2 text-sm font-bold">{gettext("Map")}</h3>
+    <.input field={@form[:map_enabled]} type="checkbox" label={gettext("Show map")} />
+    <.input
+      field={@form[:map_base]}
+      type="select"
+      label={gettext("Base map")}
+      options={settings_bases()}
+    />
+    <div :if={@form[:map_base].value == "custom"}>
+      <.input
+        field={@form[:map_custom_url]}
+        type="text"
+        label={gettext("Tile URL (XYZ, Web Mercator)")}
+        placeholder="https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.landeskarte-farbe-10/default/current/3857/{z}/{x}/{y}.png"
+      />
+      <.input field={@form[:map_custom_attribution]} type="text" label={gettext("Attribution")} />
+    </div>
+    <.input
+      field={@form[:map_overlay_url]}
+      type="text"
+      label={gettext("Overlay tile URL (optional, e.g. hazard map)")}
+      placeholder="https://wmts.geo.admin.ch/1.0.0/<layer>/default/current/3857/{z}/{x}/{y}.png"
+    />
+    <.input
+      field={@form[:map_overlay_opacity]}
+      type="number"
+      label={gettext("Overlay opacity (0–1)")}
+      step="0.1"
+      min="0"
+      max="1"
+    />
+    <div class="grid grid-cols-3 gap-x-3">
+      <.input
+        field={@form[:map_lat]}
+        type="number"
+        step="any"
+        label={gettext("Start latitude")}
+      />
+      <.input
+        field={@form[:map_lon]}
+        type="number"
+        step="any"
+        label={gettext("Start longitude")}
+      />
+      <.input field={@form[:map_zoom]} type="number" min="1" max="20" label={gettext("Zoom")} />
+    </div>
+    <button
+      type="button"
+      id="use-map-view"
+      phx-click="use_map_view"
+      class="mb-3 text-sm font-medium text-sky-700 hover:underline dark:text-sky-400"
+    >
+      <.icon name="hero-viewfinder-circle-micro" class="size-4" />
+      {gettext("Use the current map view as start view")}
+    </button>
+    <.input
+      field={@form[:geocoder]}
+      type="select"
+      label={gettext("Address search")}
+      options={settings_geocoders()}
+    />
+
+    <div class="mt-2 flex gap-2 border-t border-base-300 pt-4">
+      <.button type="submit" id="save-settings">
+        {gettext("Save")}
+      </.button>
+      <.button patch={~p"/"} variant="quiet">
+        {gettext("Cancel")}
+      </.button>
+    </div>
+  </.form>
+
+  <div class="mt-6 space-y-2 border-t border-base-300 pt-4 text-sm">
+    <h3 class="font-bold">{gettext("Firehouses")}</h3>
+    <ul class="divide-y divide-base-200 rounded-lg border border-base-300">
+      <li :for={station <- @stations} class="flex items-center justify-between gap-2 px-3 py-2">
+        <span>
+          <span class="font-medium">{station.name}</span>
+          <span :if={station.address != ""} class="opacity-60">· {station.address}</span>
+          <span :if={is_nil(station.lat)} class="text-xs text-amber-600">
+            · {gettext("no map location")}
+          </span>
+        </span>
+        <.link patch={~p"/stations/#{station.id}"} class="ers-btn-ghost">
+          <.icon name="hero-pencil-square-micro" class="size-4" />
+        </.link>
+      </li>
+    </ul>
+    <div class="flex flex-wrap gap-2">
+      <.link patch={~p"/stations/new"} class="ers-btn-outline">
+        <.icon name="hero-plus-micro" class="size-4" /> {gettext("Firehouse")}
+      </.link>
+      <.link navigate={~p"/people"} class="ers-btn-outline">
+        <.icon name="hero-users-micro" class="size-4" /> {gettext("Manage AdF")}
+      </.link>
+    </div>
+  </div>
+
+  <div class="mt-6 space-y-2 border-t border-base-300 pt-4 text-sm">
+    <h3 class="font-bold">{gettext("Incident types")}</h3>
+    <ul
+      id="incident-types"
+      class="divide-y divide-base-200 rounded-lg border border-base-300"
+    >
+      <li
+        :for={type <- @incident_types}
+        id={"type-#{type.id}"}
+        class="flex items-center justify-between gap-2 px-3 py-1.5"
+      >
+        <span class={!type.active && "opacity-50"}>
+          {Labels.type_icon(type.key)}
+          <span class="font-medium">{Labels.incident_type(type.key)}</span>
+          <span :if={!type.active}>· {gettext("hidden")}</span>
+        </span>
+        <.link
+          patch={~p"/types/#{type.id}"}
+          id={"edit-type-#{type.id}"}
+          class="ers-btn-ghost"
+          aria-label={gettext("Edit %{name}", name: Labels.incident_type(type.key))}
+        >
+          <.icon name="hero-pencil-square-micro" class="size-4" />
+        </.link>
+      </li>
+    </ul>
+    <.link patch={~p"/types/new"} id="new-type" class="ers-btn-outline">
+      <.icon name="hero-plus-micro" class="size-4" /> {gettext("Incident type")}
+    </.link>
+  </div>
+
+  <div class="mt-6 space-y-3 border-t border-base-300 pt-4 text-sm">
+    <h3 class="font-bold">{gettext("Export")}</h3>
+    <div class="flex flex-wrap gap-2">
+      <a href={~p"/export/journal.csv?tz=#{@tz_offset}"} class="ers-btn-outline">
+        <.icon name="hero-arrow-down-tray-micro" class="size-4" /> {gettext("Journal (CSV)")}
+      </a>
+      <a href={~p"/export/incidents.csv?tz=#{@tz_offset}"} class="ers-btn-outline">
+        <.icon name="hero-arrow-down-tray-micro" class="size-4" /> {gettext("Incidents (CSV)")}
+      </a>
+    </div>
+
+    <h3 class="pt-2 font-bold">{gettext("Backup")}</h3>
+    <p id="backup-status" class={["break-words", !@backup.error && "opacity-70"]}>
+      <%= cond do %>
+        <% is_nil(@backup_dir) -> %>
+          {gettext("Switched off.")}
+        <% @backup.error -> %>
+          <span class="font-semibold text-red-600">
+            {gettext("Failed: %{reason}", reason: @backup.error)}
+          </span>
+          ({@backup_dir})
+        <% @backup.at -> %>
+          {gettext("Last backup %{time} in %{dir}",
+            time: Labels.date_time(@backup.at, @tz_offset),
+            dir: @backup_dir
+          )}
+        <% true -> %>
+          {gettext("The first backup is about to be written to %{dir}.", dir: @backup_dir)}
+      <% end %>
+    </p>
+
+    <a
+      href={~p"/export/backup.db"}
+      id="download-backup"
+      class="ers-btn-outline"
+    >
+      <.icon name="hero-arrow-down-tray-micro" class="size-4" /> {gettext("Download copy")}
+    </a>
+    <p class="opacity-70">
+      {gettext(
+        "The whole board as a file, to continue with it on another computer. It contains names and phone numbers."
+      )}
+    </p>
+
+    <h3 class="pt-2 font-bold text-red-600">{gettext("End event")}</h3>
+    <p class="opacity-70">
+      {gettext(
+        "Deletes all incidents and the journal and sets all teams to available. Teams are kept. Export first!"
+      )}
+      <span :if={@backup_dir}>
+        {gettext("The current state is archived in the backup folder beforehand.")}
+      </span>
+    </p>
+    <button
+      type="button"
+      id="reset-event"
+      phx-click="reset_event"
+      data-confirm={
+        gettext("Really delete all incidents and the whole journal? This cannot be undone.")
+      }
+      class="rounded-lg border border-red-600 px-3 py-1.5 font-semibold text-red-600 transition hover:bg-red-600 hover:text-white"
+    >
+      {gettext("Reset board")}
+    </button>
+
+    <div :if={EmergencyResponseWeb.Plugs.RequirePin.login_required?()} class="pt-2">
+      <.link href={~p"/logout"} method="delete" class="text-sm opacity-70 hover:underline">
+        {gettext("Log out this device")}
+      </.link>
+    </div>
+
+    <p class="pt-2 text-xs opacity-60">
+      <span id="app-version">{gettext("Version %{version}", version: EmergencyResponse.version())}</span>
+      ·
+      <a
+        href={EmergencyResponse.source_url()}
+        id="source-link"
+        target="_blank"
+        rel="noopener"
+        class="hover:underline"
+      >
+        {gettext("Source code (AGPL-3.0)")}
+      </a>
+    </p>
+  </div>
+</.modal>
