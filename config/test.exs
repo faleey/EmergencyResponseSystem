@@ -37,3 +37,8 @@ config :phoenix_live_view,
 # Sort query params output of verified routes for robust url comparisons
 config :phoenix,
   sort_verified_routes_query_params: true
+
+config :emergency_response, EmergencyResponse.Alerts,
+  req_options: [plug: {Req.Test, EmergencyResponse.Alerts}, retry: false],
+  # The tests check when they want to (Alerts.check_now/0).
+  check_seconds: 3600

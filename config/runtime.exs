@@ -207,6 +207,22 @@ if config_env() != :test do
     interval_minutes: String.to_integer(System.get_env("BACKUP_INTERVAL_MINUTES", "5"))
 end
 
+# Alerts for the operator (EmergencyResponse.Alerts) and the free disk space /health
+# asks for.
+if config_env() != :test do
+  config :emergency_response, EmergencyResponse.Alerts,
+    webhook_url:
+      (case System.get_env("ALERT_WEBHOOK_URL", "") do
+         "" -> nil
+         url -> url
+       end)
+
+  case System.get_env("MIN_FREE_DISK_MB", "") do
+    "" -> :ok
+    mb -> config :emergency_response, :min_free_disk_mb, String.to_integer(mb)
+  end
+end
+
 # Copies of the backups in S3-compatible object storage, away from the server (see
 # EmergencyResponse.Offsite). Off without OFFSITE_BUCKET.
 if config_env() != :test do

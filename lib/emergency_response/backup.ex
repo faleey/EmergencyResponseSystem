@@ -24,7 +24,7 @@ defmodule EmergencyResponse.Backup do
 
   require Logger
 
-  alias EmergencyResponse.{Boards, Offsite, Repo}
+  alias EmergencyResponse.{Alerts, Boards, Offsite, Repo}
   alias Exqlite.Sqlite3
 
   # One day at the default interval.
@@ -164,6 +164,7 @@ defmodule EmergencyResponse.Backup do
       {:ok, path} ->
         prune(dir())
         put_status(%{status() | at: now(), error: nil})
+        Alerts.resolved({:backup, Boards.current()})
         today = NaiveDateTime.local_now() |> NaiveDateTime.to_date()
         daily = if state.daily != today, do: today
 
@@ -174,6 +175,7 @@ defmodule EmergencyResponse.Backup do
       {:error, reason} ->
         Logger.error("Backup to #{dir()} failed: #{reason}")
         put_status(%{status() | error: reason})
+        Alerts.failed({:backup, Boards.current()}, "#{board_label()}: backup failed: #{reason}")
         state
     end
   end
@@ -184,11 +186,18 @@ defmodule EmergencyResponse.Backup do
       case upload.() do
         :ok ->
           put_status(%{status() | offsite_at: now(), offsite_error: nil})
+          Alerts.resolved({:offsite, Boards.current()})
           :ok
 
         {:error, reason} = error ->
           Logger.error("Copy of the #{what} away from the server failed: #{reason}")
           put_status(%{status() | offsite_error: reason})
+
+          Alerts.failed(
+            {:offsite, Boards.current()},
+            "#{board_label()}: copy away from the server failed: #{reason}"
+          )
+
           error
       end
     else
@@ -203,6 +212,10 @@ defmodule EmergencyResponse.Backup do
   defp status_key, do: {__MODULE__, Boards.current()}
   defp put_status(status), do: :persistent_term.put(status_key(), status)
   defp now, do: DateTime.utc_now(:second)
+
+  defp board_label do
+    if code = Boards.current(), do: "Board #{code}", else: "The board"
+  end
 
   defp database do
     case Boards.current() do

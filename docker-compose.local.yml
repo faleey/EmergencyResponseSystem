@@ -26,3 +26,9 @@ services:
     volumes:
       # The whole board, its backups and its key, in the folder data next to this file.
       - ./data:/data
+    # At most 5 × 10 MB of log, then the oldest is deleted.
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "5"

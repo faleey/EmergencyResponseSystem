@@ -131,6 +131,36 @@ defmodule EmergencyResponse.Boards do
     end
   end
 
+  @doc """
+  For the health check: the boards' supervisor runs and the database of a running board
+  answers (any one, so a request does not start a board).
+  """
+  def responsive? do
+    codes = Registry.select(__MODULE__.Registry, [{{:"$1", :_, :_}, [], [:"$1"]}])
+
+    cond do
+      Process.whereis(__MODULE__.Running) == nil ->
+        false
+
+      codes == [] ->
+        true
+
+      repo = codes |> Enum.random() |> running_repo() ->
+        before = Repo.get_dynamic_repo()
+        Repo.put_dynamic_repo(repo)
+
+        try do
+          match?({:ok, _}, Repo.query("SELECT 1", []))
+        after
+          Repo.put_dynamic_repo(before)
+        end
+
+      # Stopped between the two lines.
+      true ->
+        true
+    end
+  end
+
   defp running_repo(code) do
     pid = :persistent_term.get({__MODULE__, code}, nil)
     if pid && Process.alive?(pid), do: pid

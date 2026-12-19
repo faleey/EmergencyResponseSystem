@@ -8,6 +8,10 @@ the release notes; the database is brought up to date when the board starts.
 - Encrypted copies of every board can go to S3-compatible object storage away from the
   server (`OFFSITE_` settings), with daily copies, and a command that brings all boards
   back on a new server. Settings show when the last copy went out.
+- `/health` also reports a database that does not answer and a disk that runs full
+  (`MIN_FREE_DISK_MB`). With `ALERT_WEBHOOK_URL`, the operator is told when a backup or a
+  copy fails, the disk runs full or the data does not answer, and when it is over.
+- Both compose files keep at most 50 MB of log per container.
 - With many devices open, a change needs far less work on the server: the board is loaded
   once and sent to all boards, big screens and printouts, instead of each of them loading
   it.
