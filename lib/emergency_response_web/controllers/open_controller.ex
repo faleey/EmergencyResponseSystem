@@ -4,7 +4,8 @@ defmodule EmergencyResponseWeb.OpenController do
   people. Only with several boards.
 
   Opening needs the OPENING_CODE, which the operator of the server gives to the fire
-  brigades. Otherwise anybody on the internet could create boards here.
+  brigades. Otherwise anybody on the internet could create boards here. Without an
+  OPENING_CODE only the operator opens boards (`EmergencyResponseWeb.OperatorLive`).
   """
   use EmergencyResponseWeb, :controller
 
@@ -14,6 +15,7 @@ defmodule EmergencyResponseWeb.OpenController do
   alias EmergencyResponseWeb.Plugs.RequirePin
 
   plug :only_with_boards
+  plug :only_self_service when action in [:new, :create]
 
   def new(conn, _params), do: form(conn, nil, %{})
 
@@ -101,6 +103,21 @@ defmodule EmergencyResponseWeb.OpenController do
   end
 
   defp valid_opening_code?(_), do: false
+
+  @doc "Whether fire brigades open their boards themselves, with the OPENING_CODE."
+  def self_service?,
+    do: Boards.enabled?() and Application.get_env(:emergency_response, :opening_code, "") != ""
+
+  defp only_self_service(conn, _opts) do
+    if self_service?() do
+      conn
+    else
+      conn
+      |> put_flash(:info, gettext("New boards are opened by the operator of this server."))
+      |> redirect(to: ~p"/login")
+      |> halt()
+    end
+  end
 
   defp only_with_boards(conn, _opts),
     do: if(Boards.enabled?(), do: conn, else: conn |> redirect(to: ~p"/") |> halt())

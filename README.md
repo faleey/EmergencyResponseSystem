@@ -198,7 +198,7 @@ name whose DNS entry points to it.
 
 ```sh
 git clone <this repository> board && cd board
-cp .env.example .env            # fill in PHX_HOST and OPENING_CODE
+cp .env.example .env            # fill in PHX_HOST and OPERATOR_PASSWORD
 docker compose up -d
 docker compose logs app
 ```
@@ -231,9 +231,10 @@ that matches the version in `mix.exs`; then set `IMAGE` to it instead.
 
 ### Boards
 
-- **Open** (`/open`): once per fire brigade, with its name and the `OPENING_CODE` you gave
-  it. The person opening it chooses their own login as the board's admin. The board gets
-  a six-digit code.
+- **Open**: once per fire brigade. The operator opens it at `/operator` with its first
+  admin, whose password is shown once. With an `OPENING_CODE`, fire brigades can also open
+  it themselves at `/open`, choosing their own login as admin. The board gets a six-digit
+  code.
 - **Logins** (your name at the top of the board → "Logins and device links"): the board admin creates a
   personal login for everybody of the command post, with the role *command post* or
   *board admin*. The password is generated and shown once; everybody can change their own.
@@ -251,7 +252,12 @@ the board password no longer works.
 The board stays for all events: firehouses, vehicles, people, settings and approved phones
 are entered once. "Reset board" clears incidents and journal after an event.
 
-For the operator of the server, who can also read the data of all boards:
+For the operator of the server, who can also read the data of all boards: the overview
+at `/operator` (with `OPERATOR_PASSWORD`) lists all boards with their last change, size
+and backups, and the boards whose backups fail. There you open boards, give a board's
+admin a new password (their open pages close), and deactivate a board: its pages close,
+nobody can log in or check in, and its state is archived; the data stay until you activate
+it again. The same from the command line:
 
 ```sh
 docker compose exec app bin/emergency_response eval 'EmergencyResponse.Boards.print_list()'

@@ -5,7 +5,7 @@ defmodule EmergencyResponse.Boards do
 
   Every board has a folder named after its six-digit code:
 
-      <boards_dir>/482913/board.json   name and (encrypted) password
+      <boards_dir>/482913/board.json   name, (encrypted) password, active
       <boards_dir>/482913/board.db     its own database
       <boards_dir>/482913/backups/
 
@@ -48,7 +48,7 @@ defmodule EmergencyResponse.Boards do
   def start_all do
     File.mkdir_p!(dir())
 
-    for %Board{code: code} <- list(), {:error, reason} <- [ensure_running(code)] do
+    for %Board{code: code, active: true} <- list(), {:error, reason} <- [ensure_running(code)] do
       # The others have to work nevertheless.
       Logger.error("Board #{code} could not be started: #{inspect(reason)}")
     end
@@ -177,16 +177,40 @@ defmodule EmergencyResponse.Boards do
 
   @doc "Makes this process work on the board."
   def enter(code) do
-    with %Board{} <- get(code),
+    with %Board{active: true} <- get(code),
          {:ok, repo} when is_pid(repo) <- ensure_running(code) do
       put_current(code, repo)
     else
       nil ->
         {:error, :not_found}
 
+      %Board{active: false} ->
+        {:error, :deactivated}
+
       other ->
         Logger.error("Board #{code} is not available: #{inspect(other)}")
         {:error, :not_available}
+    end
+  end
+
+  @doc """
+  Runs `fun` on the board `code` and returns its result, or `{:error, reason}` if the
+  board cannot be entered. The calling process works on its own board again afterwards.
+  """
+  def run(code, fun) when is_function(fun, 0) do
+    before = current()
+
+    case enter(code) do
+      :ok ->
+        try do
+          fun.()
+        after
+          enter!(before)
+        end
+
+      error ->
+        enter!(before)
+        error
     end
   end
 
@@ -286,9 +310,9 @@ defmodule EmergencyResponse.Boards do
   def get(code) when is_binary(code) do
     with true <- code =~ ~r/\A\d{6}\z/,
          {:ok, json} <- code |> path() |> Path.join("board.json") |> File.read(),
-         {:ok, %{"name" => name, "password" => encrypted}} <- Jason.decode(json),
+         {:ok, %{"name" => name, "password" => encrypted} = data} <- Jason.decode(json),
          {:ok, password} <- decrypt(encrypted) do
-      %Board{code: code, name: name, password: password}
+      %Board{code: code, name: name, password: password, active: data["active"] != false}
     else
       _ -> nil
     end
@@ -311,7 +335,8 @@ defmodule EmergencyResponse.Boards do
     |> Enum.sort_by(fn {_, at} -> at end, {:desc, DateTime})
   end
 
-  defp last_change(code) do
+  @doc "When the board's data last changed, as Unix time; nil for a new board."
+  def last_change(code) do
     for file <- ["board.db", "board.db-wal"],
         {:ok, %{mtime: mtime}} <- [File.stat(Path.join(path(code), file), time: :posix)],
         reduce: nil do
@@ -394,6 +419,51 @@ defmodule EmergencyResponse.Boards do
     end
   end
 
+  @doc "Disk space of the board's database, in bytes (without its backups)."
+  def size(code) do
+    for file <- ["board.db", "board.db-wal"],
+        {:ok, %{size: size}} <- [File.stat(Path.join(path(code), file))],
+        reduce: 0,
+        do: (total -> total + size)
+  end
+
+  @doc """
+  Closes the board for everybody: its pages stop working and nobody can log in or
+  check in, until `activate/1`. Its data and backups stay.
+  """
+  def deactivate(code) do
+    with %Board{} = board <- get(code) || {:error, :not_found} do
+      # Its last state, kept for good (and away from the server, if set up).
+      if board.active, do: run(code, &Backup.archive/0)
+      write!(%{board | active: false})
+      stop(code)
+      {:ok, %{board | active: false}}
+    end
+  end
+
+  @doc "Opens a deactivated board again."
+  def activate(code) do
+    with %Board{} = board <- get(code) || {:error, :not_found} do
+      board = %{board | active: true}
+      write!(board)
+
+      case ensure_running(code) do
+        {:ok, _} -> {:ok, board}
+        {:error, reason} -> {:error, reason}
+      end
+    end
+  end
+
+  # Stops the board's database and backups.
+  defp stop(code) do
+    with [{pid, _}] <- Registry.lookup(__MODULE__.Registry, code) do
+      _ = DynamicSupervisor.terminate_child(__MODULE__.Running, pid)
+    end
+
+    Cache.delete({__MODULE__, code})
+    :ok
+  end
+
   ## Commands for the operator of the server, see README.md
 
   # These run beside the board's own process, where nothing has been started.
@@ -464,7 +534,14 @@ defmodule EmergencyResponse.Boards do
   # sobelow_skip ["Traversal.FileModule"]
   defp write!(board) do
     file = board.code |> path() |> Path.join("board.json")
-    json = Jason.encode!(%{name: board.name, password: encrypt(board.password)})
+
+    json =
+      Jason.encode!(%{
+        name: board.name,
+        password: encrypt(board.password),
+        active: board.active
+      })
+
     File.write!(file <> ".new", json)
     File.rename!(file <> ".new", file)
   end

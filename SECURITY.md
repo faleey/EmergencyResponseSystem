@@ -29,9 +29,10 @@ other sites.
 
 ## Scope
 
-In scope, for example: getting at a board without its code and password, reading or
-changing another board on the same server, getting past phone approval, getting past the
-limit for wrong passwords, and cross-site scripting.
+In scope, for example: getting at a board without a login, reading or changing another
+board on the same server, getting at the operator's overview (`/operator`) without its
+password, a withdrawn login or device link that keeps working, getting past phone
+approval, getting past the limit for wrong passwords, and cross-site scripting.
 
 Known and documented, so not a vulnerability: in the command post's own network the
 board is served over plain HTTP, and the operator of a server can read all its boards.

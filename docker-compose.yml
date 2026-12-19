@@ -8,7 +8,8 @@ services:
     restart: unless-stopped
     environment:
       PHX_HOST: ${PHX_HOST:?missing in .env}
-      OPENING_CODE: ${OPENING_CODE:?missing in .env}
+      OPERATOR_PASSWORD: ${OPERATOR_PASSWORD:-}
+      OPENING_CODE: ${OPENING_CODE:-}
       TZ: ${TZ:-Europe/Zurich}
       SOURCE_URL: ${SOURCE_URL:-}
       OFFSITE_ENDPOINT: ${OFFSITE_ENDPOINT:-}

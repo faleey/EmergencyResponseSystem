@@ -66,6 +66,7 @@ msgstr ""
 #: lib/emergency_response_web/controllers/export_controller.ex
 #: lib/emergency_response_web/controllers/open_html/show.html.heex
 #: lib/emergency_response_web/live/board_live/station_dialog.ex
+#: lib/emergency_response_web/live/operator_live.html.heex
 #: lib/emergency_response_web/live/print_live.html.heex
 #, elixir-autogen, elixir-format
 msgid "Address"
@@ -167,6 +168,7 @@ msgstr ""
 #: lib/emergency_response_web/live/board_live/team_dialog/crew_modal.html.heex
 #: lib/emergency_response_web/live/board_live/team_dialog/team_modal.html.heex
 #: lib/emergency_response_web/live/board_live/type_dialog.ex
+#: lib/emergency_response_web/live/operator_live.html.heex
 #: lib/emergency_response_web/live/presence_live.html.heex
 #, elixir-autogen, elixir-format
 msgid "Cancel"
@@ -262,6 +264,7 @@ msgstr ""
 #: lib/emergency_response_web/labels.ex
 #: lib/emergency_response_web/live/accounts_live.html.heex
 #: lib/emergency_response_web/live/board_live.html.heex
+#: lib/emergency_response_web/live/operator_live.html.heex
 #, elixir-autogen, elixir-format
 msgid "Done"
 msgstr ""
@@ -1915,6 +1918,7 @@ msgstr ""
 
 #: lib/emergency_response_web/controllers/open_html/show.html.heex
 #: lib/emergency_response_web/controllers/pin_html/join.html.heex
+#: lib/emergency_response_web/live/operator_live.html.heex
 #, elixir-autogen, elixir-format
 msgid "Board code"
 msgstr ""
@@ -1952,11 +1956,13 @@ msgstr ""
 
 #: lib/emergency_response_web/controllers/pin_html/join.html.heex
 #: lib/emergency_response_web/live/accounts_live.html.heex
+#: lib/emergency_response_web/live/operator_live.html.heex
 #, elixir-autogen, elixir-format
 msgid "Password"
 msgstr ""
 
 #: lib/emergency_response_web/controllers/open_controller.ex
+#: lib/emergency_response_web/live/operator_live.ex
 #, elixir-autogen, elixir-format
 msgid "Please enter a name (80 characters at most)."
 msgstr ""
@@ -2076,6 +2082,7 @@ msgid "The first encrypted copy away from the server follows the next backup."
 msgstr ""
 
 #: lib/emergency_response_web/live/accounts_live.html.heex
+#: lib/emergency_response_web/live/operator_live.html.heex
 #, elixir-autogen, elixir-format
 msgid "Activate"
 msgstr ""
@@ -2131,6 +2138,7 @@ msgid "Current password"
 msgstr ""
 
 #: lib/emergency_response_web/live/accounts_live.html.heex
+#: lib/emergency_response_web/live/operator_live.html.heex
 #, elixir-autogen, elixir-format
 msgid "Deactivate"
 msgstr ""
@@ -2190,12 +2198,14 @@ msgstr ""
 msgid "Give it to the person now: it is shown only this once. They can change it under their name on the board."
 msgstr ""
 
+#: lib/emergency_response_web/controllers/operator_html/new.html.heex
 #: lib/emergency_response_web/controllers/pin_html/join.html.heex
 #, elixir-autogen, elixir-format
 msgid "Log in"
 msgstr ""
 
 #: lib/emergency_response_web/controllers/account_html/show.html.heex
+#: lib/emergency_response_web/live/operator_live.html.heex
 #, elixir-autogen, elixir-format
 msgid "Log out"
 msgstr ""
@@ -2253,6 +2263,7 @@ msgid "Make command post"
 msgstr ""
 
 #: lib/emergency_response_web/live/accounts_live.html.heex
+#: lib/emergency_response_web/live/operator_live.html.heex
 #, elixir-autogen, elixir-format
 msgid "New password"
 msgstr ""
@@ -2342,6 +2353,7 @@ msgstr ""
 #: lib/emergency_response_web/controllers/open_html/new.html.heex
 #: lib/emergency_response_web/controllers/pin_html/join.html.heex
 #: lib/emergency_response_web/live/accounts_live.html.heex
+#: lib/emergency_response_web/live/operator_live.html.heex
 #, elixir-autogen, elixir-format
 msgid "Username"
 msgstr ""
@@ -2384,6 +2396,7 @@ msgid "Your own login as the board's admin. You then create the logins of the ot
 msgstr ""
 
 #: lib/emergency_response_web/live/accounts_live.html.heex
+#: lib/emergency_response_web/live/operator_live.html.heex
 #, elixir-autogen, elixir-format
 msgid "deactivated"
 msgstr ""
@@ -2406,4 +2419,206 @@ msgstr ""
 #: lib/emergency_response_web/live/accounts_live.html.heex
 #, elixir-autogen, elixir-format
 msgid "you"
+msgstr ""
+
+#: lib/emergency_response_web/live/operator_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Access to %{name}"
+msgstr ""
+
+#: lib/emergency_response_web/live/operator_live.ex
+#, elixir-autogen, elixir-format
+msgid "Activate the board first."
+msgstr ""
+
+#: lib/emergency_response_web/live/operator_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Admin's name"
+msgstr ""
+
+#: lib/emergency_response_web/live/operator_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "All boards"
+msgstr ""
+
+#: lib/emergency_response_web/controllers/operator_html/new.html.heex
+#, elixir-autogen, elixir-format
+msgid "All boards of this server"
+msgstr ""
+
+#: lib/emergency_response_web/live/operator_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Backup %{time}"
+msgstr ""
+
+#: lib/emergency_response_web/live/operator_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Backup failed: %{error}"
+msgstr ""
+
+#: lib/emergency_response_web/live/operator_live.ex
+#, elixir-autogen, elixir-format
+msgid "Board %{name} deactivated."
+msgstr ""
+
+#: lib/emergency_response_web/live/operator_live.ex
+#, elixir-autogen, elixir-format
+msgid "Board %{name} is open again."
+msgstr ""
+
+#: lib/emergency_response_web/live/operator_live.ex
+#, elixir-autogen, elixir-format
+msgid "Board %{name} opened."
+msgstr ""
+
+#: lib/emergency_response_web/live/operator_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Boards"
+msgstr ""
+
+#: lib/emergency_response_web/live/operator_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Copy away failed: %{error}"
+msgstr ""
+
+#: lib/emergency_response_web/live/operator_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Deactivate %{name}? Its pages close and nobody can log in or check in until you activate it again. The data stay."
+msgstr ""
+
+#: lib/emergency_response_web/live/operator_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Fire brigade"
+msgstr ""
+
+#: lib/emergency_response_web/live/operator_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "For a fire brigade, with its first admin. The admin gets a password shown once here, and creates the logins of the others."
+msgstr ""
+
+#: lib/emergency_response_web/live/operator_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Give it to the board's admin now: it is shown only this once. They change the password under their name on the board, and create the logins of the others."
+msgstr ""
+
+#: lib/emergency_response_web/live/operator_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "New admin password"
+msgstr ""
+
+#: lib/emergency_response_web/controllers/open_controller.ex
+#, elixir-autogen, elixir-format
+msgid "New boards are opened by the operator of this server."
+msgstr ""
+
+#: lib/emergency_response_web/live/operator_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "No backup yet since the start"
+msgstr ""
+
+#: lib/emergency_response_web/live/operator_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "No boards."
+msgstr ""
+
+#: lib/emergency_response_web/live/operator_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "No copies away from the server are set up."
+msgstr ""
+
+#: lib/emergency_response_web/live/operator_live.ex
+#, elixir-autogen, elixir-format
+msgid "Not a valid username: 2 to 40 letters a–z, digits, dot, dash or underscore."
+msgstr ""
+
+#: lib/emergency_response_web/live/operator_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Open a board"
+msgstr ""
+
+#: lib/emergency_response_web/controllers/operator_html/new.html.heex
+#, elixir-autogen, elixir-format
+msgid "Operator password"
+msgstr ""
+
+#: lib/emergency_response_web/live/operator_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Search name or code"
+msgstr ""
+
+#: lib/emergency_response_web/controllers/operator_html/new.html.heex
+#: lib/emergency_response_web/live/operator_live.ex
+#: lib/emergency_response_web/live/operator_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Server operator"
+msgstr ""
+
+#: lib/emergency_response_web/live/operator_live.ex
+#, elixir-autogen, elixir-format
+msgid "The board could not be activated."
+msgstr ""
+
+#: lib/emergency_response_web/live/operator_live.ex
+#, elixir-autogen, elixir-format
+msgid "The board could not be created. See the server's log."
+msgstr ""
+
+#: lib/emergency_response_web/live/operator_live.ex
+#, elixir-autogen, elixir-format
+msgid "The board could not be deactivated."
+msgstr ""
+
+#: lib/emergency_response_web/controllers/operator_controller.ex
+#, elixir-autogen, elixir-format
+msgid "The operator password is wrong."
+msgstr ""
+
+#: lib/emergency_response_web/controllers/pin_controller.ex
+#, elixir-autogen, elixir-format
+msgid "This board is deactivated. Please contact the operator of the server."
+msgstr ""
+
+#: lib/emergency_response_web/live/operator_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Username of the admin: gets a new password and the role board admin; a new login if there is none of this name."
+msgstr ""
+
+#: lib/emergency_response_web/live/operator_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "active"
+msgstr ""
+
+#: lib/emergency_response_web/live/operator_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "backups failing"
+msgstr ""
+
+#: lib/emergency_response_web/live/operator_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "boards"
+msgstr ""
+
+#: lib/emergency_response_web/live/operator_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "changed %{time}"
+msgstr ""
+
+#: lib/emergency_response_web/live/operator_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "changed in 24 h"
+msgstr ""
+
+#: lib/emergency_response_web/live/operator_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "copy away %{time}"
+msgstr ""
+
+#: lib/emergency_response_web/live/operator_live.ex
+#, elixir-autogen, elixir-format
+msgid "never"
+msgstr ""
+
+#: lib/emergency_response_web/live/operator_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Open the board"
 msgstr ""

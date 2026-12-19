@@ -1,0 +1,265 @@
+<Layouts.app flash={@flash}>
+  <div class="mx-auto max-w-5xl space-y-6 p-4 sm:p-6">
+    <header class="flex flex-wrap items-center gap-3">
+      <div class="grid size-10 place-items-center rounded-xl bg-base-content text-base-100">
+        <.icon name="hero-server-stack" class="size-5" />
+      </div>
+      <div class="min-w-0">
+        <p class="text-sm opacity-70">{gettext("Server operator")}</p>
+        <h1 class="text-2xl font-bold">{gettext("All boards")}</h1>
+      </div>
+      <.link
+        href={~p"/operator/logout"}
+        method="delete"
+        id="operator-logout"
+        class="ers-btn-outline ml-auto"
+      >
+        <.icon name="hero-arrow-right-start-on-rectangle-micro" class="size-4" />
+        {gettext("Log out")}
+      </.link>
+    </header>
+
+    <div id="operator-stats" class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div class="rounded-2xl border border-base-300 bg-base-100 p-4">
+        <p class="text-2xl font-bold tabular-nums">{@total}</p>
+        <p class="text-sm opacity-70">{gettext("boards")}</p>
+      </div>
+      <div class="rounded-2xl border border-base-300 bg-base-100 p-4">
+        <p class="text-2xl font-bold tabular-nums">{@active}</p>
+        <p class="text-sm opacity-70">{gettext("active")}</p>
+      </div>
+      <div class="rounded-2xl border border-base-300 bg-base-100 p-4">
+        <p class="text-2xl font-bold tabular-nums">{@recent}</p>
+        <p class="text-sm opacity-70">{gettext("changed in 24 h")}</p>
+      </div>
+      <div
+        id="failing-backups"
+        class={[
+          "rounded-2xl border p-4",
+          if(@failing > 0,
+            do: "border-red-600 bg-red-50 text-red-900 dark:bg-red-950 dark:text-red-50",
+            else: "border-base-300 bg-base-100"
+          )
+        ]}
+      >
+        <p class="text-2xl font-bold tabular-nums">{@failing}</p>
+        <p class="text-sm opacity-70">{gettext("backups failing")}</p>
+      </div>
+    </div>
+
+    <section
+      :if={@revealed}
+      id="revealed"
+      class="ers-pop-in space-y-3 rounded-2xl border-2 border-amber-500 bg-amber-50 p-5 text-amber-950 dark:bg-amber-950 dark:text-amber-50"
+    >
+      <h2 class="font-bold">{gettext("Access to %{name}", name: @revealed.board)}</h2>
+      <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+        <dt class="text-sm">{gettext("Board code")}</dt>
+        <dd id="revealed-code" class="font-mono font-bold">{@revealed.code}</dd>
+        <dt class="text-sm">{gettext("Username")}</dt>
+        <dd id="revealed-username" class="font-mono font-bold">{@revealed.username}</dd>
+        <dt class="text-sm">{gettext("Password")}</dt>
+        <dd id="revealed-value" class="font-mono text-xl font-bold tracking-wider">
+          {@revealed.password}
+        </dd>
+        <dt class="text-sm">{gettext("Address")}</dt>
+        <dd id="revealed-link" class="font-mono text-sm break-all">{@revealed.link}</dd>
+      </dl>
+      <p class="text-sm">
+        {gettext(
+          "Give it to the board's admin now: it is shown only this once. They change the password under their name on the board, and create the logins of the others."
+        )}
+      </p>
+      <button type="button" id="hide-revealed" phx-click="hide_revealed" class="ers-btn-outline">
+        {gettext("Done")}
+      </button>
+    </section>
+
+    <section class="space-y-4 rounded-2xl border border-base-300 bg-base-100 p-5">
+      <div class="flex flex-wrap items-end gap-3">
+        <div class="mr-auto">
+          <h2 class="text-lg font-bold">{gettext("Boards")}</h2>
+          <p :if={!@offsite?} id="no-offsite" class="text-sm opacity-70">
+            {gettext("No copies away from the server are set up.")}
+          </p>
+        </div>
+        <form id="board-search" phx-change="search" phx-submit="search" class="w-full sm:w-64">
+          <input
+            type="search"
+            name="query"
+            value={@query}
+            phx-debounce="200"
+            placeholder={gettext("Search name or code")}
+            aria-label={gettext("Search name or code")}
+            class="w-full rounded-lg border border-base-300 bg-base-200 px-3 py-2"
+          />
+        </form>
+      </div>
+
+      <ul id="boards" phx-update="stream" class="divide-y divide-base-200">
+        <li id="boards-empty" class="hidden only:block py-3 text-sm opacity-60">
+          {gettext("No boards.")}
+        </li>
+        <li
+          :for={{dom_id, board} <- @streams.boards}
+          id={dom_id}
+          class={["space-y-2 py-3", !board.active && "opacity-60"]}
+        >
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <div class="min-w-[14rem] flex-1">
+              <p class="font-semibold">
+                {board.name}
+                <span
+                  :if={!board.active}
+                  id={"deactivated-#{board.code}"}
+                  class="ml-1 rounded bg-base-300 px-1.5 py-0.5 text-xs font-semibold uppercase"
+                >
+                  {gettext("deactivated")}
+                </span>
+              </p>
+              <p class="text-sm opacity-70">
+                <span class="font-mono">{board.code}</span>
+                · {gettext("changed %{time}", time: changed_text(board.changed, @tz_offset))} · {size_text(
+                  board.size
+                )}
+              </p>
+              <p :if={board.active} class="text-sm">
+                <%= cond do %>
+                  <% board.backup.error -> %>
+                    <span id={"backup-error-#{board.code}"} class="font-medium text-red-600">
+                      {gettext("Backup failed: %{error}", error: board.backup.error)}
+                    </span>
+                  <% board.backup.at -> %>
+                    <span class="opacity-70">
+                      {gettext("Backup %{time}",
+                        time: Labels.date_time(board.backup.at, @tz_offset)
+                      )}
+                    </span>
+                  <% true -> %>
+                    <span class="opacity-70">{gettext("No backup yet since the start")}</span>
+                <% end %>
+                <%= cond do %>
+                  <% board.backup.offsite_error -> %>
+                    <span id={"offsite-error-#{board.code}"} class="font-medium text-red-600">
+                      · {gettext("Copy away failed: %{error}", error: board.backup.offsite_error)}
+                    </span>
+                  <% @offsite? and board.backup.offsite_at -> %>
+                    <span class="opacity-70">
+                      · {gettext("copy away %{time}",
+                        time: Labels.date_time(board.backup.offsite_at, @tz_offset)
+                      )}
+                    </span>
+                  <% true -> %>
+                <% end %>
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-1">
+              <button
+                :if={board.active}
+                type="button"
+                id={"access-#{board.code}"}
+                phx-click="show_access"
+                phx-value-code={board.code}
+                class="ers-btn-ghost"
+              >
+                {gettext("New admin password")}
+              </button>
+              <button
+                :if={board.active}
+                type="button"
+                id={"deactivate-#{board.code}"}
+                phx-click="deactivate"
+                phx-value-code={board.code}
+                data-confirm={
+                  gettext(
+                    "Deactivate %{name}? Its pages close and nobody can log in or check in until you activate it again. The data stay.",
+                    name: board.name
+                  )
+                }
+                class="ers-btn-ghost text-red-600"
+              >
+                {gettext("Deactivate")}
+              </button>
+              <button
+                :if={!board.active}
+                type="button"
+                id={"activate-#{board.code}"}
+                phx-click="activate"
+                phx-value-code={board.code}
+                class="ers-btn-ghost"
+              >
+                {gettext("Activate")}
+              </button>
+            </div>
+          </div>
+          <form
+            :if={@access_code == board.code}
+            id={"access-form-#{board.code}"}
+            phx-submit="new_admin_password"
+            class="flex flex-wrap items-center gap-2 rounded-xl bg-base-200 p-3"
+          >
+            <input type="hidden" name="code" value={board.code} />
+            <label class="min-w-[14rem] flex-1 text-sm">
+              <span class="block">
+                {gettext(
+                  "Username of the admin: gets a new password and the role board admin; a new login if there is none of this name."
+                )}
+              </span>
+              <input
+                type="text"
+                name="username"
+                required
+                maxlength="40"
+                autocapitalize="none"
+                class="mt-1 w-full rounded-lg border border-base-300 bg-base-100 px-3 py-1.5 font-mono"
+              />
+            </label>
+            <button type="submit" class="ers-btn-outline">{gettext("New password")}</button>
+            <button type="button" phx-click="cancel_access" class="ers-btn-ghost">
+              {gettext("Cancel")}
+            </button>
+          </form>
+        </li>
+      </ul>
+    </section>
+
+    <section class="space-y-3 rounded-2xl border border-base-300 bg-base-100 p-5">
+      <div>
+        <h2 class="text-lg font-bold">{gettext("Open a board")}</h2>
+        <p class="text-sm opacity-70">
+          {gettext(
+            "For a fire brigade, with its first admin. The admin gets a password shown once here, and creates the logins of the others."
+          )}
+        </p>
+      </div>
+      <.form
+        for={@board_form}
+        id="board-form"
+        phx-change="validate_board"
+        phx-submit="create_board"
+        class="grid gap-3 sm:grid-cols-[2fr_1.5fr_1fr_auto] sm:items-end"
+      >
+        <.input
+          field={@board_form[:name]}
+          label={gettext("Fire brigade")}
+          maxlength="80"
+          required
+        />
+        <.input
+          field={@board_form[:admin_name]}
+          label={gettext("Admin's name")}
+          maxlength="80"
+          required
+        />
+        <.input
+          field={@board_form[:username]}
+          label={gettext("Username")}
+          maxlength="40"
+          autocapitalize="none"
+          required
+        />
+        <.button type="submit" id="create-board">{gettext("Open the board")}</.button>
+      </.form>
+    </section>
+  </div>
+</Layouts.app>
