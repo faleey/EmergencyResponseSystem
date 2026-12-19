@@ -222,6 +222,14 @@ if config_env() != :test do
         end
       end
 
+      # docker-compose.yml passes the settings left out in .env as empty.
+      optional = fn name, default ->
+        case System.get_env(name, "") do
+          "" -> default
+          value -> value
+        end
+      end
+
       passphrase = required.("OFFSITE_PASSPHRASE")
 
       if String.length(passphrase) < 20 do
@@ -234,11 +242,11 @@ if config_env() != :test do
       config :emergency_response, EmergencyResponse.Offsite,
         endpoint: required.("OFFSITE_ENDPOINT"),
         bucket: bucket,
-        prefix: System.get_env("OFFSITE_PREFIX", ""),
-        region: System.get_env("OFFSITE_REGION", "us-east-1"),
+        prefix: optional.("OFFSITE_PREFIX", ""),
+        region: optional.("OFFSITE_REGION", "us-east-1"),
         access_key_id: required.("OFFSITE_ACCESS_KEY_ID"),
         secret_access_key: required.("OFFSITE_SECRET_ACCESS_KEY"),
         passphrase: passphrase,
-        keep_days: String.to_integer(System.get_env("OFFSITE_KEEP_DAYS", "30"))
+        keep_days: String.to_integer(optional.("OFFSITE_KEEP_DAYS", "30"))
   end
 end
