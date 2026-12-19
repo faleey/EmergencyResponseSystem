@@ -9,7 +9,7 @@ defmodule EmergencyResponse.Offsite do
 
       <board>/latest.db.enc            the newest backup, replaced every time
       <board>/daily/<date>.db.enc      the first backup of every day, for `:keep_days`
-      <board>/archives/<file>.enc      every archive, kept
+      <board>/archives/<file>.enc      every archive, kept (see `prune_archives/1`)
       <board>/board.json.enc           name and (encrypted) password of the board
       _server/secret_key.enc           the key the boards' passwords are encrypted with
 
@@ -93,6 +93,46 @@ defmodule EmergencyResponse.Offsite do
   end
 
   defp keep_days, do: config()[:keep_days] || 30
+
+  @doc """
+  Deletes the current board's archives written before the day `oldest`
+  (see `EmergencyResponse.Backup`). Returns `:ok` or `{:error, text}`.
+  """
+  def prune_archives(%Date{} = oldest) do
+    with {:ok, keys} <- list_keys(object(board_prefix(), "archives/")) do
+      Enum.reduce_while(keys, :ok, fn key, :ok ->
+        date = EmergencyResponse.Backup.file_date(key |> Path.basename() |> Path.rootname(".enc"))
+
+        if date && Date.compare(date, oldest) == :lt do
+          case delete(key) do
+            :ok -> {:cont, :ok}
+            error -> {:halt, error}
+          end
+        else
+          {:cont, :ok}
+        end
+      end)
+    end
+  end
+
+  @doc """
+  Deletes all copies of the board `code` away from the server, for a board that is
+  deleted. `:ok` without object storage; otherwise `:ok` or `{:error, text}`.
+  """
+  def delete_board(code) do
+    if enabled?() do
+      with {:ok, keys} <- list_keys(object(code, "")) do
+        Enum.reduce_while(keys, :ok, fn key, :ok ->
+          case delete(key) do
+            :ok -> {:cont, :ok}
+            error -> {:halt, error}
+          end
+        end)
+      end
+    else
+      :ok
+    end
+  end
 
   defp daily_date(key) do
     with [_, date] <- Regex.run(~r|/daily/(\d{4}-\d{2}-\d{2})\.db\.enc$|, key),

@@ -235,6 +235,7 @@ msgstr ""
 
 #: lib/emergency_response_web/live/accounts_live.html.heex
 #: lib/emergency_response_web/live/board_live/incident_dialog/incident_modal.html.heex
+#: lib/emergency_response_web/live/operator_live.html.heex
 #: lib/emergency_response_web/live/presence_live.html.heex
 #, elixir-autogen, elixir-format
 msgid "Delete"
@@ -2621,4 +2622,34 @@ msgstr ""
 #: lib/emergency_response_web/live/operator_live.html.heex
 #, elixir-autogen, elixir-format
 msgid "Open the board"
+msgstr ""
+
+#: lib/emergency_response_web/live/operator_live.ex
+#, elixir-autogen, elixir-format
+msgid "Board %{name} deleted."
+msgstr ""
+
+#: lib/emergency_response_web/live/operator_live.ex
+#, elixir-autogen, elixir-format
+msgid "Deactivate the board first."
+msgstr ""
+
+#: lib/emergency_response_web/live/operator_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Delete for good"
+msgstr ""
+
+#: lib/emergency_response_web/live/operator_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Deletes %{name} for good: its data, all backups and archives, and its copies away from the server. Type its code %{code} to confirm."
+msgstr ""
+
+#: lib/emergency_response_web/live/operator_live.ex
+#, elixir-autogen, elixir-format
+msgid "Nothing was deleted: its copies away from the server could not be deleted (%{reason})."
+msgstr ""
+
+#: lib/emergency_response_web/live/operator_live.ex
+#, elixir-autogen, elixir-format
+msgid "Type the board's code to delete it."
 msgstr ""

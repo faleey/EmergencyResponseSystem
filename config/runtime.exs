@@ -220,7 +220,13 @@ if config_env() != :test do
 
   config :emergency_response, EmergencyResponse.Backup,
     dir: backup_dir,
-    interval_minutes: String.to_integer(System.get_env("BACKUP_INTERVAL_MINUTES", "5"))
+    interval_minutes: String.to_integer(System.get_env("BACKUP_INTERVAL_MINUTES", "5")),
+    # Empty: archives are kept for good.
+    archive_keep_days:
+      (case System.get_env("ARCHIVE_KEEP_DAYS", "") do
+         "" -> nil
+         days -> String.to_integer(days)
+       end)
 end
 
 # Alerts for the operator (EmergencyResponse.Alerts) and the free disk space /health

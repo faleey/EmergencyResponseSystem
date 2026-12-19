@@ -176,6 +176,7 @@ PHX_SERVER=true MIX_ENV=prod mix phx.server
 | `DATABASE_PATH` | SQLite file, the whole record. Do not copy it while the board is running, use the backups. |
 | `BACKUP_DIR` | Existing folder for backups, ideally on a USB stick. Default: `backups` next to the database. |
 | `BACKUP_INTERVAL_MINUTES` | Time between backups, default 5. The newest 288 are kept. |
+| `ARCHIVE_KEEP_DAYS` | Days archives and copies from before an update are kept. Empty (default): for good. |
 | `SECRET_KEY_BASE` | Optional. By default a key is generated once and kept in `.emergency_response_secret` next to the database, so devices stay logged in after a restart. |
 | `PHX_HOST`, `PUBLIC_SCHEME`, `PUBLIC_PORT` | Address devices use to reach the board. |
 | `SOURCE_URL` | Link to the source code shown on the login page and in the settings. Set it to your own repository if you run a changed version (see License). |
@@ -264,11 +265,11 @@ docker compose exec app bin/emergency_response eval 'EmergencyResponse.Boards.pr
 # if a fire brigade has lost its admin's access: new password for the login "anna",
 # made an active admin (a new admin login if there is none of that name)
 docker compose exec app bin/emergency_response rpc 'EmergencyResponse.Boards.print_admin_password("482913", "anna")'
-# delete a board with its backups, for good
-docker compose stop app
-docker compose run --rm --no-deps app rm -r /data/boards/482913
-docker compose up -d
 ```
+
+A fire brigade that leaves: deactivate its board at `/operator`, then delete it there by
+typing its code. That deletes its data, all backups and archives, and its copies away
+from the server; if the copies cannot be deleted, nothing is.
 
 Everything is in the volume `boards` (`docker compose down -v` would delete it), including
 `.emergency_response_secret`. Without this key all devices have to log in again, so back
@@ -299,7 +300,7 @@ board is copied to S3-compatible object storage, e.g. a Swiss provider or a buck
 another data centre:
 
 - after each backup the newest copy, once a day a copy of the day (kept
-  `OFFSITE_KEEP_DAYS`, default 30), every archive before "Reset board", the board's name
+  `OFFSITE_KEEP_DAYS`, default 30), every archive before "Reset board" (see `ARCHIVE_KEEP_DAYS`), the board's name
   and password, and the server's key;
 - encrypted on the server with `OFFSITE_PASSPHRASE` (AES-256-GCM). The storage provider
   cannot read them. Without the passphrase, nobody can: keep it apart from the server.
@@ -363,9 +364,11 @@ cannot be merged again: afterwards use only one.
 
 While the board is running, it writes `backup-<time>.db` to the backup folder every
 few minutes if something has changed. If that fails (e.g. the stick was pulled out), the board shows "Backup failed".
-Before "Reset board" the state is written to `archive-<time>.db`; archives are never
-deleted, and without a successful archive nothing is reset. Before a new version changes
-the database, its state is kept as `update-<time>.db`.
+Before "Reset board" the state is written to `archive-<time>.db`, and without a
+successful archive nothing is reset. Before a new version changes the database, its state
+is kept as `update-<time>.db`. Both are kept for good, unless `ARCHIVE_KEEP_DAYS` is set
+(e.g. `3650` for ten years): then they are deleted after that many days, also away from
+the server, checked once a day.
 
 To restore a backup or look at an archive, stop the board, copy the file to the
 computer under a **new** name and start with `DATABASE_PATH` pointing to it.

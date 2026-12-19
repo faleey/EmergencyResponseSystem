@@ -19,7 +19,7 @@ defmodule EmergencyResponse.Boards do
   """
   require Logger
 
-  alias EmergencyResponse.{Backup, Cache, Repo}
+  alias EmergencyResponse.{Alerts, Backup, Cache, Offsite, Repo}
   alias EmergencyResponse.Boards.Board
   alias Exqlite.Sqlite3
 
@@ -451,6 +451,32 @@ defmodule EmergencyResponse.Boards do
         {:ok, _} -> {:ok, board}
         {:error, reason} -> {:error, reason}
       end
+    end
+  end
+
+  @doc """
+  Deletes a deactivated board for good: first its copies away from the server, then its
+  folder with the database and all backups. If the copies cannot be deleted, nothing is.
+  """
+  # sobelow_skip ["Traversal.FileModule"]
+  def delete(code) do
+    case get(code) do
+      nil ->
+        {:error, :not_found}
+
+      %Board{active: true} ->
+        {:error, :active}
+
+      board ->
+        with :ok <- Offsite.delete_board(code) do
+          stop(code)
+          File.rm_rf!(path(code))
+          Cache.delete({Backup, code})
+          Alerts.resolved({:backup, code})
+          Alerts.resolved({:offsite, code})
+          Logger.info("Board #{code} (#{board.name}) deleted")
+          {:ok, board}
+        end
     end
   end
 

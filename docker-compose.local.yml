@@ -22,6 +22,8 @@ services:
       # Backups go to data/backups. For a USB stick, also mount it, e.g.
       # - /Volumes/USB/einsatzlage:/backup (macOS) or - E:\einsatzlage:/backup (Windows)
       # under volumes, and set BACKUP_DIR: /backup here.
+      # Days archives are kept, e.g. 3650. Empty = for good.
+      ARCHIVE_KEEP_DAYS: ${ARCHIVE_KEEP_DAYS:-}
       SOURCE_URL: ${SOURCE_URL:-}
     volumes:
       # The whole board, its backups and its key, in the folder data next to this file.

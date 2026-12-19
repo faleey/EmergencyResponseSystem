@@ -190,8 +190,53 @@
               >
                 {gettext("Activate")}
               </button>
+              <button
+                :if={!board.active}
+                type="button"
+                id={"delete-#{board.code}"}
+                phx-click="ask_delete"
+                phx-value-code={board.code}
+                class="ers-btn-ghost text-red-600"
+              >
+                {gettext("Delete")}
+              </button>
             </div>
           </div>
+          <form
+            :if={@delete_code == board.code}
+            id={"delete-form-#{board.code}"}
+            phx-submit="delete_board"
+            class="space-y-2 rounded-xl border border-red-600 bg-red-50 p-3 text-red-950 dark:bg-red-950 dark:text-red-50"
+          >
+            <input type="hidden" name="code" value={board.code} />
+            <p class="text-sm">
+              {gettext(
+                "Deletes %{name} for good: its data, all backups and archives, and its copies away from the server. Type its code %{code} to confirm.",
+                name: board.name,
+                code: board.code
+              )}
+            </p>
+            <div class="flex flex-wrap items-center gap-2">
+              <input
+                type="text"
+                name="confirm"
+                required
+                inputmode="numeric"
+                autocomplete="off"
+                aria-label={gettext("Board code")}
+                class="w-36 rounded-lg border border-base-300 bg-base-100 px-3 py-1.5 font-mono"
+              />
+              <button type="submit" class="ers-btn-outline text-red-600">
+                {gettext("Delete for good")}
+              </button>
+              <button type="button" phx-click="cancel_delete" class="ers-btn-ghost">
+                {gettext("Cancel")}
+              </button>
+            </div>
+            <p :if={@delete_error} id="delete-error" class="text-sm font-medium">
+              {@delete_error}
+            </p>
+          </form>
           <form
             :if={@access_code == board.code}
             id={"access-form-#{board.code}"}
