@@ -3,7 +3,10 @@
 What changed for the people who run the board. Upgrading never needs more than the steps in
 the release notes; the database is brought up to date when the board starts.
 
-## Unreleased
+## 2.0.1 – 2026-12-19
+
+To update: `docker compose pull && docker compose up -d`. Update the server and its standby
+laptops together, so that they run the same version. The database does not change.
 
 - A crew's "job finished", "support needed", "en route" or "on site" only counts for the
   incident its phone showed. If the command post has just sent the unit to another one,
