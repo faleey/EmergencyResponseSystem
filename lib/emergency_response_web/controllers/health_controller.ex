@@ -10,8 +10,8 @@ defmodule EmergencyResponseWeb.HealthController do
 
   def show(conn, _params) do
     case Health.problems() do
-      [] -> send_resp(conn, 200, "ok")
-      problems -> send_resp(conn, 503, Enum.map_join(problems, "\n", &elem(&1, 1)))
+      [] -> text(conn, "ok")
+      problems -> conn |> put_status(503) |> text(Enum.map_join(problems, "\n", &elem(&1, 1)))
     end
   end
 end

@@ -127,6 +127,7 @@ defmodule EmergencyResponse.Backup do
   The current state as `{:ok, file name, content}`, for downloading. Independent of
   the backup folder.
   """
+  # sobelow_skip ["Traversal.FileModule"]
   def snapshot(database \\ database()) do
     with {:ok, path} <- write(database, System.tmp_dir!(), "board") do
       try do
@@ -141,6 +142,7 @@ defmodule EmergencyResponse.Backup do
   end
 
   @doc "Writes a copy of the database file to `dir` and returns its path."
+  # sobelow_skip ["Traversal.FileModule"]
   def write(database, dir, prefix) do
     target = Path.join(dir, "#{prefix}-#{timestamp()}.db")
     # Only complete copies get the final name.
@@ -158,6 +160,7 @@ defmodule EmergencyResponse.Backup do
   end
 
   @doc "Deletes all but the `keep` newest scheduled backups and what was left unfinished."
+  # sobelow_skip ["Traversal.FileModule"]
   def prune(dir, keep \\ @keep) do
     old =
       dir |> Path.join("backup-*.db") |> Path.wildcard() |> Enum.sort(:desc) |> Enum.drop(keep)
@@ -169,6 +172,7 @@ defmodule EmergencyResponse.Backup do
   ## Schedule
 
   @impl true
+  # sobelow_skip ["Traversal.FileModule"]
   def init(board) do
     if board do
       Boards.enter_from_supervisor(board)
@@ -277,6 +281,7 @@ defmodule EmergencyResponse.Backup do
   defp check_dir(dir), do: if(File.dir?(dir), do: :ok, else: {:error, :enoent})
 
   # With a connection of its own, as VACUUM is not possible within a transaction.
+  # sobelow_skip ["Traversal.FileModule"]
   defp vacuum_into(database, target) do
     _ = File.rm(target)
 

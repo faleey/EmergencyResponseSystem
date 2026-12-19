@@ -20,6 +20,9 @@ the release notes; the database is brought up to date when the board starts.
   its data once for changes that arrive together and with fewer queries, and the backup
   status no longer makes every process of the server collect garbage. A load test for a
   whole canton is in `test/load/` (see CONTRIBUTING.md).
+- Pages send a Content Security Policy: scripts only from the board, connections only to
+  the board, and no embedding in other sites. CI checks the code with Sobelow and the
+  dependencies against known vulnerabilities, the latter also every Monday.
 - With many devices open, a change needs far less work on the server: the board is loaded
   once and sent to all boards, big screens and printouts, instead of each of them loading
   it.

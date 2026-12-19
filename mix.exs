@@ -66,7 +66,10 @@ defmodule EmergencyResponse.MixProject do
       {:jason, "~> 1.2"},
       {:bandit, "~> 1.5"},
       {:req, "~> 0.5"},
-      {:eqrcode, "~> 0.3.0"}
+      {:eqrcode, "~> 0.3.0"},
+      # Security checks, run by CI (see CONTRIBUTING.md).
+      {:sobelow, "~> 0.14", only: [:dev, :test], runtime: false},
+      {:mix_audit, "~> 2.1", only: [:dev, :test], runtime: false}
     ]
   end
 
@@ -94,6 +97,7 @@ defmodule EmergencyResponse.MixProject do
         "deps.unlock --unused",
         "format",
         "gettext.extract --merge",
+        "sobelow --config",
         "test"
       ]
     ]

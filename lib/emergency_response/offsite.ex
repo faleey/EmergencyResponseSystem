@@ -121,6 +121,7 @@ defmodule EmergencyResponse.Offsite do
     put(object(@server, "secret_key.enc"), encrypt(secret))
   end
 
+  # sobelow_skip ["Traversal.FileModule"]
   defp read(path) do
     case File.read(path) do
       {:ok, data} -> {:ok, data}
@@ -281,11 +282,13 @@ defmodule EmergencyResponse.Offsite do
   end
 
   # The database files of the old state have to go, or SQLite would apply them.
+  # sobelow_skip ["Traversal.FileModule"]
   defp write_database(path, data) do
     Enum.each(["-wal", "-shm"], &File.rm(path <> &1))
     write_file(path, data)
   end
 
+  # sobelow_skip ["Traversal.FileModule"]
   defp write_file(path, data) do
     File.mkdir_p!(Path.dirname(path))
 

@@ -390,7 +390,7 @@
     <div class="flex flex-col items-center gap-4 text-center">
       <%= if @join_url do %>
         <div id="join-qr" class="w-full max-w-sm rounded-2xl bg-white p-6 shadow-inner">
-          {raw(JoinLink.qr_svg(@join_url))}
+          {JoinLink.qr(@join_url)}
         </div>
         <p class="text-lg font-semibold">
           {gettext("Scan with the camera, choose your name, done.")}

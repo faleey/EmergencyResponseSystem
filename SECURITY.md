@@ -18,6 +18,15 @@ to you if you want.
 Only the latest release and `main` get fixes. Operators should update with
 `docker compose pull && docker compose up -d` (see the README).
 
+## Checks
+
+Every pull request, and every Monday for the dependencies, CI runs
+[Sobelow](https://github.com/sobelow/sobelow) on the code (`.sobelow-conf`; `mix precommit`
+runs it as well), `mix deps.audit` against the known vulnerabilities of the dependencies
+and `mix hex.audit` against retired packages. Pages send a Content Security Policy:
+scripts only from the board itself, connections only to the board, and no embedding in
+other sites.
+
 ## Scope
 
 In scope, for example: getting at a board without its code and password, reading or

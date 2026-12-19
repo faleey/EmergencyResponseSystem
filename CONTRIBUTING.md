@@ -35,7 +35,10 @@ request:
 mix precommit        # compile without warnings, format, translations, tests
 ```
 
-CI runs the same checks and builds the Docker image. A few rules the code follows:
+CI runs the same checks, the dependency audits (`mix deps.audit`, `mix hex.audit`) and
+builds the Docker image. Sobelow, part of `mix precommit`, checks the code for security
+problems. A finding you have looked at and that is not one gets a
+`# sobelow_skip ["Check.Name"]` comment above its function, with the reason nearby. A few rules the code follows:
 
 - **Everything works without internet**, except the map background and the address search.
   No external service may become necessary for the board itself.
@@ -54,6 +57,10 @@ CI runs the same checks and builds the Docker image. A few rules the code follow
 - **Nothing changing in `:persistent_term`.** Changing a persistent term makes every
   process of the server go through a garbage collection. Values that change, even every
   few minutes, go to `EmergencyResponse.Cache` (ETS).
+- **No inline scripts.** The Content Security Policy
+  (`EmergencyResponseWeb.Plugs.ContentSecurityPolicy`) only lets the board's own
+  `app.js` run, and the one script in the root layout by its nonce. Hooks go into
+  `assets/js/` or colocated hooks, which end up in `app.js`.
 - **No references to a particular fire brigade** in the repository: examples use invented
   names (`Magazin 1`, `Kpl Muster Hans`). Your own firehouses go into
   `priv/repo/seeds.local.exs`, which Git ignores.
