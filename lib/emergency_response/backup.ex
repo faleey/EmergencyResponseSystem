@@ -12,7 +12,11 @@ defmodule EmergencyResponse.Backup do
   Configured in `config/runtime.exs`:
 
       config :emergency_response, EmergencyResponse.Backup,
-        dir: "/path", interval_minutes: 5
+        dir: "/path", interval_minutes: 5, archive_keep_days: 365
+
+  With `archive_keep_days: n`, archives and the copies kept before an update
+  (`update-<time>.db`) are deleted after `n` days, here and away from the server;
+  without it they are kept for good.
 
   Without `:dir` there are no backups. The folder has to exist: if it is on a USB
   stick that was pulled out, creating it would silently write to the internal disk.
@@ -213,8 +217,9 @@ defmodule EmergencyResponse.Backup do
     end
 
     if dir(), do: Process.send_after(self(), :backup, :timer.seconds(10))
-    # The day whose copy away from the server has been written.
-    {:ok, %{last_run: nil, daily: nil}}
+    # The day whose copy away from the server has been written, and the day whose
+    # old archives have been deleted.
+    {:ok, %{last_run: nil, daily: nil, cleaned: nil}}
   end
 
   @impl true
@@ -229,8 +234,56 @@ defmodule EmergencyResponse.Backup do
         run(state)
       end
 
+    state = clean_up(state)
     Process.send_after(self(), :backup, :timer.minutes(config()[:interval_minutes] || 5))
     {:noreply, %{state | last_run: started}}
+  end
+
+  # Once a day, also for a board nobody uses.
+  defp clean_up(state) do
+    today = NaiveDateTime.local_now() |> NaiveDateTime.to_date()
+
+    with days when is_integer(days) <- config()[:archive_keep_days],
+         true <- state.cleaned != today do
+      oldest = Date.add(today, -days)
+      prune_archives(dir(), oldest)
+
+      case if(Offsite.enabled?(), do: Offsite.prune_archives(oldest), else: :ok) do
+        :ok ->
+          %{state | cleaned: today}
+
+        {:error, reason} ->
+          # Tried again at the next backup.
+          Logger.error("Deleting old archives away from the server failed: #{reason}")
+          state
+      end
+    else
+      _ -> state
+    end
+  end
+
+  @doc """
+  Deletes the archives and the copies from before an update in `dir` written before
+  the day `oldest`.
+  """
+  # sobelow_skip ["Traversal.FileModule"]
+  def prune_archives(dir, %Date{} = oldest) do
+    for file <- Path.wildcard(Path.join(dir, "{archive,update}-*.db")),
+        date = file_date(Path.basename(file)),
+        date && Date.compare(date, oldest) == :lt do
+      File.rm(file)
+    end
+
+    :ok
+  end
+
+  @doc false
+  # The day in a name written by `write/3`, e.g. `archive-20261219-163000-123456.db`.
+  def file_date(name) do
+    with [_, y, m, d] <- Regex.run(~r/^(?:archive|update|backup)-(\d{4})(\d{2})(\d{2})-/, name),
+         {:ok, date} <- Date.new(String.to_integer(y), String.to_integer(m), String.to_integer(d)),
+         do: date,
+         else: (_ -> nil)
   end
 
   # Most of the time nothing happens. Without this, the copies of the last event would

@@ -1,8 +1,9 @@
 defmodule EmergencyResponseWeb.OperatorLive do
   @moduledoc """
   For the server's operator: all boards with their last change, size and backups.
-  Opens a board with its first admin, gives a board's admin a new password, and
-  deactivates a board or activates it again.
+  Opens a board with its first admin, gives a board's admin a new password,
+  deactivates a board or activates it again, and deletes a deactivated board with all
+  its copies.
 
   New passwords are shown once, as on a board's own login page (`AccountsLive`).
   """
@@ -27,6 +28,8 @@ defmodule EmergencyResponseWeb.OperatorLive do
        query: "",
        revealed: nil,
        access_code: nil,
+       delete_code: nil,
+       delete_error: nil,
        offsite?: Offsite.enabled?(),
        board_form: board_form(%{})
      )
@@ -180,6 +183,43 @@ defmodule EmergencyResponseWeb.OperatorLive do
 
         _ ->
           put_flash(socket, :error, gettext("The board could not be activated."))
+      end
+
+    {:noreply, load(socket)}
+  end
+
+  def handle_event("ask_delete", %{"code" => code}, socket),
+    do: {:noreply, socket |> assign(delete_code: code, delete_error: nil) |> load()}
+
+  def handle_event("cancel_delete", _params, socket),
+    do: {:noreply, socket |> assign(delete_code: nil, delete_error: nil) |> load()}
+
+  def handle_event("delete_board", %{"code" => code, "confirm" => confirm}, socket) do
+    socket =
+      if String.replace(to_string(confirm), ~r/\D/, "") == code do
+        case Boards.delete(code) do
+          {:ok, board} ->
+            socket
+            |> assign(delete_code: nil, delete_error: nil)
+            |> put_flash(:info, gettext("Board %{name} deleted.", name: board.name))
+
+          {:error, :active} ->
+            assign(socket, delete_error: gettext("Deactivate the board first."))
+
+          {:error, reason} when is_binary(reason) ->
+            assign(socket,
+              delete_error:
+                gettext(
+                  "Nothing was deleted: its copies away from the server could not be deleted (%{reason}).",
+                  reason: reason
+                )
+            )
+
+          {:error, _} ->
+            assign(socket, delete_code: nil)
+        end
+      else
+        assign(socket, delete_error: gettext("Type the board's code to delete it."))
       end
 
     {:noreply, load(socket)}

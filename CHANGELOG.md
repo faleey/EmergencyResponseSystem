@@ -35,6 +35,10 @@ the release notes; the database is brought up to date when the board starts.
   deactivated (archived, closed for everybody, data kept) and activated again.
   `OPENING_CODE` is now optional: without it only the operator opens boards. **Update:**
   set `OPERATOR_PASSWORD` in `.env`.
+- `ARCHIVE_KEEP_DAYS` deletes archives and copies from before an update after that many
+  days, here and away from the server. Without it they are kept for good, as before.
+- The operator deletes a deactivated board at `/operator`, with all its backups and its
+  copies away from the server.
 - With many devices open, a change needs far less work on the server: the board is loaded
   once and sent to all boards, big screens and printouts, instead of each of them loading
   it.

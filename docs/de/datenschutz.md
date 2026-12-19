@@ -62,14 +62,17 @@ Sonst werden keine Daten an Dritte geschickt.
 ## Wie lange
 
 - **«Lage zurücksetzen»** nach einem Ereignis löscht Einsätze, Journal, Nachrichten und
-  Anwesenheit. Vorher wird der ganze Stand als **Archiv** gespeichert; Archive werden nie
-  automatisch gelöscht. Wer sie nicht aufbewahren will oder darf, löscht sie von Hand im
-  Sicherungsordner.
+  Anwesenheit. Vorher wird der ganze Stand als **Archiv** gespeichert. Archive bleiben,
+  bis sie gelöscht werden: mit `ARCHIVE_KEEP_DAYS` (z. B. `3650` für zehn Jahre)
+  automatisch nach so vielen Tagen, auch die Kopien ausserhalb des Servers; sonst von
+  Hand im Sicherungsordner.
 - **Sicherungen** alle paar Minuten: die neusten 288 bleiben, ältere werden gelöscht.
   Kopien ausserhalb des Servers: die neuste, eine pro Tag für 30 Tage (einstellbar) und
-  alle Archive.
+  die Archive (wie oben).
 - **AdF-Liste, freigegebene Handys**: bleiben bis zur Löschung unter `/people`.
-- **Server**: Ein Board wird mit seinen Sicherungen nur vom Betreiber gelöscht (siehe README).
+- **Server**: Ein Board löscht nur der Betreiber, auf Wunsch der Feuerwehr: unter
+  `/operator` zuerst deaktivieren, dann löschen. Gelöscht werden die Daten, alle
+  Sicherungen und Archive und die Kopien ausserhalb des Servers.
 - Fehlgeschlagene Anmeldungen: die IP-Adresse wird kurz im Arbeitsspeicher gehalten,
   um das Erraten von Passwörtern zu bremsen.
 

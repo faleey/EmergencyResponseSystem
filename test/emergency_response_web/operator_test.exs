@@ -186,6 +186,24 @@ defmodule EmergencyResponseWeb.OperatorTest do
     end
   end
 
+  describe "deleting a board" do
+    test "needs it deactivated and its code typed", %{north: north} do
+      {:ok, view, _} = live(operator(), ~p"/operator")
+      refute has_element?(view, "#delete-#{north.code}")
+
+      view |> element("#deactivate-#{north.code}") |> render_click()
+      view |> element("#delete-#{north.code}") |> render_click()
+      view |> form("#delete-form-#{north.code}", confirm: "123456") |> render_submit()
+      assert has_element?(view, "#delete-error")
+      assert Boards.get(north.code)
+
+      view |> form("#delete-form-#{north.code}", confirm: north.code) |> render_submit()
+      refute has_element?(view, "#boards-#{north.code}")
+      assert Boards.get(north.code) == nil
+      refute File.exists?(Boards.path(north.code))
+    end
+  end
+
   describe "without an OPENING_CODE" do
     test "only the operator opens boards" do
       conn = get(new_conn(), ~p"/open")
