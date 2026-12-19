@@ -359,6 +359,83 @@ defmodule EmergencyResponseWeb.BoardsTest do
     end
   end
 
+  describe "standby keys" do
+    defp standby_key(board) do
+      {:ok, view, _} = live(logged_in(board), ~p"/accounts")
+      view |> form("#standby-form", standby: %{name: "Laptop KP"}) |> render_submit()
+
+      [_, key] =
+        Regex.run(
+          ~r/STANDBY_KEY=(\S+)/,
+          view
+          |> render()
+          |> LazyHTML.from_fragment()
+          |> LazyHTML.query("#revealed-value")
+          |> LazyHTML.text()
+        )
+
+      {view, key}
+    end
+
+    defp sync(key) do
+      new_conn()
+      |> put_req_header("authorization", "Bearer " <> key)
+      |> get(~p"/sync/latest.db")
+    end
+
+    test "fetch the board's copy, without logins", %{north: north} do
+      {view, key} = standby_key(north)
+      assert key =~ ~r/\A#{north.code}-/
+      assert render(view) =~ "STANDBY_URL="
+
+      conn = sync(key)
+      assert conn.status == 200
+      assert "SQLite format 3" <> _ = conn.resp_body
+      refute conn.resp_body =~ "pbkdf2"
+      assert get_resp_header(conn, "x-board-name") == [URI.encode("Feuerwehr Nord")]
+      assert has_element?(view, "#standby-keys", "Laptop KP")
+    end
+
+    test "only with the right key of the right board", %{north: north, south: south} do
+      {_, key} = standby_key(north)
+      [_, token] = String.split(key, "-", parts: 2)
+
+      assert response(sync(south.code <> "-" <> token), 401)
+      assert response(sync(north.code <> "-falsch"), 401)
+      assert response(get(new_conn(), ~p"/sync/latest.db"), 401)
+
+      # It opens no pages, and a device link fetches no copy.
+      assert redirected_to(get(new_conn(), "/device/#{key}")) == "/login"
+      {:ok, devices, _} = live(logged_in(north), ~p"/accounts")
+      devices |> form("#device-form", device_link: %{name: "TV"}) |> render_submit()
+
+      link =
+        devices
+        |> render()
+        |> LazyHTML.from_fragment()
+        |> LazyHTML.query("#revealed-value")
+        |> LazyHTML.text()
+
+      [_, display] = Regex.run(~r"/device/(\S+)", link)
+      assert response(sync(display), 401)
+    end
+
+    test "stop working when withdrawn or the board is deactivated", %{north: north} do
+      {_, key} = standby_key(north)
+      assert response(sync(key), 200)
+
+      {:ok, _} = Boards.deactivate(north.code)
+      assert response(sync(key), 403)
+      {:ok, _} = Boards.activate(north.code)
+      assert response(sync(key), 200)
+
+      {:ok, view, _} = live(logged_in(north), ~p"/accounts")
+      id = on(north, fn -> hd(Accounts.list_device_links()).id end)
+      view |> element("#delete-standby-#{id}") |> render_click()
+      assert response(sync(key), 401)
+    end
+  end
+
   describe "a board from before personal logins" do
     setup do
       {:ok, west} = Boards.open("Feuerwehr West")

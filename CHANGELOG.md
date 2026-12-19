@@ -39,6 +39,10 @@ the release notes; the database is brought up to date when the board starts.
   days, here and away from the server. Without it they are kept for good, as before.
 - The operator deletes a deactivated board at `/operator`, with all its backups and its
   copies away from the server.
+- A laptop in the command post can stand by for a board on a server: with a standby key
+  a board admin creates (`STANDBY_URL`, `STANDBY_KEY`), it fetches a copy every few
+  minutes, and takes over the latest state with one click in its settings if the server
+  cannot be reached. No copy needs to have been downloaded in time any more.
 - With many devices open, a change needs far less work on the server: the board is loaded
   once and sent to all boards, big screens and printouts, instead of each of them loading
   it.

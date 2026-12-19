@@ -61,9 +61,11 @@ Nur wenn die Einsatzlage auf einem Server im Internet läuft. Der Ablauf steht i
       README unter «Run at the command post». Feste IP-Adresse im WLAN des KP.
 - [ ] **Adresse des Laptops** (z. B. `http://192.168.1.10:4000`) und seine PIN aufschreiben
       und zu den Zugangsdaten legen.
+- [ ] **Laptop in Bereitschaft**: auf dem Server einen Bereitschaftsschlüssel erstellen und
+      auf dem Laptop eintragen. In seinen Einstellungen prüfen, dass er Kopien holt.
 - [ ] **Festlegen, wer wechselt**: mindestens zwei Personen, die es einmal gemacht haben.
-- [ ] An der Übung einmal **ganz durchspielen**: «Kopie herunterladen», auf dem Laptop
-      starten, einen Einsatz nachtragen, Tablet und Fernseher auf die neue Adresse, ein
+- [ ] An der Übung einmal **ganz durchspielen**: auf dem Laptop «Stand des Servers
+      übernehmen» (oder «Kopie herunterladen» und auf dem Laptop starten), einen Einsatz nachtragen, Tablet und Fernseher auf die neue Adresse, ein
       Handy über den QR-Code des Laptops einrücken und freigeben.
 - [ ] Wie lange hat es gedauert? Den Ablauf mit dieser Anleitung beim Laptop versorgen.
 - [ ] Danach die heruntergeladene Kopie löschen und auf dem Laptop **«Lage zurücksetzen»**.

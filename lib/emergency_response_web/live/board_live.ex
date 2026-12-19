@@ -35,7 +35,7 @@ defmodule EmergencyResponseWeb.BoardLive do
   @message_events ~w(send_message end_announcement)
   @station_events ~w(validate_station save_station delete_station clear_station_location)
   @type_events ~w(validate_type save_type)
-  @settings_events ~w(validate_settings save_settings use_map_view reset_event)
+  @settings_events ~w(validate_settings save_settings use_map_view reset_event fetch_standby take_over_standby)
 
   ## Lifecycle
 
@@ -72,6 +72,7 @@ defmodule EmergencyResponseWeb.BoardLive do
         more: false,
         editing: nil,
         form: nil,
+        standby: nil,
         initial_team_ids: [],
         selected_team_ids: [],
         incident_journal: [],
@@ -122,6 +123,11 @@ defmodule EmergencyResponseWeb.BoardLive do
       do: {:noreply, display(socket, snapshot)},
       else: {:noreply, socket}
   end
+
+  # The whole board was replaced by the server's copy (EmergencyResponse.Standby): the
+  # journal shown cannot be continued, so the page starts again.
+  def handle_info({Operations, {:changed, %{replaced: true}}}, socket),
+    do: {:noreply, push_navigate(socket, to: ~p"/")}
 
   # Sent right after the snapshot of the same change.
   def handle_info({Operations, {:changed, meta}}, socket) do

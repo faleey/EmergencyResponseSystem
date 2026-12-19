@@ -36,6 +36,11 @@ einzige Cookie ist die Anmeldung des Geräts (bis 180 Tage).
   sind auf dem Server verschlüsselt; der Anbieter des Speichers kann sie nicht lesen, wohl
   aber, wer den Server betreibt und die Passphrase kennt.
 
+- **Laptop in Bereitschaft** (falls eingerichtet): hält die neuste Kopie des Boards ohne
+  Logins in einer Datei auf dem Laptop, damit er bei einem Ausfall des Servers übernehmen
+  kann. Der Laptop gehört darum so geschützt wie die Daten selbst (Benutzerkonto,
+  Festplattenverschlüsselung); geht er verloren, den Bereitschaftsschlüssel zurückziehen.
+
 Die Verbindung zum Server ist verschlüsselt (HTTPS). Im eigenen Netzwerk des KP läuft sie
 unverschlüsselt (HTTP): darum ein eigenes WLAN mit Passwort, kein Gästenetz.
 

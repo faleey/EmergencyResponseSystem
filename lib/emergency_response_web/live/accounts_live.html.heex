@@ -38,7 +38,20 @@
             "Give it to the person now: it is shown only this once. They can change it under their name on the board."
           )}
         </p>
-      <% else %>
+      <% end %>
+      <%= if @revealed.kind == :standby do %>
+        <h2 class="font-bold">{gettext("Standby key %{name}", name: @revealed.name)}</h2>
+        <p class="text-sm">
+          {gettext(
+            "Put these two lines into the file .env next to docker-compose.local.yml on the laptop, and restart it there. It is shown only this once."
+          )}
+        </p>
+        <pre
+          id="revealed-value"
+          class="overflow-x-auto rounded-lg bg-white/70 p-3 font-mono text-sm dark:bg-black/30"
+        ><%= "STANDBY_URL=" <> String.trim_trailing(@revealed.url, "/") <> "\nSTANDBY_KEY=" <> @revealed.value %></pre>
+      <% end %>
+      <%= if @revealed.kind == :link do %>
         <h2 class="font-bold">{gettext("Device link %{name}", name: @revealed.name)}</h2>
         <div class="flex flex-wrap items-start gap-4">
           <div id="revealed-qr" class="w-40 shrink-0 rounded-xl bg-white p-3">{@revealed.qr}</div>
@@ -263,6 +276,66 @@
           required
         />
         <.button type="submit" id="create-device">{gettext("Create link")}</.button>
+      </.form>
+    </section>
+
+    <section class="space-y-3 rounded-2xl border border-base-300 bg-base-100 p-5">
+      <div>
+        <h2 class="text-lg font-bold">{gettext("Laptop standby")}</h2>
+        <p class="text-sm opacity-70">
+          {gettext(
+            "A laptop in the command post with this key fetches a copy of the board every few minutes. If the server cannot be reached, it takes over the latest state with one click, in its settings. Withdraw the key if the laptop is lost."
+          )}
+        </p>
+      </div>
+
+      <ul id="standby-keys" phx-update="stream" class="divide-y divide-base-200">
+        <li id="standby-keys-empty" class="hidden only:block py-3 text-sm opacity-60">
+          {gettext("No standby keys.")}
+        </li>
+        <li
+          :for={{dom_id, link} <- @streams.standby_keys}
+          id={dom_id}
+          class="flex items-center gap-2 py-3"
+        >
+          <div class="min-w-0 flex-1">
+            <p class="font-semibold">{link.name}</p>
+            <p class="text-sm opacity-70">
+              <%= if link.last_used_at do %>
+                {gettext("last copy fetched %{time}",
+                  time: EmergencyResponseWeb.Labels.date_time(link.last_used_at, @tz_offset)
+                )}
+              <% else %>
+                {gettext("no copy fetched yet")}
+              <% end %>
+            </p>
+          </div>
+          <button
+            type="button"
+            id={"delete-standby-#{link.id}"}
+            phx-click="delete_device"
+            phx-value-id={link.id}
+            data-confirm={gettext("Withdraw the key of %{name}?", name: link.name)}
+            class="ers-btn-ghost text-red-600"
+          >
+            {gettext("Withdraw")}
+          </button>
+        </li>
+      </ul>
+
+      <.form
+        for={@standby_form}
+        id="standby-form"
+        phx-submit="create_standby"
+        class="grid gap-3 border-t border-base-200 pt-4 sm:grid-cols-[1fr_auto] sm:items-end"
+      >
+        <.input
+          field={@standby_form[:name]}
+          label={gettext("Laptop, e.g. laptop command post")}
+          maxlength="80"
+          required
+        />
+        <.button type="submit" id="create-standby">{gettext("Create key")}</.button>
       </.form>
     </section>
   </div>

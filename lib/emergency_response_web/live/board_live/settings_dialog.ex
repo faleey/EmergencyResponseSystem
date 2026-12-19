@@ -8,7 +8,7 @@ defmodule EmergencyResponseWeb.BoardLive.SettingsDialog do
   import Phoenix.LiveView
   import EmergencyResponseWeb.BoardComponents
 
-  alias EmergencyResponse.Operations
+  alias EmergencyResponse.{Operations, Standby}
   alias EmergencyResponse.Operations.Settings
   alias EmergencyResponseWeb.Labels
 
@@ -20,9 +20,13 @@ defmodule EmergencyResponseWeb.BoardLive.SettingsDialog do
     assign(socket,
       page_title: gettext("Settings"),
       editing: settings,
-      form: to_form(Operations.change_settings(settings))
+      form: to_form(Operations.change_settings(settings)),
+      standby: standby()
     )
   end
+
+  # On a laptop that keeps the server's copy, its state (from memory, not the database).
+  defp standby, do: if(Standby.enabled?(), do: Standby.status())
 
   def refresh(socket), do: socket
 
@@ -91,6 +95,60 @@ defmodule EmergencyResponseWeb.BoardLive.SettingsDialog do
     end
   end
 
+  def handle_event("fetch_standby", _params, socket) do
+    socket =
+      case Standby.fetch_now() do
+        :ok -> put_flash(socket, :info, gettext("The server's copy is up to date."))
+        {:error, reason} -> put_flash(socket, :error, reason)
+      end
+
+    {:noreply, assign(socket, standby: standby())}
+  end
+
+  def handle_event("take_over_standby", _params, socket) do
+    case Standby.take_over(socket.assigns.actor) do
+      {:ok, fetched} ->
+        time = if fetched, do: Calendar.strftime(fetched, "%H:%M"), else: "?"
+
+        {:noreply,
+         socket
+         |> put_flash(
+           :info,
+           gettext(
+             "The laptop now has the server's state of %{time}. Add what happened since from the printout.",
+             time: time
+           )
+         )
+         |> push_navigate(to: ~p"/")}
+
+      {:error, :no_copy} ->
+        {:noreply, put_flash(socket, :error, gettext("There is no copy from the server yet."))}
+
+      {:error, :other_version} ->
+        {:noreply,
+         put_flash(
+           socket,
+           :error,
+           gettext(
+             "The server runs another version than this laptop: update the laptop, or switch over with a downloaded copy."
+           )
+         )}
+
+      {:error, {:archive, reason}} ->
+        {:noreply,
+         put_flash(
+           socket,
+           :error,
+           gettext("Nothing was replaced because the archive could not be written: %{reason}",
+             reason: reason
+           )
+         )}
+
+      {:error, _} ->
+        {:noreply, put_flash(socket, :error, gettext("Could not save."))}
+    end
+  end
+
   ## Helpers
 
   defp settings_bases do
@@ -129,6 +187,7 @@ defmodule EmergencyResponseWeb.BoardLive.SettingsDialog do
   attr :backup, :map, required: true
   attr :backup_dir, :string, required: true
   attr :offsite, :boolean, default: false
+  attr :standby, :map, default: nil
   attr :locale, :string, required: true
 
   def settings_modal(assigns)
