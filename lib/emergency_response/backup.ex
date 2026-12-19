@@ -74,6 +74,56 @@ defmodule EmergencyResponse.Backup do
   end
 
   @doc """
+  Before a new version brings the database up to date: keeps its state as
+  `update-<time>.db` in `dir`, if the database is not new and one of `versions` (all
+  migrations of the new version) has not run on it yet. Like an archive, it is not
+  deleted. If it cannot be written, the update goes ahead (a board that does not start
+  is worse) and the operator is alerted.
+  """
+  def before_update(database, dir, versions) do
+    with {:ok, [_ | _] = applied} <- applied_versions(database),
+         [_ | _] <- versions -- applied do
+      case dir && write(database, dir, "update") do
+        {:ok, path} ->
+          Logger.info("State before the update kept in #{path}")
+          {:ok, path}
+
+        other ->
+          reason = if other, do: elem(other, 1), else: "backups are switched off"
+          text = "#{Path.dirname(database)}: no copy before the update: #{reason}"
+          Logger.error(text)
+          Alerts.failed({:update, database}, text)
+          {:error, reason}
+      end
+    else
+      _ -> :ok
+    end
+  end
+
+  # The migrations that ran on the file, without starting a Repo for it.
+  defp applied_versions(database) do
+    with {:ok, conn} <- Sqlite3.open(database, mode: :readonly) do
+      try do
+        with {:ok, statement} <- Sqlite3.prepare(conn, "SELECT version FROM schema_migrations"),
+             {:ok, rows} <- Sqlite3.fetch_all(conn, statement) do
+          :ok = Sqlite3.release(conn, statement)
+          {:ok, List.flatten(rows)}
+        end
+      after
+        Sqlite3.close(conn)
+      end
+    end
+  end
+
+  @doc false
+  # Started before Ecto.Migrator with a single board.
+  def start_before_update do
+    versions = for {_status, version, _name} <- Ecto.Migrator.migrations(Repo), do: version
+    before_update(Repo.config()[:database], config()[:dir], versions)
+    :ignore
+  end
+
+  @doc """
   The current state as `{:ok, file name, content}`, for downloading. Independent of
   the backup folder.
   """

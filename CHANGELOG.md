@@ -12,6 +12,9 @@ the release notes; the database is brought up to date when the board starts.
   (`MIN_FREE_DISK_MB`). With `ALERT_WEBHOOK_URL`, the operator is told when a backup or a
   copy fails, the disk runs full or the data does not answer, and when it is over.
 - Both compose files keep at most 50 MB of log per container.
+- Before a new version changes a board's database, its state is kept as
+  `update-<time>.db` in the backup folder. `Boards.print_recent/1` lists the boards
+  changed lately, to pick a quiet time for an update.
 - With many devices open, a change needs far less work on the server: the board is loaded
   once and sent to all boards, big screens and printouts, instead of each of them loading
   it.

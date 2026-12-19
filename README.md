@@ -210,11 +210,15 @@ To update:
 ```sh
 git pull                        # changes to docker-compose.yml, if any
 docker compose pull
+# which boards were changed in the last 24 hours, i.e. may be in use right now
+docker compose exec app bin/emergency_response eval 'EmergencyResponse.Boards.print_recent(24)'
 docker compose up -d
 ```
 
 Caddy gets the HTTPS certificate by itself. An update restarts all boards, which takes a
-few seconds; pages reconnect by themselves. To stay on one release, set e.g.
+few seconds; pages reconnect by themselves. Prefer a quiet hour. If the new version
+changes the database, each board's state before the change is kept in its folder
+`backups` as `update-<time>.db`. To stay on one release, set e.g.
 `IMAGE=ghcr.io/faleey/emergencyresponsesystem:1.0.1` in `.env`.
 
 ### Run a changed version
@@ -343,7 +347,8 @@ cannot be merged again: afterwards use only one.
 While the board is running, it writes `backup-<time>.db` to the backup folder every
 few minutes if something has changed. If that fails (e.g. the stick was pulled out), the board shows "Backup failed".
 Before "Reset board" the state is written to `archive-<time>.db`; archives are never
-deleted, and without a successful archive nothing is reset.
+deleted, and without a successful archive nothing is reset. Before a new version changes
+the database, its state is kept as `update-<time>.db`.
 
 To restore a backup or look at an archive, stop the board, copy the file to the
 computer under a **new** name and start with `DATABASE_PATH` pointing to it.
