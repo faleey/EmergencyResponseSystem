@@ -37,7 +37,7 @@ body:
     attributes:
       label: Version
       description: The release you installed, or the image tag / git describe --tags.
-      placeholder: "1.0.1"
+      placeholder: "2.0.0"
   - type: input
     id: device
     attributes:
