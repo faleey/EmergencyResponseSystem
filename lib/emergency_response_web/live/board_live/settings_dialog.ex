@@ -25,6 +25,14 @@ defmodule EmergencyResponseWeb.BoardLive.SettingsDialog do
     )
   end
 
+  defp standby_error(:other_version) do
+    gettext(
+      "The server runs another version than this laptop: update the laptop, or switch over with a downloaded copy."
+    )
+  end
+
+  defp standby_error(reason), do: reason
+
   # On a laptop that keeps the server's copy, its state (from memory, not the database).
   defp standby, do: if(Standby.enabled?(), do: Standby.status())
 
@@ -99,7 +107,7 @@ defmodule EmergencyResponseWeb.BoardLive.SettingsDialog do
     socket =
       case Standby.fetch_now() do
         :ok -> put_flash(socket, :info, gettext("The server's copy is up to date."))
-        {:error, reason} -> put_flash(socket, :error, reason)
+        {:error, reason} -> put_flash(socket, :error, standby_error(reason))
       end
 
     {:noreply, assign(socket, standby: standby())}
@@ -125,14 +133,7 @@ defmodule EmergencyResponseWeb.BoardLive.SettingsDialog do
         {:noreply, put_flash(socket, :error, gettext("There is no copy from the server yet."))}
 
       {:error, :other_version} ->
-        {:noreply,
-         put_flash(
-           socket,
-           :error,
-           gettext(
-             "The server runs another version than this laptop: update the laptop, or switch over with a downloaded copy."
-           )
-         )}
+        {:noreply, put_flash(socket, :error, standby_error(:other_version))}
 
       {:error, {:archive, reason}} ->
         {:noreply,

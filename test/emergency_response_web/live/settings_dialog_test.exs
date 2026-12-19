@@ -175,6 +175,20 @@ defmodule EmergencyResponseWeb.SettingsDialogTest do
     view |> element("#fetch-standby") |> render_click()
     assert view |> element("#standby-status") |> render() =~ "Feuerwehr Nord"
 
+    # The server is updated, the laptop is not: the board and the settings say so.
+    newer = Path.join(ctx.tmp_dir, "newer.db")
+    File.cp!(copy, newer)
+    {:ok, db} = Exqlite.Sqlite3.open(newer)
+    :ok = Exqlite.Sqlite3.execute(db, "DELETE FROM schema_migrations")
+    :ok = Exqlite.Sqlite3.close(db)
+    Req.Test.stub(EmergencyResponse.Standby, &Plug.Conn.send_resp(&1, 200, File.read!(newer)))
+
+    refute has_element?(view, "#standby-warning")
+    view |> element("#fetch-standby") |> render_click()
+    assert has_element?(view, "#standby-error", "andere Version")
+    send(view.pid, :tick)
+    assert has_element?(view, "#standby-warning")
+
     view |> element("#take-over") |> render_click()
     assert_redirect(view, ~p"/")
     assert Operations.list_incidents(:all) == []

@@ -190,6 +190,7 @@
               id={"feedback-#{status}"}
               phx-click="feedback"
               phx-value-kind={status}
+              phx-value-incident={@member.team.incident.id}
               disabled={@member.team.status == status}
               class={[
                 "rounded-xl px-3 py-4 font-semibold transition active:scale-[0.97]",
@@ -203,6 +204,12 @@
             </button>
           </div>
           <form id={"feedback-form-#{@feedback_form_no}"} phx-submit="feedback" class="space-y-2">
+            <input
+              :if={@member.team.incident}
+              type="hidden"
+              name="incident"
+              value={@member.team.incident.id}
+            />
             <textarea
               name="note"
               rows="3"

@@ -2783,3 +2783,8 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "no copy fetched yet"
 msgstr ""
+
+#: lib/emergency_response_web/live/board_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Standby: other version"
+msgstr ""

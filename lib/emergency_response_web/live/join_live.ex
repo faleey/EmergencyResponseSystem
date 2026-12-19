@@ -208,7 +208,10 @@ defmodule EmergencyResponseWeb.JoinLive do
          %{assigns: %{member: %Member{} = member}} = socket
        )
        when kind in ~w(en_route on_site message finished support) do
-    case Messaging.crew_feedback(member, kind, params["note"] || "") do
+    # The incident the phone showed, not the one the team has by now.
+    seen = parse_id(params["incident"])
+
+    case Messaging.crew_feedback(member, kind, params["note"] || "", seen) do
       {:ok, _} ->
         {:noreply,
          socket
@@ -239,6 +242,15 @@ defmodule EmergencyResponseWeb.JoinLive do
   end
 
   defp phone_event(_event, _params, socket), do: {:noreply, socket}
+
+  defp parse_id(value) when is_binary(value) do
+    case Integer.parse(value) do
+      {id, ""} -> id
+      _ -> nil
+    end
+  end
+
+  defp parse_id(_), do: nil
 
   defp check_in(socket, member) do
     station = socket.assigns.station

@@ -13,7 +13,8 @@ defmodule EmergencyResponse.Standby do
   The server answers at `GET /sync/latest.db` (`EmergencyResponseWeb.SyncController`)
   with a copy without logins. It is kept as `standby/server.db` next to the laptop's
   database. `take_over/1` replaces the laptop's board by it, after archiving the
-  laptop's own state. Both have to run the same version.
+  laptop's own state. Both have to run the same version: a copy from another one is not
+  kept, and the board warns about it, so that it is noticed while the server still runs.
   """
   use GenServer
 
@@ -43,7 +44,8 @@ defmodule EmergencyResponse.Standby do
 
   @doc """
   The last fetch: `%{at: when the newest copy was fetched (UTC) or nil, local: the same
-  in the laptop's time, board: the board's name, error: text of the last failure or nil}`.
+  in the laptop's time, board: the board's name, error: the last failure or nil}`. The
+  failure is a text, or `:other_version` if the server runs another version.
   """
   def status,
     do: Cache.get({__MODULE__, :status}, %{at: nil, local: nil, board: nil, error: nil})
@@ -54,14 +56,47 @@ defmodule EmergencyResponse.Standby do
 
   def start_link(opts), do: GenServer.start_link(__MODULE__, opts, name: __MODULE__)
 
-  @doc "Fetches the copy now. Returns `:ok` or `{:error, text}`."
+  @doc "Fetches the copy now. Returns `:ok` or `{:error, text | :other_version}`."
   def fetch_now, do: GenServer.call(__MODULE__, :fetch, :timer.minutes(2))
 
   @impl true
   def init(_opts) do
+    restore_status()
     Process.send_after(self(), :fetch, :timer.seconds(5))
     {:ok, nil}
   end
+
+  # After a restart the copy is still there, and needed most if the server is not. When it
+  # was fetched is the time of the file.
+  # sobelow_skip ["Traversal.FileModule"]
+  defp restore_status do
+    with nil <- status().at,
+         {:ok, %{mtime: mtime}} <- File.stat(copy_path(), time: :posix),
+         {:ok, theirs} <- versions(copy_path()) do
+      at = DateTime.from_unix!(mtime)
+
+      board =
+        case File.read(name_path()) do
+          {:ok, name} -> name
+          {:error, _} -> nil
+        end
+
+      put_status(%{
+        at: at,
+        local:
+          at
+          |> NaiveDateTime.to_erl()
+          |> :calendar.universal_time_to_local_time()
+          |> NaiveDateTime.from_erl!(),
+        board: board,
+        # The laptop may have been updated since.
+        error: if(same_version(theirs) == {:error, :other_version}, do: :other_version)
+      })
+    end
+  end
+
+  # The board's name, which is not in its database.
+  defp name_path, do: Path.join(Path.dirname(copy_path()), "server.name")
 
   @impl true
   def handle_info(:fetch, state) do
@@ -86,12 +121,16 @@ defmodule EmergencyResponse.Standby do
         :ok
 
       {:error, reason} = error ->
-        Logger.warning("Standby copy could not be fetched: #{reason}")
+        Logger.warning("Standby copy could not be fetched: #{log_text(reason)}")
         put_status(%{error: reason})
         error
     end
   end
 
+  defp log_text(:other_version), do: "the server runs another version than this laptop"
+  defp log_text(reason), do: reason
+
+  # sobelow_skip ["Traversal.FileModule"]
   defp download do
     url = String.trim_trailing(config()[:url], "/") <> "/sync/latest.db"
 
@@ -107,8 +146,12 @@ defmodule EmergencyResponse.Standby do
     case Req.get(options) do
       {:ok, %{status: 200, body: body} = response} ->
         with :ok <- keep(body) do
-          {:ok,
-           response |> Req.Response.get_header("x-board-name") |> List.first("") |> URI.decode()}
+          board =
+            response |> Req.Response.get_header("x-board-name") |> List.first("") |> URI.decode()
+
+          # Only shown, so the copy counts even if this fails.
+          _ = File.write(name_path(), board)
+          {:ok, board}
         end
 
       {:ok, %{status: status}} when status in [401, 403] ->
@@ -126,7 +169,8 @@ defmodule EmergencyResponse.Standby do
   end
 
   # Written next to the old copy and renamed once it is checked, so a broken download
-  # never replaces a good copy.
+  # never replaces a good copy. Neither does one from another version, which this laptop
+  # could not take over.
   # sobelow_skip ["Traversal.FileModule"]
   defp keep(body) do
     path = copy_path()
@@ -134,13 +178,25 @@ defmodule EmergencyResponse.Standby do
     File.mkdir_p!(Path.dirname(path))
 
     with :ok <- File.write(partial, body),
-         {:ok, _versions} <- versions(partial),
+         {:ok, theirs} <- versions(partial),
+         :ok <- same_version(theirs),
          :ok <- File.rename(partial, path) do
       :ok
     else
+      {:error, :other_version} = error ->
+        File.rm(partial)
+        error
+
       {:error, reason} ->
         File.rm(partial)
         {:error, "the copy is not usable: #{text(reason)}"}
+    end
+  end
+
+  defp same_version(theirs) do
+    with {:ok, %{rows: ours}} <-
+           Repo.query("SELECT version FROM schema_migrations ORDER BY version") do
+      if theirs == List.flatten(ours), do: :ok, else: {:error, :other_version}
     end
   end
 
@@ -175,9 +231,7 @@ defmodule EmergencyResponse.Standby do
 
     with true <- File.exists?(path) || {:error, :no_copy},
          {:ok, theirs} <- versions(path),
-         {:ok, %{rows: ours}} <-
-           Repo.query("SELECT version FROM schema_migrations ORDER BY version"),
-         true <- theirs == List.flatten(ours) || {:error, :other_version},
+         :ok <- same_version(theirs),
          {:ok, _} <- archive(),
          {:ok, _} <- replace(path, actor, fetched) do
       IncidentTypes.refresh()

@@ -112,6 +112,40 @@ defmodule EmergencyResponseWeb.FeedbackTest do
     assert {:error, :no_team} = Messaging.crew_feedback(ctx.member, "support")
   end
 
+  test "a report about the job before does not touch the team's new job", ctx do
+    view = phone(ctx)
+
+    assert has_element?(
+             view,
+             ~s(#join-feedback input[name="incident"][value="#{ctx.incident.id}"])
+           )
+
+    {:ok, next} = Operations.create_incident(%{"title" => "Keller"}, [], "t")
+    {:ok, _} = Operations.assign_team(Operations.get_team!(ctx.team.id), next.id, "t")
+
+    # Tapped while the phone still showed the first job.
+    old = to_string(ctx.incident.id)
+
+    for kind <- ~w(finished support on_site) do
+      render_hook(view, "feedback", %{"kind" => kind, "incident" => old})
+      assert has_element?(view, "#flash-error")
+    end
+
+    # A page without the incident is refused as well.
+    render_hook(view, "feedback", %{"kind" => "finished"})
+
+    team = Operations.get_team!(ctx.team.id)
+    assert {team.incident_id, team.status, team.feedbacks} == {next.id, "alerted", []}
+    assert Operations.get_incident!(next.id).status == "assigned"
+
+    # A message is delivered whatever the job, and the page has moved on to the new one.
+    render_hook(view, "feedback", %{"kind" => "message", "note" => "x", "incident" => old})
+    assert [%{kind: "message"}] = Operations.get_team!(ctx.team.id).feedbacks
+
+    send_feedback(view, "finished", "")
+    assert Operations.get_incident!(next.id).status == "done"
+  end
+
   test "the notice for a lost connection is ready on the page", ctx do
     assert has_element?(phone(ctx), "#join-offline")
   end

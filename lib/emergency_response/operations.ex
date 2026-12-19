@@ -565,6 +565,10 @@ defmodule EmergencyResponse.Operations do
 
   ## Reported by crews
 
+  @doc "A crew is en route or on site. Must run inside a transaction."
+  def report_status(%Team{} = team, status, actor) when status in ["en_route", "on_site"],
+    do: do_team_state(team, %{status: status}, actor)
+
   @doc """
   A crew has finished its job: the team becomes available, and the incident is closed if
   no other team is assigned to it, unless the settings leave that to the command post.

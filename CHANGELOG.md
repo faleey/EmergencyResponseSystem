@@ -3,6 +3,17 @@
 What changed for the people who run the board. Upgrading never needs more than the steps in
 the release notes; the database is brought up to date when the board starts.
 
+## Unreleased
+
+- A crew's "job finished", "support needed", "en route" or "on site" only counts for the
+  incident its phone showed. If the command post has just sent the unit to another one,
+  the report is refused instead of, for example, closing the new incident.
+- A standby laptop notices at every fetch if the server runs another version, which it
+  could not take over, and the board shows a warning. It keeps its last usable copy.
+- After a restart, a standby laptop still offers the copy it has fetched, also if the
+  server cannot be reached. Before, the button to take over was missing until the next
+  successful fetch.
+
 ## 2.0.0 – 2026-12-19
 
 A new major version, because personal logins replace the shared board password. Servers
