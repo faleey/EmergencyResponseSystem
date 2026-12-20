@@ -596,6 +596,7 @@ msgstr "Telefon / Funk"
 
 #: lib/emergency_response_web/controllers/export_controller.ex
 #: lib/emergency_response_web/labels.ex
+#: lib/emergency_response_web/live/board_components.ex
 #: lib/emergency_response_web/live/board_live/incident_dialog/incident_modal.html.heex
 #: lib/emergency_response_web/live/print_live.html.heex
 #, elixir-autogen, elixir-format
@@ -1595,6 +1596,7 @@ msgid "Can be chosen for new incidents"
 msgstr "Für neue Einsätze wählbar"
 
 #: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#: lib/emergency_response_web/live/presence_live.html.heex
 #, elixir-autogen, elixir-format
 msgid "Edit %{name}"
 msgstr "%{name} bearbeiten"
@@ -3075,3 +3077,69 @@ msgstr "Lädt…"
 #, elixir-autogen, elixir-format
 msgid "Older entries"
 msgstr "Ältere Einträge"
+
+#: lib/emergency_response_web/live/board_live/incident_dialog/incident_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "Addresses found"
+msgstr "Gefundene Adressen"
+
+#: lib/emergency_response_web/live/board_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Areas of the board"
+msgstr "Bereiche der Lage"
+
+#: lib/emergency_response_web/components/layouts.ex
+#, elixir-autogen, elixir-format
+msgid "As the device"
+msgstr "Wie das Gerät"
+
+#: lib/emergency_response_web/live/board_components.ex
+#, elixir-autogen, elixir-format
+msgid "Assign team to #%{number}"
+msgstr "Einheit zu #%{number} zuteilen"
+
+#: lib/emergency_response_web/live/presence_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Unit of %{name}"
+msgstr "Einheit von %{name}"
+
+#: lib/emergency_response_web/components/layouts.ex
+#, elixir-autogen, elixir-format
+msgid "Dark"
+msgstr "Dunkel"
+
+#: lib/emergency_response_web/live/board_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Incidents shown"
+msgstr "Angezeigte Einsätze"
+
+#: lib/emergency_response_web/components/layouts.ex
+#, elixir-autogen, elixir-format
+msgid "Light"
+msgstr "Hell"
+
+#: lib/emergency_response_web/components/layouts.ex
+#, elixir-autogen, elixir-format
+msgid "Light or dark"
+msgstr "Hell oder dunkel"
+
+#: lib/emergency_response_web/live/board_live/incident_dialog/incident_modal.html.heex
+#: lib/emergency_response_web/live/board_live/station_dialog.ex
+#, elixir-autogen, elixir-format
+msgid "Map: move it with the arrow keys, Enter sets the location in its middle"
+msgstr "Karte: mit den Pfeiltasten verschieben, Enter setzt den Standort in ihrer Mitte"
+
+#: lib/emergency_response_web/live/board_components.ex
+#, elixir-autogen, elixir-format
+msgid "Map: show #%{number}"
+msgstr "Karte: #%{number} zeigen"
+
+#: lib/emergency_response_web/live/board_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Skip to the incidents"
+msgstr "Zu den Einsätzen springen"
+
+#: lib/emergency_response_web/components/layouts.ex
+#, elixir-autogen, elixir-format
+msgid "chosen"
+msgstr "gewählt"

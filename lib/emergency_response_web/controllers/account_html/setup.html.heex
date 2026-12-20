@@ -41,7 +41,7 @@
         minlength="10"
         autocomplete="new-password"
       />
-      <p :if={@error} id="setup-error" class="text-sm font-medium text-red-600">{@error}</p>
+      <p :if={@error} id="setup-error" class="text-sm font-medium text-danger">{@error}</p>
       <.button type="submit" variant="large">{gettext("Create my login")}</.button>
     </form>
   </div>

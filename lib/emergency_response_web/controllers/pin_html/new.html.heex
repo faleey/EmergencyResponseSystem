@@ -26,12 +26,12 @@
         required
         class="w-full rounded-lg border border-base-300 bg-base-200 px-4 py-3 text-center text-2xl tracking-widest focus:outline-none focus:ring-2 focus:ring-red-600"
       />
-      <p :if={@error} class="text-sm font-medium text-red-600">{@error}</p>
+      <p :if={@error} class="text-sm font-medium text-danger">{@error}</p>
       <.button type="submit" variant="large">
         {gettext("Open board")}
       </.button>
     </form>
-    <p class="text-center text-xs opacity-60">
+    <p class="text-center text-xs opacity-70">
       <a href={EmergencyResponse.source_url()} id="source-link" class="hover:underline">
         {gettext("Source code (AGPL-3.0)")}
       </a>

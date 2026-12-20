@@ -61,7 +61,7 @@
             class="w-full rounded-lg border border-base-300 bg-base-200 px-4 py-3 text-lg focus:outline-none focus:ring-2 focus:ring-red-600"
           />
         </label>
-        <p :if={@error} id="login-error" class="text-sm font-medium text-red-600">{@error}</p>
+        <p :if={@error} id="login-error" class="text-sm font-medium text-danger">{@error}</p>
         <.button type="submit" variant="large">
           {gettext("Log in")}
         </.button>
@@ -80,7 +80,7 @@
         <.icon name="hero-plus" class="size-5" /> {gettext("Open a new board")}
       </.link>
     </div>
-    <p class="text-center text-xs opacity-60">
+    <p class="text-center text-xs opacity-70">
       <a href={EmergencyResponse.source_url()} id="source-link" class="hover:underline">
         {gettext("Source code (AGPL-3.0)")}
       </a>

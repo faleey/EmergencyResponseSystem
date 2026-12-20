@@ -119,6 +119,10 @@ defmodule EmergencyResponseWeb.BoardLive.StationDialog do
             id="station-picker"
             phx-hook="LocationPicker"
             phx-update="ignore"
+            role="group"
+            aria-label={
+              gettext("Map: move it with the arrow keys, Enter sets the location in its middle")
+            }
             data-config={Jason.encode!(@map_config)}
             data-lat={@form[:lat].value}
             data-lon={@form[:lon].value}
@@ -133,7 +137,7 @@ defmodule EmergencyResponseWeb.BoardLive.StationDialog do
               :if={@form[:lat].value not in [nil, ""]}
               type="button"
               phx-click="clear_station_location"
-              class="hover:underline"
+              class="ers-tap hover:underline"
             >
               {gettext("Remove location")}
             </button>

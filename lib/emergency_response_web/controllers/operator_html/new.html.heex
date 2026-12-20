@@ -28,7 +28,7 @@
           class="w-full rounded-lg border border-base-300 bg-base-200 px-4 py-3 text-lg focus:outline-none focus:ring-2 focus:ring-red-600"
         />
       </label>
-      <p :if={@error} id="operator-error" class="text-sm font-medium text-red-600">{@error}</p>
+      <p :if={@error} id="operator-error" class="text-sm font-medium text-danger">{@error}</p>
       <.button type="submit" variant="large">{gettext("Log in")}</.button>
     </form>
   </div>

@@ -39,6 +39,20 @@ neusten 200 Einträge; **«Ältere Einträge»** darunter lädt jeweils 200 weit
    Einheit wieder verfügbar und schliesst den Einsatz, sobald keine andere Einheit mehr
    darauf ist (in den Einstellungen abschaltbar).
 
+## Mit der Tastatur
+
+Alles geht auch ohne Maus:
+
+| Taste | Wirkung |
+| --- | --- |
+| Tab / Umschalt+Tab | zum nächsten / vorherigen Knopf oder Feld; ein Rahmen zeigt, wo man ist |
+| Enter | Knopf auslösen; auf der Karte einen Einsatz oder eine Gruppe öffnen |
+| Escape | Dialog oder Kartenfenster schliessen |
+| Pfeiltasten, `+`, `-` | Karte verschieben und zoomen, wenn sie angewählt ist |
+
+Der erste Tab auf der Lage bietet «Zu den Einsätzen springen» an. Beim Erfassen eines
+Einsatzes setzt Enter auf der angewählten Karte den Ort in ihre Mitte.
+
 ## Nachrichten an die Mannschaft
 
 Über die Sprechblase auf der Karte einer Einheit, an einzelne AdF oder als **Durchsage an

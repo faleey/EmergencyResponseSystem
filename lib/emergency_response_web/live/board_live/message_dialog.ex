@@ -109,7 +109,7 @@ defmodule EmergencyResponseWeb.BoardLive.MessageDialog do
       <ul id="thread" class="mt-4 space-y-2">
         <.thread_entry :for={entry <- @thread} entry={entry} tz={@tz_offset} />
       </ul>
-      <p :if={@thread == []} class="text-center text-sm opacity-60">{gettext("No messages yet")}</p>
+      <p :if={@thread == []} class="text-center text-sm opacity-70">{gettext("No messages yet")}</p>
     </.modal>
     """
   end
@@ -139,7 +139,7 @@ defmodule EmergencyResponseWeb.BoardLive.MessageDialog do
       <ul id="member-thread" class="mt-4 space-y-2">
         <.thread_entry :for={entry <- @thread} entry={entry} tz={@tz_offset} />
       </ul>
-      <p :if={@thread == []} class="text-center text-sm opacity-60">{gettext("No messages yet")}</p>
+      <p :if={@thread == []} class="text-center text-sm opacity-70">{gettext("No messages yet")}</p>
     </.modal>
     """
   end
@@ -191,7 +191,7 @@ defmodule EmergencyResponseWeb.BoardLive.MessageDialog do
       </ul>
 
       <h3 class="mt-5 mb-2 border-t border-base-300 pt-4 font-bold">{gettext("To one person")}</h3>
-      <p :if={@present_members == []} class="text-sm opacity-60">
+      <p :if={@present_members == []} class="text-sm opacity-70">
         {gettext("Nobody checked in here.")}
       </p>
       <div id="message-members" class="flex flex-wrap gap-1.5">

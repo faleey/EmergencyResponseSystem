@@ -150,6 +150,11 @@ export const OpsMap = {
       if (button) this.pushEvent("open_incident", {id: button.dataset.openIncident})
     })
 
+    // Leaflet only does this while the map itself has the focus, not a button in the popup.
+    this.el.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") this.map.closePopup()
+    })
+
     this.handleEvent("map:data", (data) => this.update(data))
     this.handleEvent("map:focus", ({id}) => setTimeout(() => this.focus(id), 80))
     this.pushEvent("map_ready", {}, (data) => this.update(data))
@@ -182,6 +187,7 @@ export const OpsMap = {
       if (!shown) {
         shown = {group, marker: L.marker([group[0].lat, group[0].lon], {icon: groupIcon(group)}).addTo(this.map)}
         shown.marker.on("click", () => this.separate(shown.group))
+        this.openWithKeyboard(shown)
         this.shown.set(id, shown)
       }
       const {marker} = shown
@@ -197,6 +203,10 @@ export const OpsMap = {
         marker.setIcon(groupIcon(group))
         if (!this.separable(group)) this.setPopup(marker, groupPopupHtml(group, this.labels))
       }
+      // Said by a screen reader in place of the symbols in the pin.
+      marker
+        .getElement()
+        ?.setAttribute("aria-label", group.length === 1 ? `#${group[0].number} ${group[0].title}` : `${group.length} ${this.labels.incidents}`)
     })
 
     for (const [id, {marker}] of this.shown) {
@@ -205,6 +215,29 @@ export const OpsMap = {
         this.shown.delete(id)
       }
     }
+  },
+
+  // Leaflet opens a pin's popup with Enter, but leaves the focus on the pin, and does
+  // nothing for a group that has to be zoomed in on.
+  openWithKeyboard(shown) {
+    const {marker} = shown
+    marker.on("keypress", ({originalEvent}) => {
+      if (originalEvent.key !== "Enter") return
+      const popup = marker.getPopup()
+      if (popup) {
+        this.popupFrom = marker
+        // After Leaflet's own handler, which opens it.
+        setTimeout(() => popup.getElement()?.querySelector("button")?.focus(), 0)
+      } else {
+        this.separate(shown.group)
+        this.el.focus({preventScroll: true})
+      }
+    })
+    marker.on("popupclose", () => {
+      if (this.popupFrom !== marker) return
+      this.popupFrom = null
+      marker.getElement()?.focus({preventScroll: true})
+    })
   },
 
   setPopup(marker, html) {
@@ -345,6 +378,14 @@ export const LocationPicker = {
     this.map.on("click", (e) => {
       this.place(e.latlng.lat, e.latlng.lng)
       this.write(e.latlng.lat, e.latlng.lng)
+    })
+    // Leaflet moves a focused map with the arrow keys.
+    this.el.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" || e.target !== this.el) return
+      e.preventDefault()
+      const {lat, lng} = this.map.getCenter()
+      this.place(lat, lng)
+      this.write(lat, lng)
     })
     this.handleEvent("picker:set", ({lat, lon}) => {
       this.place(lat, lon)
@@ -522,7 +563,8 @@ export const AutoPage = {
       const {scrollTop, clientHeight, scrollHeight} = this.el
       if (Date.now() < this.pausedUntil || scrollHeight <= clientHeight + 2) return
       const atEnd = scrollTop + clientHeight >= scrollHeight - 2
-      this.el.scrollTo({top: atEnd ? 0 : scrollTop + clientHeight * 0.85, behavior: "smooth"})
+      const behavior = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"
+      this.el.scrollTo({top: atEnd ? 0 : scrollTop + clientHeight * 0.85, behavior})
     }, 10000)
   },
   destroyed() {
@@ -657,4 +699,73 @@ export const Push = {
     this.pushEvent("push_unsubscribe", {}, () => {})
     this.show("off")
   },
+}
+
+const FOCUSABLE = "a[href], button, input:not([type=hidden]), select, textarea, [tabindex]"
+
+// What opened the dialog. It stays while one dialog replaces another (settings → firehouse).
+let opener = null
+
+// Keeps the keyboard in an open dialog, and gives the focus back when it closes.
+export const Dialog = {
+  mounted() {
+    const active = document.activeElement
+    if (active && active !== document.body && !active.closest("[role=dialog]")) opener = active
+    // A field with phx-mounted={JS.focus()} takes the focus after this.
+    if (!this.el.contains(active)) this.panel().focus({preventScroll: true})
+    this.onKeydown = (e) => this.keepInside(e)
+    document.addEventListener("keydown", this.onKeydown)
+  },
+
+  panel() {
+    return this.el.querySelector("[data-dialog-panel]") || this.focusable()[0] || this.el
+  },
+
+  focusable() {
+    return [...this.el.querySelectorAll(FOCUSABLE)].filter(
+      (el) => !el.disabled && el.tabIndex >= 0 && el.getClientRects().length > 0,
+    )
+  },
+
+  keepInside(e) {
+    if (e.key !== "Tab") return
+    const dialogs = document.querySelectorAll("[role=dialog]")
+    if (dialogs[dialogs.length - 1] !== this.el) return
+    const all = this.focusable()
+    if (!all.length) return e.preventDefault()
+    const at = all.indexOf(document.activeElement)
+    const inside = this.el.contains(document.activeElement)
+    const leaves = e.shiftKey ? at <= 0 : at === all.length - 1 || !inside
+    // On something inside that is not in the list (the panel itself) Tab goes on by itself.
+    if (!leaves) return
+    e.preventDefault()
+    all[e.shiftKey ? all.length - 1 : 0].focus()
+  },
+
+  destroyed() {
+    document.removeEventListener("keydown", this.onKeydown)
+    // Later, as the next dialog may be about to be mounted.
+    setTimeout(() => {
+      if (document.querySelector("[role=dialog]") || !opener) return
+      // The page may have replaced the element in the meantime.
+      const el = opener.isConnected ? opener : document.getElementById(opener.id)
+      opener = null
+      if (document.activeElement === document.body) el?.focus({preventScroll: true})
+    }, 0)
+  },
+}
+
+// Some selects act as soon as something is chosen. In several browsers the arrow keys and
+// letters choose without opening the list: the first press would already send a unit off.
+// So these keys open the list, where Enter chooses.
+export const openListFirst = (e) => {
+  const select = e.target.closest?.("select[data-instant]")
+  if (!select?.showPicker || e.ctrlKey || e.metaKey || e.altKey) return
+  if (!["ArrowDown", "ArrowUp", "Home", "End", "PageDown", "PageUp"].includes(e.key) && e.key.length !== 1) return
+  e.preventDefault()
+  try {
+    select.showPicker()
+  } catch (_) {
+    // Not allowed right now; a click still opens it.
+  }
 }

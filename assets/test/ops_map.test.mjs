@@ -330,3 +330,63 @@ describe("the view", () => {
     assert.ok(page.observers.every((o) => !o.connected))
   })
 })
+
+describe("with the keyboard", () => {
+  const enter = (marker) => {
+    marker.fire("keypress", {originalEvent: {key: "Enter"}})
+    mock.timers.tick(1)
+  }
+
+  test("pins and groups have a name a screen reader can say", () => {
+    const [a, b, c] = [incident({title: "Keller"}), incident({lat: 47.05}), incident({lat: 47.0503})]
+    const hook = board([a, b, c])
+
+    assert.equal(markerOf(hook, a.id).element.attributes["aria-label"], `#${a.number} Keller`)
+    assert.equal(markerOf(hook, b.id).element.attributes["aria-label"], "2 incidents")
+
+    hook.handlers["map:data"](data([{...a, title: "Garage"}, b, c]))
+    assert.equal(markerOf(hook, a.id).element.attributes["aria-label"], `#${a.number} Garage`)
+  })
+
+  test("Enter on a pin goes to the button in its popup, closing it goes back", () => {
+    const a = incident()
+    const marker = markerOf(board([a]), a.id)
+
+    enter(marker)
+    assert.equal(document.activeElement, marker.popup.button)
+
+    marker.fire("popupclose")
+    assert.equal(document.activeElement, marker.element)
+  })
+
+  test("a popup opened and closed with the mouse does not move the focus", () => {
+    const a = incident()
+    const marker = markerOf(board([a]), a.id)
+    const elsewhere = new FakeElement("input")
+    elsewhere.focus()
+
+    marker.fire("click")
+    marker.fire("popupclose")
+    assert.equal(document.activeElement, elsewhere)
+  })
+
+  test("Enter on a group zooms in on it, other keys do not", () => {
+    const [a, b] = [incident(), incident({lat: 47.0003})]
+    const hook = board([a, b])
+    const group = markerOf(hook, a.id)
+
+    group.fire("keypress", {originalEvent: {key: "a"}})
+    assert.equal(markers(hook).length, 1)
+
+    enter(group)
+    assert.equal(markers(hook).length, 2)
+    assert.equal(document.activeElement, hook.el)
+  })
+
+  test("Escape closes the popup", () => {
+    const hook = board([incident()])
+    hook.el.emit("keydown", hook.el, {key: "Escape"})
+
+    assert.equal(lastMap().popupsClosed, 1)
+  })
+})

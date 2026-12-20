@@ -23,6 +23,7 @@
           :for={{locale, name} <- [{"de", "Deutsch"}, {"en", "English"}]}
           href={~p"/settings?locale=#{locale}"}
           id={"locale-#{locale}"}
+          lang={locale}
           aria-current={@locale == locale && "true"}
           class={[
             "ers-tap grid place-items-center px-3 transition",
@@ -140,12 +141,17 @@
       <li :for={station <- @stations} class="flex items-center justify-between gap-2 px-3 py-2">
         <span>
           <span class="font-medium">{station.name}</span>
-          <span :if={station.address != ""} class="opacity-60">· {station.address}</span>
-          <span :if={is_nil(station.lat)} class="text-xs text-amber-600">
+          <span :if={station.address != ""} class="opacity-70">· {station.address}</span>
+          <span :if={is_nil(station.lat)} class="text-xs text-warning">
             · {gettext("no map location")}
           </span>
         </span>
-        <.link patch={~p"/stations/#{station.id}"} class="ers-btn-ghost">
+        <.link
+          patch={~p"/stations/#{station.id}"}
+          id={"edit-station-#{station.id}"}
+          class="ers-btn-ghost"
+          aria-label={gettext("Edit %{name}", name: station.name)}
+        >
           <.icon name="hero-pencil-square-micro" class="size-4" />
         </.link>
       </li>
@@ -171,7 +177,7 @@
         id={"type-#{type.id}"}
         class="flex items-center justify-between gap-2 px-3 py-1.5"
       >
-        <span class={!type.active && "opacity-50"}>
+        <span class={!type.active && "opacity-70"}>
           {Labels.type_icon(type.key)}
           <span class="font-medium">{Labels.incident_type(type.key)}</span>
           <span :if={!type.active}>· {gettext("hidden")}</span>
@@ -217,7 +223,7 @@
         <% is_nil(@backup_dir) -> %>
           {gettext("Switched off.")}
         <% @backup.error -> %>
-          <span class="font-semibold text-red-600">
+          <span class="font-semibold text-danger">
             {gettext("Failed: %{reason}", reason: @backup.error)}
           </span>
           ({@backup_dir})
@@ -237,7 +243,7 @@
     >
       <%= cond do %>
         <% @backup.offsite_error -> %>
-          <span class="font-semibold text-red-600">
+          <span class="font-semibold text-danger">
             {gettext("Copy away from the server failed: %{reason}", reason: @backup.offsite_error)}
           </span>
         <% @backup.offsite_at -> %>
@@ -275,7 +281,7 @@
         <% else %>
           <span class="opacity-70">{gettext("No copy from the server yet.")}</span>
         <% end %>
-        <span :if={@standby.error} id="standby-error" class="block font-semibold text-red-600">
+        <span :if={@standby.error} id="standby-error" class="block font-semibold text-danger">
           {gettext("Last attempt failed: %{reason}", reason: standby_error(@standby.error))}
         </span>
       </p>
@@ -299,7 +305,7 @@
               time: Labels.date_time(@standby.at, @tz_offset)
             )
           }
-          class="rounded-lg border border-red-600 px-3 py-1.5 font-semibold text-red-600 transition hover:bg-red-600 hover:text-white"
+          class="rounded-lg border border-red-600 px-3 py-1.5 font-semibold text-danger transition hover:bg-red-600 hover:text-white"
         >
           {gettext("Take over the server's state")}
         </button>
@@ -349,7 +355,7 @@
         <span
           :if={@offline_map.state == :failed}
           id="offline-map-error"
-          class="block font-semibold text-red-600"
+          class="block font-semibold text-danger"
         >
           {offline_error(@offline_map.error)}
         </span>
@@ -382,7 +388,7 @@
               <select
                 name="offline[radius]"
                 id="offline-map-radius"
-                class="mt-1 block rounded-lg border border-base-300 bg-base-100 px-2 py-2 text-sm font-normal"
+                class="mt-1 block rounded-lg border border-base-content/50 bg-base-100 px-2 py-2 text-sm font-normal"
               >
                 <option
                   :for={radius <- offline_radii()}
@@ -398,7 +404,7 @@
               <select
                 name="offline[zoom]"
                 id="offline-map-zoom"
-                class="mt-1 block rounded-lg border border-base-300 bg-base-100 px-2 py-2 text-sm font-normal"
+                class="mt-1 block rounded-lg border border-base-content/50 bg-base-100 px-2 py-2 text-sm font-normal"
               >
                 <option
                   :for={zoom <- offline_zooms()}
@@ -420,7 +426,7 @@
           </form>
           <p
             id="offline-map-plan"
-            class={[@offline_plan.too_many? && "font-semibold text-red-600"]}
+            class={[@offline_plan.too_many? && "font-semibold text-danger"]}
           >
             <%= if @offline_plan.too_many? do %>
               {gettext("%{tiles} map tiles are too many: choose a smaller area or less detail.",
@@ -449,7 +455,7 @@
       </button>
     <% end %>
 
-    <h3 class="pt-2 font-bold text-red-600">{gettext("End event")}</h3>
+    <h3 class="pt-2 font-bold text-danger">{gettext("End event")}</h3>
     <p class="opacity-70">
       {gettext(
         "Deletes all incidents and the journal and sets all teams to available. Teams are kept. Print the report and export first!"
@@ -465,7 +471,7 @@
       data-confirm={
         gettext("Really delete all incidents and the whole journal? This cannot be undone.")
       }
-      class="rounded-lg border border-red-600 px-3 py-1.5 font-semibold text-red-600 transition hover:bg-red-600 hover:text-white"
+      class="rounded-lg border border-red-600 px-3 py-1.5 font-semibold text-danger transition hover:bg-red-600 hover:text-white"
     >
       {gettext("Reset board")}
     </button>
@@ -476,7 +482,7 @@
       </.link>
     </div>
 
-    <p class="pt-2 text-xs opacity-60">
+    <p class="pt-2 text-xs opacity-70">
       <span id="app-version">{gettext("Version %{version}", version: EmergencyResponse.version())}</span>
       ·
       <a

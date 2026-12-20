@@ -16,16 +16,20 @@
           {if @live_action == :people, do: gettext("AdF"), else: gettext("Check-in")}
         </h1>
       </div>
-      <nav class="flex rounded-lg bg-base-200 p-0.5 text-sm font-medium">
+      <nav
+        aria-label={gettext("Check-in")}
+        class="flex rounded-lg bg-base-200 p-0.5 text-sm font-medium"
+      >
         <.link
           :for={station <- @stations}
           patch={~p"/presence/#{station.id}"}
           id={"station-tab-#{station.id}"}
+          aria-current={@station && @station.id == station.id && "page"}
           class={[
             "rounded-md px-3 py-1.5 transition",
             if(@station && @station.id == station.id,
               do: "bg-base-100 shadow-sm",
-              else: "opacity-60 hover:opacity-100"
+              else: "opacity-70 hover:opacity-100"
             )
           ]}
         >
@@ -37,11 +41,12 @@
         <.link
           patch={~p"/people"}
           id="people-tab"
+          aria-current={@live_action == :people && "page"}
           class={[
             "rounded-md px-3 py-1.5 transition",
             if(@live_action == :people,
               do: "bg-base-100 shadow-sm",
-              else: "opacity-60 hover:opacity-100"
+              else: "opacity-70 hover:opacity-100"
             )
           ]}
         >
@@ -57,7 +62,7 @@
     </header>
 
     <%!-- Check-in at one firehouse --%>
-    <main :if={@live_action in [:station, :qr] && @station} class="flex-1 space-y-5 p-3 lg:p-5">
+    <div :if={@live_action in [:station, :qr] && @station} class="flex-1 space-y-5 p-3 lg:p-5">
       <div class="flex flex-wrap items-center gap-3">
         <h2 class="text-2xl font-bold">{@station.name}</h2>
         <span class="rounded-full bg-emerald-600 px-3 py-1 text-sm font-semibold text-white">
@@ -77,9 +82,10 @@
             id="search"
             value={@search}
             placeholder={gettext("Search name…")}
+            aria-label={gettext("Search name…")}
             phx-debounce="150"
             autocomplete="off"
-            class="w-full rounded-xl border border-base-300 bg-base-100 px-4 py-2.5 focus:border-red-600 focus:outline-none"
+            class="w-full rounded-xl border border-base-content/50 bg-base-100 px-4 py-2.5 focus:border-red-600 focus:outline-none focus:ring-2 focus:ring-red-600"
           />
         </form>
       </div>
@@ -106,7 +112,7 @@
               <div class="truncate font-semibold">{Member.display_name(phone.member)}</div>
               <div class="text-xs opacity-70">
                 {Labels.clock(phone.inserted_at, @tz_offset)}
-                <span :if={@phones[phone.member_id]} class="font-semibold text-amber-600">
+                <span :if={@phones[phone.member_id]} class="font-semibold text-warning">
                   · {gettext("replaces the phone connected so far")}
                 </span>
               </div>
@@ -125,7 +131,7 @@
               id={"reject-phone-#{phone.id}"}
               phx-click="remove_phone"
               phx-value-id={phone.id}
-              class="rounded-lg px-3 py-2.5 text-sm font-medium text-red-600 transition hover:bg-red-600/10"
+              class="rounded-lg px-3 py-2.5 text-sm font-medium text-danger transition hover:bg-red-600/10"
             >
               {gettext("Turn down")}
             </button>
@@ -156,7 +162,7 @@
             <li
               :if={present_here(assigns) == []}
               id="present-empty"
-              class="p-6 text-center text-sm opacity-60"
+              class="p-6 text-center text-sm opacity-70"
             >
               {gettext("Nobody checked in yet. Tap your name on the right.")}
             </li>
@@ -167,7 +173,7 @@
             >
               <div class="min-w-0 flex-1">
                 <div class="truncate font-semibold">{Member.display_name(m)}</div>
-                <div class="text-xs opacity-60">
+                <div class="text-xs opacity-70">
                   {gettext("since %{time}", time: Labels.clock(m.checked_in_at, @tz_offset))}
                   <span :if={m.function != ""}>· {m.function}</span>
                 </div>
@@ -177,11 +183,13 @@
                 <select
                   name="team_id"
                   id={"place-select-#{m.id}"}
+                  aria-label={gettext("Unit of %{name}", name: Member.display_name(m))}
+                  data-instant
                   class={[
-                    "h-9 max-w-[11rem] rounded-lg border px-2 text-sm font-medium",
+                    "ers-tap max-w-[11rem] rounded-lg border px-2 text-sm font-medium",
                     if(m.team_id,
                       do: "border-red-600 bg-red-600/10",
-                      else: "border-base-300 bg-base-100"
+                      else: "border-base-content/50 bg-base-100"
                     )
                   ]}
                 >
@@ -198,7 +206,7 @@
               <.link
                 navigate={~p"/members/#{m.id}/messages"}
                 id={"message-#{m.id}"}
-                class="rounded-lg px-2 py-1.5 opacity-60 transition hover:bg-base-200 hover:opacity-100"
+                class="ers-tap grid place-items-center rounded-lg opacity-70 transition hover:bg-base-200 hover:opacity-100"
                 aria-label={gettext("Messages %{team}", team: Member.display_name(m))}
                 title={gettext("Messages %{team}", team: Member.display_name(m))}
               >
@@ -210,7 +218,7 @@
                 phx-click="check_out"
                 phx-value-id={m.id}
                 data-confirm={gettext("Check out %{name}?", name: Member.display_name(m))}
-                class="rounded-lg px-2 py-1.5 text-xs font-medium opacity-60 transition hover:bg-base-200 hover:opacity-100"
+                class="ers-tap rounded-lg px-2 text-xs font-medium opacity-70 transition hover:bg-base-200 hover:opacity-100"
               >
                 <.icon name="hero-arrow-right-start-on-rectangle-micro" class="size-4" />
                 {gettext("Leave")}
@@ -241,12 +249,12 @@
                 ]}
               >
                 <span class="block font-semibold leading-tight">{m.name}</span>
-                <span class="block text-xs opacity-60">
+                <span class="block text-xs opacity-70">
                   {m.rank}{if m.rank != "" && m.function != "", do: " · "}{m.function}
                 </span>
               </button>
             </div>
-            <p :if={absent(assigns) == []} class="text-sm opacity-60">
+            <p :if={absent(assigns) == []} class="text-sm opacity-70">
               {if @search != "",
                 do: gettext("No results."),
                 else: gettext("Everybody is checked in.")}
@@ -264,7 +272,7 @@
                 id={"move-#{m.id}"}
                 phx-click="check_in"
                 phx-value-id={m.id}
-                class="rounded-xl border border-base-300 bg-base-200 px-3 py-2 text-left text-sm opacity-80 transition hover:opacity-100 active:scale-[0.97]"
+                class="rounded-xl border border-base-300 bg-base-200 px-3 py-2 text-left text-sm transition hover:border-emerald-600 active:scale-[0.97]"
               >
                 <span class="block font-medium">{m.name}</span>
                 <span class="block text-xs opacity-70">
@@ -275,10 +283,10 @@
           </div>
         </section>
       </div>
-    </main>
+    </div>
 
     <%!-- Personnel list --%>
-    <main
+    <div
       :if={@live_action == :people}
       class="mx-auto w-full max-w-5xl flex-1 space-y-5 p-3 lg:p-5"
     >
@@ -287,7 +295,7 @@
           <h2 class="ers-panel-title">{gettext("Add AdF")}</h2>
         </div>
         <.form for={@import_form} id="import-form" phx-submit="import" class="space-y-3 p-3">
-          <p class="text-sm opacity-70">
+          <p id="import-hint" class="text-sm opacity-70">
             {gettext(
               "One person per line, e.g. \"Kpl Muster Hans\". Or paste columns from Excel: Name; Rank; Function; Phone."
             )}
@@ -295,8 +303,10 @@
           <textarea
             name={@import_form[:text].name}
             id="import-text"
+            aria-label={gettext("Add AdF")}
+            aria-describedby="import-hint"
             rows="6"
-            class="w-full rounded-lg border border-base-300 bg-base-100 p-3 font-mono text-sm focus:border-red-600 focus:outline-none"
+            class="w-full rounded-lg border border-base-content/50 bg-base-100 p-3 font-mono text-sm focus:border-red-600 focus:outline-none focus:ring-2 focus:ring-red-600"
             placeholder="Kpl Muster Hans\nGfr Beispiel Anna\nSdt Test Peter"
           >{@import_form[:text].value}</textarea>
           <div class="flex flex-wrap items-center gap-2">
@@ -304,7 +314,7 @@
             <select
               name={@import_form[:home_station_id].name}
               id="import-station"
-              class="h-9 rounded-lg border border-base-300 bg-base-100 px-2 text-sm"
+              class="h-9 rounded-lg border border-base-content/50 bg-base-100 px-2 text-sm"
             >
               <option value="">{gettext("– none –")}</option>
               <option
@@ -333,17 +343,17 @@
           </h2>
         </div>
         <table class="w-full text-sm">
-          <thead class="text-left text-xs uppercase tracking-wider opacity-60">
+          <thead class="text-left text-xs uppercase tracking-wider opacity-70">
             <tr>
               <th class="px-3 py-2">{gettext("Name")}</th>
               <th class="px-3 py-2">{gettext("Function")}</th>
               <th class="hidden px-3 py-2 sm:table-cell">{gettext("Home firehouse")}</th>
               <th class="px-3 py-2">{gettext("Status")}</th>
-              <th></th>
+              <th class="px-3 py-2"><span class="sr-only">{gettext("Edit")}</span></th>
             </tr>
           </thead>
           <tbody id="people" class="divide-y divide-base-200">
-            <tr :for={m <- @members} id={"member-#{m.id}"} class={!m.active && "opacity-50"}>
+            <tr :for={m <- @members} id={"member-#{m.id}"} class={!m.active && "opacity-70"}>
               <td class="px-3 py-2 font-medium">{Member.display_name(m)}</td>
               <td class="px-3 py-2">{m.function}</td>
               <td class="hidden px-3 py-2 sm:table-cell">
@@ -366,9 +376,9 @@
                   type="button"
                   phx-click="edit_member"
                   phx-value-id={m.id}
-                  class="rounded-md p-1 opacity-50 transition hover:bg-base-200 hover:opacity-100"
+                  class="ers-tap grid place-items-center rounded-md opacity-70 transition hover:bg-base-200 hover:opacity-100"
                   id={"edit-member-#{m.id}"}
-                  aria-label={gettext("Edit")}
+                  aria-label={gettext("Edit %{name}", name: Member.display_name(m))}
                 >
                   <.icon name="hero-pencil-square" class="size-4" />
                 </button>
@@ -377,7 +387,7 @@
           </tbody>
         </table>
       </section>
-    </main>
+    </div>
   </div>
 
   <%!-- QR code for self check-in --%>
@@ -398,7 +408,7 @@
         <p :if={!EmergencyResponse.internet?()} id="join-wifi-hint" class="text-sm opacity-70">
           {gettext("The phone must be on the same Wi-Fi network as this board.")}
         </p>
-        <p id="join-url" class="font-mono text-xs break-all opacity-60">{@join_url}</p>
+        <p id="join-url" class="font-mono text-xs break-all opacity-70">{@join_url}</p>
         <button
           type="button"
           id="renew-qr"
@@ -406,7 +416,7 @@
           data-confirm={
             gettext("Create a new QR code? The old one, including printouts, stops working.")
           }
-          class="text-xs opacity-60 transition hover:underline hover:opacity-100"
+          class="text-xs opacity-70 transition hover:underline hover:opacity-100"
         >
           {gettext("Create new QR code")}
         </button>
@@ -425,6 +435,10 @@
     class="fixed inset-0 z-[1000] flex items-end justify-center bg-black/50 sm:items-center sm:p-4"
     phx-window-keydown="close_member"
     phx-key="escape"
+    phx-hook="Dialog"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="member-modal-title"
   >
     <.form
       for={@member_form}
@@ -433,7 +447,9 @@
       phx-submit="save_member"
       class="ers-pop-in w-full rounded-t-2xl bg-base-100 p-5 shadow-2xl sm:max-w-md sm:rounded-2xl"
     >
-      <h2 class="mb-3 text-base font-bold">{Member.display_name(@editing)}</h2>
+      <h2 id="member-modal-title" class="mb-3 text-base font-bold">
+        {Member.display_name(@editing)}
+      </h2>
       <div class="grid grid-cols-3 gap-x-3">
         <.input field={@member_form[:rank]} type="text" label={gettext("Rank")} />
         <div class="col-span-2">
@@ -459,7 +475,7 @@
         :if={phone = @phones[@editing.id]}
         class="flex items-center gap-2 rounded-lg bg-base-200 px-3 py-2 text-sm"
       >
-        <.icon name="hero-device-phone-mobile" class="size-5 shrink-0 opacity-60" />
+        <.icon name="hero-device-phone-mobile" class="size-5 shrink-0 opacity-70" />
         <span class="flex-1">{gettext("Phone connected")}</span>
         <button
           type="button"
@@ -467,7 +483,7 @@
           phx-click="remove_phone"
           phx-value-id={phone.id}
           data-confirm={gettext("Disconnect this person's phone, e.g. because it was lost?")}
-          class="rounded-lg px-3 py-1.5 font-medium text-red-600 transition hover:bg-red-600/10"
+          class="rounded-lg px-3 py-1.5 font-medium text-danger transition hover:bg-red-600/10"
         >
           {gettext("Disconnect")}
         </button>

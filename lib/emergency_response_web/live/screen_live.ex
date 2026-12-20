@@ -8,7 +8,7 @@ defmodule EmergencyResponseWeb.ScreenLive do
   """
   use EmergencyResponseWeb, :live_view
 
-  import EmergencyResponseWeb.BoardComponents, only: [stat: 1]
+  import EmergencyResponseWeb.BoardComponents, only: [priority_mark: 1, stat: 1]
 
   alias EmergencyResponse.Operations.{Member, Snapshot, Team}
   alias EmergencyResponseWeb.{BoardData, Labels, MapConfig}
