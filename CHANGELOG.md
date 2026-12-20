@@ -3,7 +3,13 @@
 What changed for the people who run the board. Upgrading never needs more than the steps in
 the release notes; the database is brought up to date when the board starts.
 
-## Unreleased
+## 2.1.0 – 2026-12-20
+
+To update: `docker compose pull && docker compose up -d`, at a quiet hour; for a laptop see
+"Run at the command post" in the README. Update the server and its standby laptops
+together, so that they run the same version. The database gets a new table; each board's
+state before the update is kept as `update-<time>.db` in its folder `backups`. There is
+nothing new to set in `.env`.
 
 - Notifications for the crews' phones, on a server on the internet: an approved phone can
   turn them on on its check-in page, and is then told about a new job for its unit, a
@@ -22,9 +28,6 @@ the release notes; the database is brought up to date when the board starts.
 - The journal on the board has a button "Older entries" below its newest 200 entries,
   which loads 200 more each time, down to the first one. Before, older entries were
   only in the CSV export. Entries of another day than today show their date as well.
-- On a new board whose settings nobody has saved yet, changes made at the same moment
-  could leave open pages without the newest state until the next change ("Database busy"
-  in the log). Showing a board no longer writes to its database.
 - Map without internet, for the laptop in the command post's own network: settings → "Map
   without internet" downloads the map of 2 to 20 km around the map's centre while the
   laptop has internet. All devices then get it from the laptop, also when the internet
@@ -41,6 +44,9 @@ the release notes; the database is brought up to date when the board starts.
 - The CSV exports of journal and incidents put an apostrophe in front of text that starts
   with `=`, `+`, `-` or `@`, so that Excel shows it as text instead of running it as a
   formula. Such text can come from a crew's phone.
+- On a new board whose settings nobody has saved yet, changes made at the same moment
+  could leave open pages without the newest state until the next change ("Database busy"
+  in the log). Showing a board no longer writes to its database.
 
 ## 2.0.1 – 2026-12-19
 
