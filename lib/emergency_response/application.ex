@@ -47,7 +47,7 @@ defmodule EmergencyResponse.Application do
            repos: Application.fetch_env!(:emergency_response, :ecto_repos),
            skip: skip_migrations?()},
           EmergencyResponse.Backup
-        ] ++ EmergencyResponse.Standby.children()
+        ] ++ EmergencyResponse.Standby.children() ++ EmergencyResponse.OfflineMap.children()
     end
   end
 

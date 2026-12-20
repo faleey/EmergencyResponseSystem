@@ -20,6 +20,11 @@ config :emergency_response, EmergencyResponse.Offsite,
 config :emergency_response, EmergencyResponse.Standby,
   req_options: [plug: {Req.Test, EmergencyResponse.Standby}]
 
+# Map tiles for the time without internet come from a map service of the test.
+config :emergency_response, EmergencyResponse.OfflineMap,
+  dir: Path.expand("../tmp/test_tiles", __DIR__),
+  req_options: [plug: {Req.Test, EmergencyResponse.OfflineMap}, retry: false]
+
 # We don't run a server during test. If one is required,
 # you can enable the server option below.
 config :emergency_response, EmergencyResponseWeb.Endpoint,
@@ -45,6 +50,11 @@ config :emergency_response, EmergencyResponse.Alerts,
   req_options: [plug: {Req.Test, EmergencyResponse.Alerts}, retry: false],
   # The tests check when they want to (Alerts.check_now/0).
   check_seconds: 3600
+
+# Notifications are sent while the write returns, to a push service of the test.
+config :emergency_response, EmergencyResponse.Push,
+  inline: true,
+  req_options: [plug: {Req.Test, EmergencyResponse.Push}]
 
 # Passwords are hashed with far fewer rounds than on a server.
 config :emergency_response, password_iterations: 1_000

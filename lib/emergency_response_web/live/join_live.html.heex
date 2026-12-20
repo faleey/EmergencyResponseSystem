@@ -393,6 +393,75 @@
         </button>
     <% end %>
 
+    <%!-- Shown by the hook, depending on what the browser can do and has been allowed. --%>
+    <section
+      :if={@station && @ready && @push_key}
+      id="join-push"
+      phx-hook="Push"
+      data-key={@push_key}
+      data-approved={@phone_state == :approved}
+      class="group join-online hidden rounded-2xl border border-base-300 bg-base-100 p-5 data-[state]:block"
+    >
+      <div class="hidden group-data-[state=off]:block">
+        <h2 class="font-bold">{gettext("Notifications")}</h2>
+        <p class="mt-1 text-sm opacity-80">
+          {gettext(
+            "Get a new job and messages from the command post also while this page is closed or the phone is locked."
+          )}
+        </p>
+        <button
+          type="button"
+          id="join-push-on"
+          data-push="on"
+          class="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-base-content px-4 py-3.5 font-semibold text-base-100 transition hover:opacity-90 active:scale-[0.98]"
+        >
+          <.icon name="hero-bell-alert" class="size-5" /> {gettext("Turn on notifications")}
+        </button>
+      </div>
+      <div class="hidden items-center gap-3 group-data-[state=on]:flex">
+        <.icon name="hero-bell-alert" class="size-6 shrink-0 text-emerald-600" />
+        <p class="min-w-0 flex-1 text-sm">
+          <b>{gettext("Notifications are on.")}</b>
+          {gettext("The radio remains the main means.")}
+        </p>
+        <button
+          type="button"
+          id="join-push-off"
+          data-push="off"
+          class="shrink-0 rounded-lg px-2 py-2.5 text-sm opacity-60 hover:underline"
+        >
+          {gettext("Turn off")}
+        </button>
+      </div>
+      <div class="hidden group-data-[state=denied]:block">
+        <h2 class="font-bold">{gettext("Notifications are blocked")}</h2>
+        <p class="mt-1 text-sm opacity-80">
+          {gettext(
+            "This phone does not allow notifications for this page. Allow them in the settings of the browser or the phone, then open the page again."
+          )}
+        </p>
+      </div>
+      <div class="hidden group-data-[state=failed]:block">
+        <h2 class="font-bold">{gettext("Notifications could not be turned on")}</h2>
+        <button
+          type="button"
+          id="join-push-retry"
+          data-push="on"
+          class="mt-3 w-full rounded-xl bg-base-200 px-4 py-3 font-semibold transition hover:bg-base-300 active:scale-[0.98]"
+        >
+          {gettext("Try again")}
+        </button>
+      </div>
+      <div class="hidden group-data-[state=home-screen]:block">
+        <h2 class="font-bold">{gettext("Notifications on an iPhone")}</h2>
+        <p class="mt-1 text-sm opacity-80">
+          {gettext(
+            "An iPhone only allows them for a page on the Home Screen: tap Share, then \"Add to Home Screen\", and open the page from there. Do this before you choose your name, as the phone is approved for the page on the Home Screen."
+          )}
+        </p>
+      </div>
+    </section>
+
     <button
       :if={@station && @member}
       type="button"

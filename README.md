@@ -13,7 +13,8 @@ appears on all of them immediately and is written to the journal.
   scanning the firehouse's QR code, and then see their job with map and navigation.
 - **Runs where you need it.** On a server on the internet, where several fire brigades can
   each have a board of their own, or on a laptop in the command post's network, which
-  keeps working without internet (only the map background and address search need it).
+  keeps working without internet (the map of your area can be downloaded beforehand; only
+  the address search needs internet).
 - **Made for the bad night.** One SQLite file per board, backups every few minutes, and a
   printout to carry on with paper if the computer fails.
 - **Swiss maps, or any other.** swisstopo maps and address search by default,
@@ -83,9 +84,15 @@ For the people at the command post and in the crews, to print:
   instead. Without a connection to the board the page asks them to report by radio.
 - **Messages**: the command post writes to a unit (speech bubble on its card), to
   single AdF or sends an announcement to everybody checked in. Phones show it until somebody taps
-  "Verstanden"; unconfirmed messages stay on the unit's card. This only works with the
-  page open and a connection to the board (in the command post's own network: only in
-  the firehouse Wi-Fi). There are no push notifications.
+  "Verstanden"; unconfirmed messages stay on the unit's card. Without notifications
+  (next point) this only works with the page open and a connection to the board (in the
+  command post's own network: only in the firehouse Wi-Fi).
+- **Notifications** (only on a server on the internet): an approved phone can turn them
+  on, and is then told about a new job, a message or an announcement also while the page
+  is closed or the phone is locked. They are sent to people who are checked in. An iPhone
+  only allows them for a page on its Home Screen (see `docs/de/handy.md`). Whether and
+  when a notification arrives is up to the phone and its maker's push service: the radio
+  remains the main means.
 - **Big screen** (`/screen`, TV icon on the board): read-only display for a TV with
   all units and their state, open incidents, unseen crew feedback and a map. There is
   no GPS: units are shown at their incident, or at their firehouse while available.
@@ -107,7 +114,9 @@ For the people at the command post and in the crews, to print:
   setting a team available/out of service releases it; a closed incident has to be
   reopened before teams can be assigned.
 - **Journal** (Einsatzjournal): every change is logged automatically with time and
-  author (for incident details also the old and new text), plus manual entries. CSV export of journal and incidents.
+  author (for incident details also the old and new text), plus manual entries. The board
+  shows the newest 200 entries, and loads older ones with the button below them. CSV export
+  of journal and incidents.
 - **Report after the event**: Settings → "Report" gives one page to print or save as PDF:
   period, number of incidents by type, AdF checked in, and for every incident its times,
   the units that worked on it (from when to when) and the notes and crew feedback about it.
@@ -207,7 +216,32 @@ The board is served over plain HTTP, so the PIN and all data are readable for ot
 the same network. Use a Wi-Fi network of your own with a password, not a guest network.
 
 Map tiles and address search need internet. Without it the board, journal and
-coordination keep working; only the map background and search are missing.
+coordination keep working; the search is missing, and the map background unless it was
+downloaded:
+
+### Map without internet
+
+Settings → "Map without internet", while the laptop has internet: choose the area around
+the map's centre (2 to 20 km) and the detail (zoom 17 shows single houses), and download.
+The board can be used meanwhile. From then on every device asks the laptop for a map tile
+first, and the map service only for those the laptop does not have: outside the area, or
+closer than downloaded. So without internet the map shows the downloaded area, down to the
+downloaded detail, and stays empty beyond.
+
+- The tiles are in the folder `tiles` next to the database (in `data` with Docker), about
+  25 KB each: 5 km around up to zoom 17 are roughly 3500 tiles and 90 MB. At most 40 000
+  tiles are downloaded. They are not part of the backups; download them again on another
+  laptop.
+- The download takes the base map and the overlay as they are saved in the settings. After
+  changing them, or the map's centre, download again; tiles that are already there are not
+  fetched twice.
+- swisstopo's free geodata may be used and kept with its source named, within fair use,
+  which is why the area is limited and tiles are fetched two at a time. OpenStreetMap's
+  tile usage policy forbids downloading its tiles ahead, so the board refuses that; a
+  tile server of your own (custom tile URL) is fine. For any other map service, check its
+  terms first.
+- Only on a laptop in the command post's own network. On a server on the internet the
+  devices reach the map service themselves.
 
 ## Run on the internet
 
@@ -301,6 +335,11 @@ it up as well. Copies of a board for download and away from the server contain n
 
 ### What is different from the command post's own network
 
+- Approved phones can turn on notifications (see Features). The server sends them to the
+  push services of the browsers' makers (Apple, Google, Mozilla, Microsoft) and has to
+  reach these over HTTPS (port 443, outgoing). The text is encrypted for the phone; the
+  push service cannot read it. There is nothing to set up: the server's key for them is
+  derived from its `.emergency_response_secret`.
 - A phone that is not approved yet shows neither the job nor messages, as a photo of the
   QR code is enough to get that far. The code also allows searching names: do not post it
   publicly, and renew it (check-in page → "QR-Code") if it got around.
@@ -412,6 +451,8 @@ custom base map or as overlay.
 - `lib/emergency_response/operations.ex` – incidents, teams, their rules, journal, settings
 - `lib/emergency_response/personnel.ex` – AdF, presence, crews and personal phones
 - `lib/emergency_response/messaging.ex` – messages to crews and their feedback
+- `lib/emergency_response/push.ex`, `push/*` – notifications for phones whose page is closed
+  (Web Push), with `priv/static/sw.js`, the service worker that shows them
 - `lib/emergency_response/operations/report.ex` – the report after the event, from incidents and journal
 - `lib/emergency_response/operations/changes.ex` – journal entry and PubSub notice of every write
 - `lib/emergency_response/operations/snapshot.ex` – the board's state, loaded once per change for
@@ -424,6 +465,8 @@ custom base map or as overlay.
   `Boards.async/1` and friends for work in other processes
 - `lib/emergency_response_web/plugs/`, `login_limiter.ex` – login and operation behind a proxy
 - `lib/emergency_response/geocoder.ex` – geo.admin.ch / Nominatim search
+- `lib/emergency_response/offline_map.ex` – the map tiles a laptop keeps for the time without
+  internet, served by `tile_controller.ex`
 - `lib/emergency_response_web/live/board_live.*` – the board LiveView and template
 - `lib/emergency_response_web/live/join_live.*` – the crew's phone after the QR check-in
 - `lib/emergency_response_web/live/presence_live.*` – check-in tablet, AdF list, phone approval
@@ -432,7 +475,7 @@ custom base map or as overlay.
   events; the longer ones keep their markup in `board_live/*_dialog/*.html.heex`
 - `lib/emergency_response_web/live/board_components.ex` – cards, modal, journal items
 - `lib/emergency_response_web/labels.ex` – translated labels, colours, journal texts
-- `assets/js/hooks.js` – Leaflet map, location picker, clock
+- `assets/js/hooks.js` – Leaflet map, location picker, clock, turning on notifications
 - `assets/test/` – tests of the hooks (`mix test.js`, needs Node)
 - `priv/gettext/de/` – German translations (`mix gettext.extract --merge` after changes)
 

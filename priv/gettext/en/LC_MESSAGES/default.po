@@ -1013,6 +1013,71 @@ msgstr ""
 msgid "Assign crew"
 msgstr ""
 
+#: lib/emergency_response_web/live/join_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "An iPhone only allows them for a page on the Home Screen: tap Share, then \"Add to Home Screen\", and open the page from there. Do this before you choose your name, as the phone is approved for the page on the Home Screen."
+msgstr ""
+
+#: lib/emergency_response_web/live/join_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Get a new job and messages from the command post also while this page is closed or the phone is locked."
+msgstr ""
+
+#: lib/emergency_response_web/push_text.ex
+#, elixir-autogen, elixir-format
+msgid "New job #%{number}: %{title}"
+msgstr ""
+
+#: lib/emergency_response_web/live/join_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Notifications"
+msgstr ""
+
+#: lib/emergency_response_web/live/join_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Notifications are blocked"
+msgstr ""
+
+#: lib/emergency_response_web/live/join_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Notifications are on."
+msgstr ""
+
+#: lib/emergency_response_web/live/join_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Notifications could not be turned on"
+msgstr ""
+
+#: lib/emergency_response_web/live/join_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Notifications on an iPhone"
+msgstr ""
+
+#: lib/emergency_response_web/live/join_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "The radio remains the main means."
+msgstr ""
+
+#: lib/emergency_response_web/live/join_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "This phone does not allow notifications for this page. Allow them in the settings of the browser or the phone, then open the page again."
+msgstr ""
+
+#: lib/emergency_response_web/live/join_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Try again"
+msgstr ""
+
+#: lib/emergency_response_web/live/join_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Turn off"
+msgstr ""
+
+#: lib/emergency_response_web/live/join_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Turn on notifications"
+msgstr ""
+
 #: lib/emergency_response_web/live/presence_live.html.heex
 #, elixir-autogen, elixir-format
 msgid "At the other firehouse – tap to move here"
@@ -1586,6 +1651,7 @@ msgstr ""
 
 #: lib/emergency_response_web/live/board_live/message_dialog.ex
 #: lib/emergency_response_web/live/join_live.ex
+#: lib/emergency_response_web/push_text.ex
 #, elixir-autogen, elixir-format
 msgid "Announcement"
 msgstr ""
@@ -1608,6 +1674,7 @@ msgstr ""
 #: lib/emergency_response_web/labels.ex
 #: lib/emergency_response_web/live/join_live.ex
 #: lib/emergency_response_web/live/join_live.html.heex
+#: lib/emergency_response_web/push_text.ex
 #, elixir-autogen, elixir-format
 msgid "Command post"
 msgstr ""
@@ -1677,6 +1744,7 @@ msgid "understood by %{count}"
 msgstr ""
 
 #: lib/emergency_response_web/live/join_live.ex
+#: lib/emergency_response_web/push_text.ex
 #, elixir-autogen, elixir-format
 msgid "Message for you"
 msgstr ""
@@ -1938,6 +2006,121 @@ msgstr ""
 #: lib/emergency_response_web/controllers/pin_html/join.html.heex
 #, elixir-autogen, elixir-format
 msgid "Join your fire brigade's board"
+msgstr ""
+
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "%{count} are not there: the download was stopped, or the map service does not have them."
+msgstr ""
+
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "%{km} km around"
+msgstr ""
+
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "%{tiles} map tiles (%{size} MB), %{radius} km around the centre, up to zoom %{zoom}, of %{time}."
+msgstr ""
+
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "%{tiles} map tiles are too many: choose a smaller area or less detail."
+msgstr ""
+
+#: lib/emergency_response_web/live/board_live/settings_dialog.ex
+#, elixir-autogen, elixir-format
+msgid "A download is already running."
+msgstr ""
+
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "About %{tiles} map tiles, roughly %{size} MB. Zoom 17 shows single houses."
+msgstr ""
+
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "Area"
+msgstr ""
+
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "Delete downloaded map"
+msgstr ""
+
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "Delete the downloaded map from this laptop?"
+msgstr ""
+
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "Detail"
+msgstr ""
+
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "Download map"
+msgstr ""
+
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "Download the map around the map's centre while this laptop has internet. All devices then get it from the laptop, also when the internet fails. It uses the map settings as they are saved."
+msgstr ""
+
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "Downloading: %{done} of %{total} map tiles"
+msgstr ""
+
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "Map without internet"
+msgstr ""
+
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "No map downloaded yet."
+msgstr ""
+
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "OpenStreetMap does not allow downloading its map. Choose a swisstopo map, or a tile server of your own."
+msgstr ""
+
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "Stop"
+msgstr ""
+
+#: lib/emergency_response_web/live/board_live/settings_dialog.ex
+#, elixir-autogen, elixir-format
+msgid "The download stopped unexpectedly. Start it again to go on."
+msgstr ""
+
+#: lib/emergency_response_web/live/board_live/settings_dialog.ex
+#, elixir-autogen, elixir-format
+msgid "The download stopped: the map service cannot be reached. Start it again to go on."
+msgstr ""
+
+#: lib/emergency_response_web/live/board_live/settings_dialog.ex
+#, elixir-autogen, elixir-format
+msgid "The map is being downloaded. The board can be used meanwhile."
+msgstr ""
+
+#: lib/emergency_response_web/live/board_live/settings_dialog.ex
+#, elixir-autogen, elixir-format
+msgid "This map may not be downloaded."
+msgstr ""
+
+#: lib/emergency_response_web/live/board_live/settings_dialog.ex
+#, elixir-autogen, elixir-format
+msgid "Too large: choose a smaller area or less detail."
+msgstr ""
+
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "up to zoom %{zoom}"
 msgstr ""
 
 #: lib/emergency_response_web/controllers/open_html/new.html.heex
@@ -2881,4 +3064,14 @@ msgstr ""
 #: lib/emergency_response_web/controllers/report_html/show.html.heex
 #, elixir-autogen, elixir-format
 msgid "Units deployed"
+msgstr ""
+
+#: lib/emergency_response_web/live/board_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Loading…"
+msgstr ""
+
+#: lib/emergency_response_web/live/board_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Older entries"
 msgstr ""

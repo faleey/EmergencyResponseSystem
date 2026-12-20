@@ -14,7 +14,16 @@ defmodule EmergencyResponseWeb.BoardLive do
   import EmergencyResponseWeb.BoardComponents
   import EmergencyResponseWeb.BoardLive.Helpers
 
-  alias EmergencyResponse.{Accounts, Backup, Boards, Messaging, Operations, Standby}
+  alias EmergencyResponse.{
+    Accounts,
+    Backup,
+    Boards,
+    Messaging,
+    OfflineMap,
+    Operations,
+    Standby
+  }
+
   alias EmergencyResponse.Operations.{Incident, Snapshot}
   alias EmergencyResponseWeb.{BoardData, Labels, LiveHooks, MapConfig}
 
@@ -35,7 +44,8 @@ defmodule EmergencyResponseWeb.BoardLive do
   @message_events ~w(send_message end_announcement)
   @station_events ~w(validate_station save_station delete_station clear_station_location)
   @type_events ~w(validate_type save_type)
-  @settings_events ~w(validate_settings save_settings use_map_view reset_event fetch_standby take_over_standby)
+  @settings_events ~w(validate_settings save_settings use_map_view reset_event fetch_standby take_over_standby
+                      offline_map_plan offline_map_download offline_map_cancel offline_map_delete)
 
   ## Lifecycle
 
@@ -46,6 +56,7 @@ defmodule EmergencyResponseWeb.BoardLive do
     if connected?(socket) do
       Operations.subscribe()
       Snapshot.subscribe()
+      if OfflineMap.enabled?(), do: OfflineMap.subscribe()
       :timer.send_interval(30_000, :tick)
     end
 
@@ -73,6 +84,8 @@ defmodule EmergencyResponseWeb.BoardLive do
         editing: nil,
         form: nil,
         standby: nil,
+        offline_map: nil,
+        offline_plan: nil,
         initial_team_ids: [],
         selected_team_ids: [],
         incident_journal: [],
@@ -84,6 +97,10 @@ defmodule EmergencyResponseWeb.BoardLive do
         crew_candidates: [],
         thread: [],
         message_form_no: 0,
+        journal_newest_id: nil,
+        journal_oldest_id: nil,
+        journal_older?: false,
+        journal_extended?: false,
         note_form: to_form(Operations.change_note())
       )
       |> display(Snapshot.load())
@@ -132,6 +149,17 @@ defmodule EmergencyResponseWeb.BoardLive do
   # Sent right after the snapshot of the same change.
   def handle_info({Operations, {:changed, meta}}, socket) do
     {:noreply, socket |> refresh_dialog() |> notify_new_incident(meta)}
+  end
+
+  # The download of the map for the time without internet goes on or has ended. Once
+  # there are tiles on the laptop or none any more, the map is told where to get them.
+  def handle_info({OfflineMap, status}, socket) do
+    before = socket.assigns.offline_map
+    socket = assign(socket, offline_map: status)
+
+    if before == nil or before.state != status.state,
+      do: {:noreply, display(socket)},
+      else: {:noreply, socket}
   end
 
   # For the times shown ("5 min ago") and the state of the backups.
@@ -261,6 +289,27 @@ defmodule EmergencyResponseWeb.BoardLive do
     end
   end
 
+  # Asked for by somebody, not after every change: the one query a page makes itself.
+  def handle_event("older_journal", _params, socket) do
+    case socket.assigns.journal_oldest_id do
+      nil ->
+        {:noreply, socket}
+
+      oldest ->
+        {entries, older?} =
+          Operations.journal_page(before: oldest, limit: Snapshot.journal_limit())
+
+        {:noreply,
+         socket
+         |> stream(:journal, entries, at: -1)
+         |> assign(
+           journal_oldest_id: oldest_id(entries) || oldest,
+           journal_older?: older?,
+           journal_extended?: true
+         )}
+    end
+  end
+
   ## User name
 
   # With a login, the name is the login's.
@@ -358,31 +407,55 @@ defmodule EmergencyResponseWeb.BoardLive do
       now: DateTime.utc_now()
     )
     |> stream(:incidents, incidents, reset: true)
-    |> stream_journal(snapshot.journal)
+    |> stream_journal(snapshot)
     |> then(&push_event(&1, "map:data", map_payload(&1.assigns)))
   end
 
   # Journal entries are only added (or all deleted by "Reset board"), so only the new
   # ones are sent: with a full journal, sending all of them after every change was most
   # of the work and the data of a board page.
-  defp stream_journal(socket, entries) do
-    shown = socket.assigns[:journal_newest_id]
+  #
+  # The page shows as many as the snapshot has. Once somebody has loaded older ones
+  # ("older_journal"), these stay below, and new ones no longer push any out.
+  defp stream_journal(socket, %{journal: entries, journal_older?: older?}) do
+    shown = socket.assigns.journal_newest_id
 
     if shown != nil and Enum.any?(entries, &(&1.id == shown)) do
-      new = Enum.take_while(entries, &(&1.id > shown))
+      new = entries |> Enum.take_while(&(&1.id > shown)) |> Enum.reverse()
 
-      socket
-      |> stream(:journal, Enum.reverse(new), at: 0, limit: length(entries))
-      |> assign(journal_newest_id: newest_id(entries))
+      if socket.assigns.journal_extended? do
+        socket
+        |> stream(:journal, new, at: 0)
+        |> assign(journal_newest_id: newest_id(entries))
+      else
+        # The limit counts all children of the list, also the line "The journal is
+        # empty": without the one more, the oldest entry of the snapshot would go, and
+        # be missing between these and the older ones loaded later.
+        socket
+        |> stream(:journal, new, at: 0, limit: length(entries) + 1)
+        |> assign(
+          journal_newest_id: newest_id(entries),
+          journal_oldest_id: oldest_id(entries),
+          journal_older?: older?
+        )
+      end
     else
       socket
       |> stream(:journal, entries, reset: true)
-      |> assign(journal_newest_id: newest_id(entries))
+      |> assign(
+        journal_newest_id: newest_id(entries),
+        journal_oldest_id: oldest_id(entries),
+        journal_older?: older?,
+        journal_extended?: false
+      )
     end
   end
 
   defp newest_id([%{id: id} | _]), do: id
   defp newest_id([]), do: nil
+
+  defp oldest_id([]), do: nil
+  defp oldest_id(entries), do: List.last(entries).id
 
   defp map_payload(assigns) do
     %{

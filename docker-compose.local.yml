@@ -30,7 +30,8 @@ services:
       ARCHIVE_KEEP_DAYS: ${ARCHIVE_KEEP_DAYS:-}
       SOURCE_URL: ${SOURCE_URL:-}
     volumes:
-      # The whole board, its backups and its key, in the folder data next to this file.
+      # The whole board, its backups, its key and the map downloaded for the time without
+      # internet (data/tiles), in the folder data next to this file.
       - ./data:/data
     # At most 5 × 10 MB of log, then the oldest is deleted.
     logging:

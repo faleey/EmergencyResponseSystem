@@ -11,7 +11,7 @@ defmodule EmergencyResponseWeb.JoinLive do
   """
   use EmergencyResponseWeb, :live_view
 
-  alias EmergencyResponse.{Boards, Messaging, Operations, Personnel}
+  alias EmergencyResponse.{Boards, Messaging, Operations, Personnel, Push}
   alias EmergencyResponse.Operations.{Member, Message, Phone}
   alias EmergencyResponseWeb.{Endpoint, JoinLink, Labels, LiveHooks, MapConfig}
   alias EmergencyResponseWeb.Plugs.Locale
@@ -32,7 +32,10 @@ defmodule EmergencyResponseWeb.JoinLive do
        token: token,
        page_title: gettext("Check-in"),
        station: station(token),
-       ready: connected?(socket)
+       ready: connected?(socket),
+       web_app: true,
+       # nil in the command post's own network: browsers want HTTPS for notifications.
+       push_key: if(Push.enabled?(), do: Push.public_key())
      )
      |> assign(feedback_form_no: 0)
      |> assign_phone(remembered_phone(connect_params["member_token"]))
@@ -129,7 +132,7 @@ defmodule EmergencyResponseWeb.JoinLive do
 
   # Read fresh, as the phone may just have been disconnected.
   def handle_event(event, params, %{assigns: %{phone: %Phone{}}} = socket)
-      when event in ~w(check_in check_out feedback confirm) do
+      when event in ~w(check_in check_out feedback confirm push_subscribe push_unsubscribe) do
     socket = reload_phone(socket)
 
     case {event, socket.assigns.phone_state} do
@@ -239,6 +242,23 @@ defmodule EmergencyResponseWeb.JoinLive do
     end
 
     {:noreply, load_feedback(socket)}
+  end
+
+  # From the hook "Push": the browser's subscription, after the person allowed
+  # notifications, and each time the page opens, as browsers renew it now and then.
+  defp phone_event("push_subscribe", %{"subscription" => subscription}, socket)
+       when is_map(subscription) and socket.assigns.push_key != nil do
+    opts = [locale: socket.assigns.locale, path: ~p"/join/#{socket.assigns.token}"]
+
+    case Push.subscribe(socket.assigns.phone, subscription, opts) do
+      {:ok, _} -> {:reply, %{ok: true}, socket}
+      {:error, _} -> {:reply, %{ok: false}, socket}
+    end
+  end
+
+  defp phone_event("push_unsubscribe", _params, socket) do
+    Push.unsubscribe(socket.assigns.phone)
+    {:reply, %{ok: true}, socket}
   end
 
   defp phone_event(_event, _params, socket), do: {:noreply, socket}

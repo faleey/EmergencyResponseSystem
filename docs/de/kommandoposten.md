@@ -16,7 +16,8 @@ für die AdF mit dem Handy [Einrücken mit dem Handy](handy.md).
 
 Alle Geräte sehen dieselbe Lage. Eine Änderung erscheint sofort überall und wird im
 **Journal** festgehalten, mit dem Namen oder der Funktion, die beim Öffnen unter «Wer
-arbeitet an diesem Gerät?» eingegeben wurde (z. B. EL, Front, Journal).
+arbeitet an diesem Gerät?» eingegeben wurde (z. B. EL, Front, Journal). Die Lage zeigt die
+neusten 200 Einträge; **«Ältere Einträge»** darunter lädt jeweils 200 weitere.
 
 ## Beim Ereignis
 
@@ -43,7 +44,14 @@ arbeitet an diesem Gerät?» eingegeben wurde (z. B. EL, Front, Journal).
 Über die Sprechblase auf der Karte einer Einheit, an einzelne AdF oder als **Durchsage an
 alle**. Das Handy zeigt die Nachricht, bis jemand «Verstanden» antippt; die Lage zeigt,
 wer verstanden hat. Das geht nur, solange die Seite auf dem Handy offen ist und Verbindung
-hat: Es gibt keine Push-Mitteilungen. **Wichtiges immer auch per Funk.**
+hat.
+
+Auf einem Server im Internet können freigegebene Handys **Mitteilungen** einschalten
+(siehe [Einrücken mit dem Handy](handy.md)). Sie melden einen neuen Auftrag, eine
+Nachricht oder eine Durchsage auch bei geschlossener Seite oder gesperrtem Handy, an alle,
+die eingerückt sind. Ob und wann eine Mitteilung ankommt, bestimmt das Handy: Die Lage
+zeigt es nicht an, nur «Verstanden» zählt. Auf dem Laptop im eigenen Netzwerk gibt es
+keine Mitteilungen. **Wichtiges immer auch per Funk.**
 
 ## Handys freigeben
 
@@ -64,6 +72,10 @@ Das Tablet im Magazin kann ebenfalls freigeben: nicht unbeaufsichtigt liegen las
   weiterarbeiten. Darum regelmässig drucken.
 - **«Datensicherung fehlgeschlagen»**: z. B. USB-Stick abgezogen. Stick wieder einstecken;
   die nächste Sicherung kommt nach ein paar Minuten.
+- **Karte bleibt leer** (Laptop im eigenen Netzwerk, ohne Internet): Sie zeigt nur das
+  Gebiet, das vorher heruntergeladen wurde (Einstellungen → «Karte ohne Internet»), und
+  nur bis zum heruntergeladenen Detail. Herauszoomen. Einsätze, Journal und Meldungen
+  gehen ohne Karte weiter; die Adresssuche braucht Internet.
 - **Internet fällt aus** (Einsatzlage auf einem Server im Internet): Handy als Hotspot.
   Wenn das nicht geht: [Wechsel auf den Laptop](#wechsel-auf-den-laptop).
 

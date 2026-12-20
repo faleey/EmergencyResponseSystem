@@ -5,6 +5,7 @@ defmodule EmergencyResponseWeb.MapConfig do
   in Web Mercator (EPSG:3857).
   """
 
+  alias EmergencyResponse.OfflineMap
   alias EmergencyResponse.Operations.Settings
 
   @swisstopo "https://wmts.geo.admin.ch/1.0.0/%{layer}/default/current/3857/{z}/{x}/{y}.jpeg"
@@ -13,14 +14,27 @@ defmodule EmergencyResponseWeb.MapConfig do
   def build(%Settings{} = s) do
     %{
       enabled: s.map_enabled,
-      base: base(s),
+      base: s |> base() |> offline(),
       overlay:
         if(s.map_overlay_url != "",
-          do: %{url: s.map_overlay_url, opacity: s.map_overlay_opacity}
+          do: offline(%{url: s.map_overlay_url, opacity: s.map_overlay_opacity})
         ),
       center: [s.map_lat, s.map_lon],
       zoom: s.map_zoom
     }
+  end
+
+  @doc "The tile URLs of the settings' base map and overlay, the latter nil if there is none."
+  def tile_urls(%Settings{} = s),
+    do: [base(s).url, if(s.map_overlay_url != "", do: s.map_overlay_url)]
+
+  # Where the laptop keeps this layer's tiles for the time without internet, the map asks
+  # it first (`offline`), see EmergencyResponse.OfflineMap.
+  defp offline(%{url: url} = layer) do
+    case OfflineMap.local_url(url) do
+      nil -> layer
+      local -> Map.put(layer, :offline, local)
+    end
   end
 
   defp base(%Settings{map_base: "swisstopo_color"}),

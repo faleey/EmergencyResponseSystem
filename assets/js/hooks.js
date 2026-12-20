@@ -14,14 +14,28 @@ const debounce = (fn, ms) => {
   }
 }
 
+// A layer of map tiles. Where the laptop keeps tiles for the time without internet
+// (source.offline), it is asked first, and the map service only for a tile it does not
+// have.
+const tileLayer = (source, options) => {
+  if (!source.offline) return L.tileLayer(source.url, options)
+  const layer = L.tileLayer(source.offline, options)
+  layer.on("tileerror", ({tile, coords}) => {
+    if (tile.dataset.upstream) return
+    tile.dataset.upstream = "1"
+    tile.src = L.Util.template(source.url, {s: "a", r: "", z: coords.z, x: coords.x, y: coords.y})
+  })
+  return layer
+}
+
 // Adds base layer + optional overlay described by EmergencyResponseWeb.MapConfig.
 const addLayers = (map, config) => {
   const layers = []
-  const {url, attribution, maxNativeZoom, maxZoom} = config.base
-  layers.push(L.tileLayer(url, {attribution, maxNativeZoom, maxZoom}).addTo(map))
+  const {attribution, maxNativeZoom, maxZoom} = config.base
+  layers.push(tileLayer(config.base, {attribution, maxNativeZoom, maxZoom}).addTo(map))
   if (config.overlay && config.overlay.url) {
     layers.push(
-      L.tileLayer(config.overlay.url, {opacity: config.overlay.opacity ?? 0.6, maxZoom: 20}).addTo(map),
+      tileLayer(config.overlay, {opacity: config.overlay.opacity ?? 0.6, maxZoom: 20}).addTo(map),
     )
   }
   map.setMaxZoom(maxZoom || 20)
@@ -526,5 +540,121 @@ export const Clock = {
   },
   destroyed() {
     clearInterval(this.timer)
+  },
+}
+
+// Notifications for a crew's phone while its page is closed (EmergencyResponse.Push).
+// The element shows the child for its data-state: "off" (can be turned on), "on",
+// "denied" (blocked in the browser), "failed", "home-screen" (an iPhone, where the page
+// has to be on the Home Screen first), or nothing where the browser cannot do it.
+const pushSupported = () =>
+  "serviceWorker" in navigator && "PushManager" in window && "Notification" in window
+
+const keyBytes = (base64url) => {
+  const base64 = base64url.replace(/-/g, "+").replace(/_/g, "/")
+  return Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))
+}
+
+const sameKey = (buffer, bytes) => {
+  if (!buffer) return false
+  const other = new Uint8Array(buffer)
+  return other.length === bytes.length && other.every((b, i) => b === bytes[i])
+}
+
+const pushSubscription = async () => {
+  const registration = await navigator.serviceWorker.getRegistration("/")
+  return registration ? registration.pushManager.getSubscription() : null
+}
+
+// Ends this browser's subscription; the server forgets it with the phone.
+export const endPush = async () => {
+  if (!pushSupported()) return
+  try {
+    await (await pushSubscription())?.unsubscribe()
+  } catch (_) {
+    // Nothing to end.
+  }
+}
+
+export const Push = {
+  mounted() {
+    this.el.addEventListener("click", (e) => {
+      const action = e.target.closest("[data-push]")?.dataset.push
+      if (action === "on") this.turnOn()
+      if (action === "off") this.turnOff()
+    })
+    this.approved = this.isApproved()
+    this.check()
+  },
+
+  // A patch of the page takes the state off the element again.
+  updated() {
+    this.show(this.state)
+    if (this.approved !== this.isApproved()) {
+      this.approved = this.isApproved()
+      this.check()
+    }
+  },
+
+  isApproved() {
+    return this.el.dataset.approved !== undefined
+  },
+
+  show(state) {
+    this.state = state
+    if (state) this.el.dataset.state = state
+    else delete this.el.dataset.state
+  },
+
+  check() {
+    if (!pushSupported()) {
+      // Without HTTPS no browser can do it, on the Home Screen or not.
+      if (!window.isSecureContext) return this.show(null)
+      const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
+      const standalone = navigator.standalone || matchMedia("(display-mode: standalone)").matches
+      return this.show(apple && !standalone ? "home-screen" : null)
+    }
+    if (!this.approved) return this.show(null)
+    if (Notification.permission === "denied") return this.show("denied")
+    // Allowed earlier: the subscription is sent again, as browsers renew it.
+    if (Notification.permission === "granted" && localStorage.getItem("ers:push") !== "off") return this.subscribe()
+    this.show("off")
+  },
+
+  async turnOn() {
+    let permission
+    try {
+      permission = await Notification.requestPermission()
+    } catch (_) {
+      return this.show("failed")
+    }
+    if (permission !== "granted") return this.show(permission === "denied" ? "denied" : "off")
+    localStorage.removeItem("ers:push")
+    this.subscribe()
+  },
+
+  async subscribe() {
+    try {
+      const key = keyBytes(this.el.dataset.key)
+      await navigator.serviceWorker.register("/sw.js")
+      const registration = await navigator.serviceWorker.ready
+      let subscription = await registration.pushManager.getSubscription()
+      // Made for another server key, e.g. after the server was set up anew.
+      if (subscription && !sameKey(subscription.options.applicationServerKey, key)) {
+        await subscription.unsubscribe()
+        subscription = null
+      }
+      subscription ||= await registration.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: key})
+      this.pushEvent("push_subscribe", {subscription: subscription.toJSON()}, (reply) => this.show(reply.ok ? "on" : "failed"))
+    } catch (_) {
+      this.show("failed")
+    }
+  },
+
+  async turnOff() {
+    localStorage.setItem("ers:push", "off")
+    await endPush()
+    this.pushEvent("push_unsubscribe", {}, () => {})
+    this.show("off")
   },
 }

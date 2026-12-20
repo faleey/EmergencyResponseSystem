@@ -1,0 +1,11 @@
+{
+  "name": "Einsatzlage",
+  "short_name": "Einsatzlage",
+  "display": "standalone",
+  "background_color": "#b91c1c",
+  "theme_color": "#b91c1c",
+  "icons": [
+    {"src": "/images/app-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "/images/app-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}

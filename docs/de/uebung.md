@@ -19,6 +19,9 @@ funktioniert. Am besten an einer Übung durchgehen.
       oder Spalten aus Excel.
 - [ ] **Einsatztypen** und **Karte** in den Einstellungen anpassen (Startansicht auf das
       eigene Gebiet setzen).
+- [ ] Laptop: **Karte ohne Internet** herunterladen (Einstellungen → «Karte ohne
+      Internet»), solange der Laptop Internet hat: Gebiet und Detail wählen, z. B. 5 km
+      und Zoom 17. Nach einer Änderung der Karte oder der Kartenmitte wiederholen.
 - [ ] **Sicherungen**: Laptop: auf einen USB-Stick (siehe `docker-compose.local.yml`).
       Server: beim Anbieter oder regelmässig kopieren.
 
@@ -45,9 +48,15 @@ funktioniert. Am besten an einer Übung durchgehen.
 
 - [ ] Alle AdF scannen den QR-Code und lassen ihr **Handy freigeben**. Das dauert pro
       Person einen Moment und soll nicht in der Ernstfallnacht passieren.
+- [ ] Server im Internet: Wer will, schaltet nach der Freigabe die **Mitteilungen** ein.
+      iPhones legen die Seite dafür zuerst auf den Home-Bildschirm, **vor** dem Wählen des
+      Namens (siehe [Einrücken mit dem Handy](handy.md)). Eine Durchsage schicken und
+      schauen, bei wem sie auf dem gesperrten Handy ankommt.
 - [ ] Ein paar Einsätze erfassen, Einheiten zuweisen, Status und Rückmeldungen vom Handy
       durchspielen, eine Durchsage an alle senden.
 - [ ] Einmal **Lage drucken** und mit Papier weiterarbeiten.
+- [ ] Laptop: Zeigt die Karte das eigene Gebiet auch ohne Internet, auf dem Laptop und
+      auf einem Handy im WLAN?
 - [ ] Einmal den Ausfall üben: Laptop vom Netz, Internet weg. Funktioniert der Funk als
       Hauptmittel?
 - [ ] Danach **«Lage zurücksetzen»**. Die Freigaben der Handys bleiben.
