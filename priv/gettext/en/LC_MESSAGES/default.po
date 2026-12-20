@@ -65,6 +65,7 @@ msgstr ""
 
 #: lib/emergency_response_web/controllers/export_controller.ex
 #: lib/emergency_response_web/controllers/open_html/show.html.heex
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
 #: lib/emergency_response_web/live/board_live/station_dialog.ex
 #: lib/emergency_response_web/live/operator_live.html.heex
 #: lib/emergency_response_web/live/print_live.html.heex
@@ -191,6 +192,7 @@ msgid "Close incident? Assigned teams will be released as available."
 msgstr ""
 
 #: lib/emergency_response_web/controllers/export_controller.ex
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
 #, elixir-autogen, elixir-format
 msgid "Closed"
 msgstr ""
@@ -202,6 +204,7 @@ msgid "Connecting…"
 msgstr ""
 
 #: lib/emergency_response_web/controllers/export_controller.ex
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
 #: lib/emergency_response_web/live/print_live.html.heex
 #, elixir-autogen, elixir-format
 msgid "Contact"
@@ -246,11 +249,6 @@ msgstr ""
 msgid "Delete this incident? Closing it is usually better – it keeps it in the list."
 msgstr ""
 
-#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
-#, elixir-autogen, elixir-format
-msgid "Deletes all incidents and the journal and sets all teams to available. Teams are kept. Export first!"
-msgstr ""
-
 #: lib/emergency_response_web/controllers/export_controller.ex
 #, elixir-autogen, elixir-format
 msgid "Description"
@@ -262,6 +260,7 @@ msgstr ""
 msgid "Details"
 msgstr ""
 
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
 #: lib/emergency_response_web/labels.ex
 #: lib/emergency_response_web/live/accounts_live.html.heex
 #: lib/emergency_response_web/live/board_live.html.heex
@@ -335,6 +334,7 @@ msgstr ""
 msgid "In progress"
 msgstr ""
 
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
 #: lib/emergency_response_web/labels.ex
 #: lib/emergency_response_web/live/board_live.html.heex
 #: lib/emergency_response_web/live/board_live/team_dialog/team_modal.html.heex
@@ -358,6 +358,7 @@ msgstr ""
 msgid "Incident #%{number} saved"
 msgstr ""
 
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
 #: lib/emergency_response_web/live/board_live.ex
 #: lib/emergency_response_web/live/board_live.html.heex
 #: lib/emergency_response_web/live/print_live.html.heex
@@ -478,6 +479,7 @@ msgstr ""
 msgid "New team"
 msgstr ""
 
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
 #: lib/emergency_response_web/live/board_live.html.heex
 #: lib/emergency_response_web/live/print_live.html.heex
 #, elixir-autogen, elixir-format
@@ -506,6 +508,7 @@ msgid "No teams yet. Add your groups, crews or vehicles."
 msgstr ""
 
 #: lib/emergency_response_web/controllers/export_controller.ex
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
 #: lib/emergency_response_web/live/print_live.html.heex
 #, elixir-autogen, elixir-format
 msgid "No."
@@ -529,6 +532,7 @@ msgstr ""
 msgid "Offline – reconnecting"
 msgstr ""
 
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
 #: lib/emergency_response_web/labels.ex
 #, elixir-autogen, elixir-format
 msgid "On site"
@@ -641,6 +645,7 @@ msgid "Reopen"
 msgstr ""
 
 #: lib/emergency_response_web/controllers/export_controller.ex
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
 #, elixir-autogen, elixir-format
 msgid "Reported"
 msgstr ""
@@ -1838,6 +1843,7 @@ msgstr ""
 msgid "%{count} open incidents, %{done} done, %{present} AdF present"
 msgstr ""
 
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
 #: lib/emergency_response_web/live/print_live.html.heex
 #, elixir-autogen, elixir-format
 msgid "As of %{time}"
@@ -1980,6 +1986,7 @@ msgstr ""
 
 #: lib/emergency_response_web/controllers/account_html/show.html.heex
 #: lib/emergency_response_web/controllers/open_html/show.html.heex
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
 #: lib/emergency_response_web/live/accounts_live.html.heex
 #, elixir-autogen, elixir-format
 msgid "To the board"
@@ -2787,4 +2794,91 @@ msgstr ""
 #: lib/emergency_response_web/live/board_live.html.heex
 #, elixir-autogen, elixir-format
 msgid "Standby: other version"
+msgstr ""
+
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
+#, elixir-autogen, elixir-format
+msgid "AdF checked in"
+msgstr ""
+
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
+#, elixir-autogen, elixir-format
+msgid "By"
+msgstr ""
+
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
+#, elixir-autogen, elixir-format
+msgid "By type"
+msgstr ""
+
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
+#, elixir-autogen, elixir-format
+msgid "Deleted"
+msgstr ""
+
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
+#, elixir-autogen, elixir-format
+msgid "Deleted incidents"
+msgstr ""
+
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "Deletes all incidents and the journal and sets all teams to available. Teams are kept. Print the report and export first!"
+msgstr ""
+
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
+#, elixir-autogen, elixir-format
+msgid "Duration"
+msgstr ""
+
+#: lib/emergency_response_web/controllers/export_controller.ex
+#, elixir-autogen, elixir-format
+msgid "Duration (min)"
+msgstr ""
+
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
+#, elixir-autogen, elixir-format
+msgid "Make it before \"Reset board\": that deletes the incidents and the journal it is made of."
+msgstr ""
+
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
+#, elixir-autogen, elixir-format
+msgid "No incidents."
+msgstr ""
+
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
+#, elixir-autogen, elixir-format
+msgid "Print or save as PDF"
+msgstr ""
+
+#: lib/emergency_response_web/controllers/report_controller.ex
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "Report"
+msgstr ""
+
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
+#, elixir-autogen, elixir-format
+msgid "Summary"
+msgstr ""
+
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
+#, elixir-autogen, elixir-format
+msgid "Times of the units are from their assignment to their release, as entered on the board. The full journal is in the CSV export."
+msgstr ""
+
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
+#, elixir-autogen, elixir-format
+msgid "Unit time on incidents"
+msgstr ""
+
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
+#, elixir-autogen, elixir-format
+msgid "Units"
+msgstr ""
+
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
+#, elixir-autogen, elixir-format
+msgid "Units deployed"
 msgstr ""
