@@ -108,6 +108,10 @@ For the people at the command post and in the crews, to print:
   reopened before teams can be assigned.
 - **Journal** (Einsatzjournal): every change is logged automatically with time and
   author (for incident details also the old and new text), plus manual entries. CSV export of journal and incidents.
+- **Report after the event**: Settings → "Report" gives one page to print or save as PDF:
+  period, number of incidents by type, AdF checked in, and for every incident its times,
+  the units that worked on it (from when to when) and the notes and crew feedback about it.
+  It is put together from the journal, so make it before "Reset board".
 - **Map** (Leaflet) with swisstopo national map (colour/grey), SWISSIMAGE,
   OpenStreetMap or any XYZ tile URL, plus an optional overlay (e.g. a hazard map
   layer from map.geo.admin.ch). Address search via geo.admin.ch or Nominatim.
@@ -408,6 +412,7 @@ custom base map or as overlay.
 - `lib/emergency_response/operations.ex` – incidents, teams, their rules, journal, settings
 - `lib/emergency_response/personnel.ex` – AdF, presence, crews and personal phones
 - `lib/emergency_response/messaging.ex` – messages to crews and their feedback
+- `lib/emergency_response/operations/report.ex` – the report after the event, from incidents and journal
 - `lib/emergency_response/operations/changes.ex` – journal entry and PubSub notice of every write
 - `lib/emergency_response/operations/snapshot.ex` – the board's state, loaded once per change for
   all open boards, big screens and printouts
