@@ -19,9 +19,9 @@ defmodule EmergencyResponseWeb.Labels do
   def team_status(other), do: other
 
   @doc "Tailwind classes for a team status pill / button (kept literal for Tailwind's scanner)."
-  def team_status_classes("available"), do: "bg-emerald-600 text-white"
+  def team_status_classes("available"), do: "bg-emerald-700 text-white"
   def team_status_classes("alerted"), do: "bg-amber-500 text-black"
-  def team_status_classes("en_route"), do: "bg-sky-600 text-white"
+  def team_status_classes("en_route"), do: "bg-sky-700 text-white"
   def team_status_classes("on_site"), do: "bg-violet-600 text-white"
   def team_status_classes("break"), do: "bg-teal-700 text-white"
   def team_status_classes(_), do: "bg-zinc-500 text-white"
@@ -41,9 +41,9 @@ defmodule EmergencyResponseWeb.Labels do
   def team_status_dot(_), do: "bg-zinc-400"
 
   @doc "Hex colour for units on the big screen's map."
-  def team_status_color("available"), do: "#059669"
+  def team_status_color("available"), do: "#047857"
   def team_status_color("alerted"), do: "#b45309"
-  def team_status_color("en_route"), do: "#0284c7"
+  def team_status_color("en_route"), do: "#0369a1"
   def team_status_color("on_site"), do: "#7c3aed"
   def team_status_color("break"), do: "#0f766e"
   def team_status_color(_), do: "#71717a"
@@ -135,13 +135,13 @@ defmodule EmergencyResponseWeb.Labels do
   def priority_classes(1), do: "bg-red-600 text-white"
   def priority_classes(0), do: "bg-fuchsia-700 text-white"
   def priority_classes(2), do: "bg-amber-500 text-black"
-  def priority_classes(_), do: "bg-sky-600 text-white"
+  def priority_classes(_), do: "bg-sky-700 text-white"
 
   @doc "Hex colour for map markers."
   def priority_color(1), do: "#dc2626"
   def priority_color(0), do: "#a21caf"
   def priority_color(2), do: "#f59e0b"
-  def priority_color(_), do: "#0284c7"
+  def priority_color(_), do: "#0369a1"
 
   @doc "Title of an incident, falling back to its type when no title was entered."
   def incident_label(%Incident{title: title, type: type}), do: label(title, type)

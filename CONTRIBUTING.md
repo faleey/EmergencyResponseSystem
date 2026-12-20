@@ -82,6 +82,17 @@ A few rules the code follows:
 - **No references to a particular fire brigade** in the repository: examples use invented
   names (`Magazin 1`, `Kpl Muster Hans`). Your own firehouses go into
   `priv/repo/seeds.local.exs`, which Git ignores.
+- **Usable without a mouse, without colours and with a screen reader.**
+  - A button with only an icon and a field without a visible label get an `aria-label`.
+  - A colour never says something alone: add a word or a sign.
+  - Red and amber text use `text-danger` and `text-warning`, which are readable in the
+    light and the dark theme, not `text-red-600` or `text-amber-600`.
+  - Dialogs use `<.modal>`, or the `Dialog` hook, which keeps the focus inside.
+  - A list that acts as soon as something is chosen gets `data-instant`, so that the arrow
+    keys open it instead of choosing the next entry.
+  - Add a new page or dialog to `test/emergency_response_web/accessibility_test.exs`. It
+    finds missing names and broken references, not bad contrast or a confusing order: go
+    through the page once with the Tab key.
 - **Texts** are written in English in the code and translated in `priv/gettext/de/`; run
   `mix gettext.extract --merge` and fill in the new German `msgstr`. German uses Swiss
   spelling (ss, not ß) and Swiss fire service terms (AdF, KP, Magazin).

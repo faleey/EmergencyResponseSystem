@@ -42,6 +42,7 @@
             id="geocode-button"
             phx-click="geocode"
             class="ers-tap grid h-10 shrink-0 place-items-center rounded-md border border-base-content/20 bg-base-200 px-3 transition hover:bg-base-300 active:scale-95"
+            aria-label={gettext("Search address")}
             title={gettext("Search address")}
           >
             <.icon
@@ -55,6 +56,7 @@
         <ul
           :if={@geo_results != []}
           id="geo-results"
+          aria-label={gettext("Addresses found")}
           class="mt-1 max-h-48 overflow-y-auto rounded-lg border border-base-300 bg-base-100 text-sm shadow-lg"
         >
           <li :for={{result, idx} <- Enum.with_index(@geo_results)}>
@@ -64,15 +66,15 @@
               phx-value-idx={idx}
               class="flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-base-200"
             >
-              <.icon name="hero-map-pin-micro" class="size-4 shrink-0 opacity-50" />
+              <.icon name="hero-map-pin-micro" class="size-4 shrink-0 opacity-70" />
               {result.label}
             </button>
           </li>
         </ul>
-        <p :if={@geo_status == :empty} class="mt-1 text-xs opacity-70">
+        <p :if={@geo_status == :empty} role="status" class="mt-1 text-xs opacity-70">
           {gettext("No results.")}
         </p>
-        <p :if={@geo_status == :error} class="mt-1 text-xs text-red-600">
+        <p :if={@geo_status == :error} role="alert" class="mt-1 text-xs text-danger">
           {gettext("Address search not reachable (no internet?). Click the map instead.")}
         </p>
         <p
@@ -121,12 +123,13 @@
       <fieldset class="mb-3">
         <legend class="ers-label mb-1.5">{gettext("Assigned teams")}</legend>
         <input type="hidden" name="incident[team_ids][]" value="" />
-        <div :if={@teams == []} class="text-sm opacity-60">{gettext("No teams yet.")}</div>
+        <div :if={@teams == []} class="text-sm opacity-70">{gettext("No teams yet.")}</div>
         <div class="grid gap-1.5 sm:grid-cols-2">
           <label
             :for={team <- @teams}
             class={[
               "flex cursor-pointer items-center gap-2 rounded-lg border px-2.5 py-2 text-sm transition",
+              "has-focus-visible:outline-2 has-focus-visible:outline-focus",
               if(team.id in @selected_team_ids,
                 do: "border-red-600 bg-red-600/5",
                 else: "border-base-300 hover:border-base-content/30"
@@ -141,10 +144,11 @@
               class="ers-checkbox"
             />
             <span class={["size-2 shrink-0 rounded-full", Labels.team_status_dot(team.status)]}></span>
+            <span class="sr-only">{Labels.team_status(team.status)}</span>
             <span class="min-w-0 flex-1 truncate font-medium">{team.name}</span>
             <span
               :if={team.incident && team.incident_id != @editing.id}
-              class="shrink-0 text-xs opacity-60"
+              class="shrink-0 text-xs opacity-70"
             >
               #{team.incident.number}
             </span>
@@ -179,6 +183,10 @@
             id="location-picker"
             phx-hook="LocationPicker"
             phx-update="ignore"
+            role="group"
+            aria-label={
+              gettext("Map: move it with the arrow keys, Enter sets the location in its middle")
+            }
             data-config={Jason.encode!(@map_config)}
             data-lat={@form[:lat].value}
             data-lon={@form[:lon].value}
@@ -194,7 +202,7 @@
               type="button"
               id="clear-location"
               phx-click="clear_location"
-              class="hover:underline"
+              class="ers-tap hover:underline"
             >
               {gettext("Remove location")}
             </button>
@@ -246,11 +254,11 @@
     <h3 class="mb-2 text-sm font-bold">{gettext("History")}</h3>
     <ol id="incident-journal" class="space-y-1 text-sm">
       <li :for={entry <- @incident_journal} class="flex gap-3">
-        <span class="font-mono text-xs tabular-nums opacity-60">
+        <span class="font-mono text-xs tabular-nums opacity-70">
           {Labels.clock(entry.inserted_at, @tz_offset)}
         </span>
         <span class={entry.event != "note" && "opacity-75"}>{Labels.journal_text(entry)}</span>
-        <span :if={entry.author != ""} class="ml-auto shrink-0 text-xs opacity-50">
+        <span :if={entry.author != ""} class="ml-auto shrink-0 text-xs opacity-70">
           {entry.author}
         </span>
       </li>

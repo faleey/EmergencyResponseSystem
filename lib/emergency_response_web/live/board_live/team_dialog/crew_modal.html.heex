@@ -18,6 +18,7 @@
       id={"crew-member-#{m.id}"}
       phx-click="toggle_crew"
       phx-value-id={m.id}
+      aria-pressed={to_string(m.id in @crew_ids)}
       class={[
         "flex items-center gap-2 rounded-lg border px-2.5 py-2 text-left text-sm transition active:scale-[0.98]",
         if(m.id in @crew_ids,
@@ -30,12 +31,12 @@
         name={if m.id in @crew_ids, do: "hero-check-circle-solid", else: "hero-plus-circle"}
         class={[
           "size-5 shrink-0",
-          if(m.id in @crew_ids, do: "text-red-600", else: "opacity-30")
+          if(m.id in @crew_ids, do: "text-danger", else: "opacity-70")
         ]}
       />
       <span class="min-w-0 flex-1">
         <span class="block truncate font-medium">{Member.display_name(m)}</span>
-        <span class="block truncate text-xs opacity-60">
+        <span class="block truncate text-xs opacity-70">
           <%= cond do %>
             <% m.team_id && m.team_id != @editing.id -> %>
               {gettext("in crew %{team}", team: m.team.name)}

@@ -60,7 +60,7 @@ defmodule EmergencyResponseWeb.CoreComponents do
       :if={msg = render_slot(@inner_block) || Phoenix.Flash.get(@flash, @kind)}
       id={@id}
       phx-click={JS.push("lv:clear-flash", value: %{key: @kind}) |> hide("##{@id}")}
-      role="alert"
+      role={if @kind == :error, do: "alert", else: "status"}
       class="fixed top-4 right-4 z-50"
       {@rest}
     >
@@ -77,7 +77,7 @@ defmodule EmergencyResponseWeb.CoreComponents do
         </div>
         <div class="flex-1" />
         <button type="button" class="group self-start cursor-pointer" aria-label={gettext("close")}>
-          <.icon name="hero-x-mark" class="size-5 opacity-60 transition group-hover:opacity-100" />
+          <.icon name="hero-x-mark" class="size-5 opacity-70 transition group-hover:opacity-100" />
         </button>
       </div>
     </div>
@@ -91,7 +91,7 @@ defmodule EmergencyResponseWeb.CoreComponents do
       "w-full rounded-lg bg-red-600 px-4 py-3 font-semibold text-white transition hover:bg-red-700 active:scale-[0.98]",
     "quiet" => "rounded-lg px-4 py-2 font-medium transition hover:bg-base-200",
     "danger" =>
-      "rounded-lg px-3 py-2 text-sm font-medium text-red-600 transition hover:bg-red-600/10"
+      "rounded-lg px-3 py-2 text-sm font-medium text-danger transition hover:bg-red-600/10"
   }
 
   @doc """
@@ -237,11 +237,13 @@ defmodule EmergencyResponseWeb.CoreComponents do
             value="true"
             checked={@checked}
             class={@class || "ers-checkbox"}
+            aria-invalid={@errors != [] && "true"}
+            aria-describedby={@errors != [] && "#{@id}-error"}
             {@rest}
           />{@label}
         </span>
       </label>
-      <.error :for={msg <- @errors}>{msg}</.error>
+      <.errors id={@id} errors={@errors} />
     </div>
     """
   end
@@ -258,6 +260,8 @@ defmodule EmergencyResponseWeb.CoreComponents do
             @class || "ers-select w-full",
             @errors != [] && (@error_class || "ers-field-error")
           ]}
+          aria-invalid={@errors != [] && "true"}
+          aria-describedby={@errors != [] && "#{@id}-error"}
           multiple={@multiple}
           {@rest}
         >
@@ -265,7 +269,7 @@ defmodule EmergencyResponseWeb.CoreComponents do
           {Phoenix.HTML.Form.options_for_select(@options, @value)}
         </select>
       </label>
-      <.error :for={msg <- @errors}>{msg}</.error>
+      <.errors id={@id} errors={@errors} />
     </div>
     """
   end
@@ -282,10 +286,12 @@ defmodule EmergencyResponseWeb.CoreComponents do
             @class || "ers-textarea w-full",
             @errors != [] && (@error_class || "ers-field-error")
           ]}
+          aria-invalid={@errors != [] && "true"}
+          aria-describedby={@errors != [] && "#{@id}-error"}
           {@rest}
         >{Phoenix.HTML.Form.normalize_value("textarea", @value)}</textarea>
       </label>
-      <.error :for={msg <- @errors}>{msg}</.error>
+      <.errors id={@id} errors={@errors} />
     </div>
     """
   end
@@ -305,21 +311,25 @@ defmodule EmergencyResponseWeb.CoreComponents do
             @class || "ers-input w-full",
             @errors != [] && (@error_class || "ers-field-error")
           ]}
+          aria-invalid={@errors != [] && "true"}
+          aria-describedby={@errors != [] && "#{@id}-error"}
           {@rest}
         />
       </label>
-      <.error :for={msg <- @errors}>{msg}</.error>
+      <.errors id={@id} errors={@errors} />
     </div>
     """
   end
 
-  # Helper used by inputs to generate form errors
-  defp error(assigns) do
+  # The errors of a field, which names them with aria-describedby.
+  defp errors(assigns) do
     ~H"""
-    <p class="mt-1.5 flex gap-2 items-center text-sm text-red-600">
-      <.icon name="hero-exclamation-circle" class="size-5" />
-      {render_slot(@inner_block)}
-    </p>
+    <div :if={@errors != []} id={"#{@id}-error"}>
+      <p :for={msg <- @errors} class="mt-1.5 flex gap-2 items-center text-sm text-danger">
+        <.icon name="hero-exclamation-circle" class="size-5" />
+        {msg}
+      </p>
+    </div>
     """
   end
 

@@ -45,7 +45,7 @@
         minlength="10"
         autocomplete="new-password"
       />
-      <p :if={@error} id="password-error" class="text-sm font-medium text-red-600">{@error}</p>
+      <p :if={@error} id="password-error" class="text-sm font-medium text-danger">{@error}</p>
       <p class="text-xs opacity-70">
         {gettext("Your other devices are logged out and need the new password.")}
       </p>

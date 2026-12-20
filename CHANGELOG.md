@@ -31,6 +31,13 @@ the release notes; the database is brought up to date when the board starts.
   fails. The tiles are in the folder `tiles` next to the database. OpenStreetMap's own
   tiles cannot be downloaded, as its usage policy forbids that; swisstopo's maps and tile
   servers of one's own can. See "Map without internet" in the README.
+- The board is easier to use with the keyboard, a screen reader and poor eyesight or
+  colour vision. With Tab, Enter and Escape alone, dialogs keep the focus and give it back
+  when they close, pins and groups on the map open, and a place is set on the map. Buttons
+  and fields have names for screen readers, and what is selected or wrong is announced.
+  The big screen marks urgent incidents with "!" and unknown ones with "?", next to the
+  colour. The green and blue of the status badges are darker, groups on the map are white
+  with a coloured ring, and small text and the borders of fields stand out more.
 - The CSV exports of journal and incidents put an apostrophe in front of text that starts
   with `=`, `+`, `-` or `@`, so that Excel shows it as text instead of running it as a
   formula. Such text can come from a crew's phone.

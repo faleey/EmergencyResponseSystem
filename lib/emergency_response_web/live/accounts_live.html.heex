@@ -84,7 +84,7 @@
         <li
           :for={{dom_id, account} <- @streams.accounts}
           id={dom_id}
-          class={["flex flex-wrap items-center gap-2 py-3", !account.active && "opacity-50"]}
+          class={["flex flex-wrap items-center gap-2 py-3", !account.active && "opacity-90"]}
         >
           <div class="min-w-[14rem] flex-1">
             <%= if @editing_id == account.id do %>
@@ -100,6 +100,7 @@
                   value={account.name}
                   maxlength="80"
                   required
+                  aria-label={gettext("Name")}
                   class="min-w-0 flex-1 rounded-lg border border-base-300 bg-base-200 px-3 py-1.5"
                 />
                 <button type="submit" class="ers-btn-outline">{gettext("Save")}</button>
@@ -110,7 +111,7 @@
             <% else %>
               <p class="font-semibold">
                 {account.name}
-                <span :if={account.id == @account.id} class="text-sm font-normal opacity-60">
+                <span :if={account.id == @account.id} class="text-sm font-normal opacity-70">
                   ({gettext("you")})
                 </span>
               </p>
@@ -186,7 +187,7 @@
                   name: account.name
                 )
               }
-              class="ers-btn-ghost text-red-600"
+              class="ers-btn-ghost text-danger"
             >
               {gettext("Delete")}
             </button>
@@ -230,7 +231,7 @@
       </div>
 
       <ul id="devices" phx-update="stream" class="divide-y divide-base-200">
-        <li id="devices-empty" class="hidden only:block py-3 text-sm opacity-60">
+        <li id="devices-empty" class="hidden only:block py-3 text-sm opacity-70">
           {gettext("No device links.")}
         </li>
         <li
@@ -256,7 +257,7 @@
             phx-click="delete_device"
             phx-value-id={link.id}
             data-confirm={gettext("Withdraw the link of %{name}?", name: link.name)}
-            class="ers-btn-ghost text-red-600"
+            class="ers-btn-ghost text-danger"
           >
             {gettext("Withdraw")}
           </button>
@@ -290,7 +291,7 @@
       </div>
 
       <ul id="standby-keys" phx-update="stream" class="divide-y divide-base-200">
-        <li id="standby-keys-empty" class="hidden only:block py-3 text-sm opacity-60">
+        <li id="standby-keys-empty" class="hidden only:block py-3 text-sm opacity-70">
           {gettext("No standby keys.")}
         </li>
         <li
@@ -316,7 +317,7 @@
             phx-click="delete_device"
             phx-value-id={link.id}
             data-confirm={gettext("Withdraw the key of %{name}?", name: link.name)}
-            class="ers-btn-ghost text-red-600"
+            class="ers-btn-ghost text-danger"
           >
             {gettext("Withdraw")}
           </button>

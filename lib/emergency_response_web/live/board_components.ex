@@ -21,6 +21,7 @@ defmodule EmergencyResponseWeb.BoardComponents do
       class="fixed inset-0 z-[1000] flex items-end justify-center sm:items-center sm:p-4"
       phx-window-keydown={JS.patch(@on_close)}
       phx-key="escape"
+      phx-hook="Dialog"
       role="dialog"
       aria-modal="true"
       aria-labelledby={"#{@id}-title"}
@@ -31,15 +32,19 @@ defmodule EmergencyResponseWeb.BoardComponents do
         aria-hidden="true"
       >
       </div>
-      <div class={[
-        "ers-pop-in relative flex max-h-[94dvh] w-full flex-col overflow-hidden rounded-t-2xl bg-base-100 shadow-2xl sm:rounded-2xl",
-        if(@wide, do: "sm:max-w-4xl", else: "sm:max-w-xl")
-      ]}>
+      <div
+        data-dialog-panel
+        tabindex="-1"
+        class={[
+          "ers-pop-in relative flex max-h-[94dvh] w-full flex-col overflow-hidden rounded-t-2xl bg-base-100 shadow-2xl sm:rounded-2xl",
+          if(@wide, do: "sm:max-w-4xl", else: "sm:max-w-xl")
+        ]}
+      >
         <div class="flex items-center justify-between gap-4 border-b border-base-300 px-5 py-3.5">
           <h2 id={"#{@id}-title"} class="text-base font-bold">{@title}</h2>
           <.link
             patch={@on_close}
-            class="ers-tap -mr-2 grid place-items-center rounded-lg opacity-60 transition hover:bg-base-200 hover:opacity-100"
+            class="ers-tap -mr-2 grid place-items-center rounded-lg opacity-70 transition hover:bg-base-200 hover:opacity-100"
             aria-label={gettext("Close")}
           >
             <.icon name="hero-x-mark" class="size-5" />
@@ -108,7 +113,7 @@ defmodule EmergencyResponseWeb.BoardComponents do
       @class
     ]}>
       <span class="text-base font-bold tabular-nums leading-none">{@value}</span>
-      <span class={if(@highlight, do: "opacity-90", else: "opacity-70")}>{@label}</span>
+      <span class={!@highlight && "opacity-70"}>{@label}</span>
     </div>
     """
   end
@@ -129,6 +134,7 @@ defmodule EmergencyResponseWeb.BoardComponents do
     ~H"""
     <article
       id={@id}
+      aria-label={@team.name}
       class={[
         "rounded-xl border bg-base-100 shadow-sm transition",
         if(@open, do: "border-base-content/40", else: "border-base-300 hover:border-base-content/30")
@@ -142,14 +148,15 @@ defmodule EmergencyResponseWeb.BoardComponents do
         aria-expanded={to_string(@open)}
         class="ers-tap flex w-full items-center gap-2 px-2.5 text-left"
       >
-        <.icon name={Labels.team_kind_icon(@team.kind)} class="size-4 shrink-0 opacity-60" />
+        <.icon name={Labels.team_kind_icon(@team.kind)} class="size-4 shrink-0 opacity-70" />
         <span class="min-w-0 flex-1 truncate font-bold" title={@team.name}>{@team.name}</span>
         <span
           :if={Team.strength(@team) > 0}
           class="inline-flex shrink-0 items-center gap-0.5 text-xs opacity-70"
           title={gettext("Crew")}
         >
-          <.icon name="hero-user-group-micro" class="size-3.5" />{Team.strength(@team)}
+          <.icon name="hero-user-group-micro" class="size-3.5" />
+          <span class="sr-only">{gettext("Crew")}</span>{Team.strength(@team)}
         </span>
         <span class={[
           "shrink-0 rounded-md px-2 py-0.5 text-xs font-semibold",
@@ -159,7 +166,7 @@ defmodule EmergencyResponseWeb.BoardComponents do
         </span>
         <.icon
           name="hero-chevron-down-micro"
-          class={["size-4 shrink-0 opacity-50 transition", @open && "rotate-180"]}
+          class={["size-4 shrink-0 opacity-70 transition", @open && "rotate-180"]}
         />
       </button>
 
@@ -218,10 +225,10 @@ defmodule EmergencyResponseWeb.BoardComponents do
             :for={status <- Team.statuses()}
             type="button"
             id={"team-#{@team.id}-status-#{status}"}
-            phx-click="team_status"
+            phx-click={status != @team.status && "team_status"}
             phx-value-id={@team.id}
             phx-value-status={status}
-            disabled={status == @team.status}
+            aria-pressed={to_string(status == @team.status)}
             class={[
               "ers-tap rounded-lg px-1 text-xs leading-tight font-medium transition active:scale-95",
               if(status == @team.status,
@@ -239,9 +246,9 @@ defmodule EmergencyResponseWeb.BoardComponents do
             id={"crew-#{@team.id}"}
             class="ers-tap flex min-w-0 flex-1 items-center gap-1.5 rounded-lg border border-dashed border-base-300 px-2 py-1.5 text-xs transition hover:border-base-content/40"
           >
-            <.icon name="hero-users-micro" class="size-3.5 shrink-0 opacity-60" />
+            <.icon name="hero-users-micro" class="size-3.5 shrink-0 opacity-70" />
             <%= if @team.crew == [] do %>
-              <span class="opacity-60">{gettext("Assign crew")}</span>
+              <span class="opacity-70">{gettext("Assign crew")}</span>
             <% else %>
               <span class="min-w-0">{Enum.map_join(@team.crew, ", ", &Member.display_name/1)}</span>
             <% end %>
@@ -262,6 +269,7 @@ defmodule EmergencyResponseWeb.BoardComponents do
           class="flex flex-wrap items-center gap-x-3 text-sm"
         >
           <span :if={show_callsign?(@team)} title={gettext("Call sign")} class="font-mono opacity-70">
+            <span class="sr-only">{gettext("Call sign")}</span>
             {@team.callsign}
           </span>
           <span
@@ -270,7 +278,8 @@ defmodule EmergencyResponseWeb.BoardComponents do
             class="inline-flex items-center gap-1 font-semibold"
             title={gettext("Leader")}
           >
-            <.icon name="hero-user-micro" class="size-3.5" />{Member.display_name(@team.leader)}
+            <.icon name="hero-user-micro" class="size-3.5" />
+            <span class="sr-only">{gettext("Leader")}</span>{Member.display_name(@team.leader)}
           </span>
           <a
             :if={@team.phone != ""}
@@ -417,10 +426,11 @@ defmodule EmergencyResponseWeb.BoardComponents do
     ~H"""
     <article
       id={@id}
+      aria-label={"##{@incident.number} #{Labels.incident_label(@incident)}"}
       class={[
         "rounded-lg border border-l-[6px] border-base-300 bg-base-100 shadow-sm transition hover:border-base-content/30",
         if(@incident.status == "done",
-          do: "border-l-zinc-400 opacity-70",
+          do: "border-l-zinc-400 opacity-90",
           else: Labels.priority_border(@incident.priority)
         )
       ]}
@@ -434,7 +444,7 @@ defmodule EmergencyResponseWeb.BoardComponents do
         class="ers-tap flex w-full items-center gap-2 px-2.5 py-1 text-left text-sm"
       >
         <span class="shrink-0 font-mono font-bold">#{@incident.number}</span>
-        <span class="sr-only">{Labels.priority(@incident.priority)}</span>
+        <.priority_mark :if={@incident.status != "done"} priority={@incident.priority} />
         <span class="min-w-0 flex-1">
           <span class="block truncate font-semibold">
             {Labels.type_icon(@incident.type)} {Labels.incident_label(@incident)}
@@ -467,10 +477,11 @@ defmodule EmergencyResponseWeb.BoardComponents do
     ~H"""
     <article
       id={@id}
+      aria-label={"##{@incident.number} #{Labels.incident_label(@incident)}"}
       class={[
         "rounded-xl border border-l-[6px] border-base-300 bg-base-100 p-3 shadow-sm transition hover:shadow-md",
         if(@done?,
-          do: "border-l-zinc-400 opacity-70",
+          do: "border-l-zinc-400 opacity-90",
           else: Labels.priority_border(@incident.priority)
         )
       ]}
@@ -496,7 +507,7 @@ defmodule EmergencyResponseWeb.BoardComponents do
           {Labels.incident_status(@incident.status)}
         </span>
         <span
-          class="ml-auto tabular-nums opacity-60"
+          class="ml-auto tabular-nums opacity-70"
           title={Labels.date_time(@incident.inserted_at, @tz)}
         >
           {Labels.clock(@incident.inserted_at, @tz)}
@@ -537,6 +548,7 @@ defmodule EmergencyResponseWeb.BoardComponents do
             :if={@show_map && @incident.lat}
             type="button"
             id={"locate-#{@incident.id}"}
+            aria-label={gettext("Map: show #%{number}", number: @incident.number)}
             phx-click="locate"
             phx-value-id={@incident.id}
             class="ers-tap -my-2.5 shrink-0 rounded px-2 text-sm font-medium text-sky-700 hover:underline dark:text-sky-400"
@@ -548,9 +560,9 @@ defmodule EmergencyResponseWeb.BoardComponents do
           :for={team <- @incident.teams}
           class="inline-flex items-center gap-1.5 rounded-full bg-base-200 py-0.5 pr-2.5 pl-2 text-xs font-medium"
         >
-          <.icon name={Labels.team_kind_icon(team.kind)} class="size-3.5 opacity-60" />
+          <.icon name={Labels.team_kind_icon(team.kind)} class="size-3.5 opacity-70" />
           {team.name}
-          <span class="opacity-60">{Labels.team_status(team.status)}</span>
+          <span class="opacity-70">{Labels.team_status(team.status)}</span>
         </span>
       </div>
       <p :if={@incident.contact != ""} class="mt-0.5 flex items-center gap-1 text-xs opacity-70">
@@ -571,6 +583,8 @@ defmodule EmergencyResponseWeb.BoardComponents do
           <select
             name="team_id"
             id={"assign-select-#{@incident.id}"}
+            aria-label={gettext("Assign team to #%{number}", number: @incident.number)}
+            data-instant
             class="ers-tap max-w-[16rem] min-w-0 flex-[1_1_8rem] cursor-pointer max-sm:max-w-none max-sm:basis-full rounded-lg border border-base-300 bg-base-100 px-2 text-sm font-medium transition hover:border-base-content/40"
           >
             <option value="">+ {gettext("Assign team")}</option>
@@ -609,6 +623,25 @@ defmodule EmergencyResponseWeb.BoardComponents do
     """
   end
 
+  attr :priority, :integer, required: true
+
+  @doc """
+  The priority where only the colour of the edge shows it: as text for a screen reader,
+  and a sign for what is urgent or not known, for those who cannot tell the colours apart.
+  """
+  def priority_mark(assigns) do
+    ~H"""
+    <span
+      :if={@priority in [0, 1]}
+      aria-hidden="true"
+      title={Labels.priority(@priority)}
+      class={["priority-mark shrink-0 rounded px-1.5 font-bold", Labels.priority_classes(@priority)]}
+      phx-no-format
+    >{if @priority == 1, do: "!", else: "?"}</span>
+    <span class="sr-only">{gettext("Priority")}: {Labels.priority(@priority)}</span>
+    """
+  end
+
   ## Journal
 
   attr :id, :string, required: true
@@ -622,7 +655,7 @@ defmodule EmergencyResponseWeb.BoardComponents do
     ~H"""
     <li id={@id} class="flex gap-3 px-4 py-2 text-sm">
       <time
-        class="shrink-0 pt-px text-right font-mono text-xs tabular-nums opacity-60"
+        class="shrink-0 pt-px text-right font-mono text-xs tabular-nums opacity-70"
         datetime={DateTime.to_iso8601(@entry.inserted_at)}
         title={Labels.date_time(@entry.inserted_at, @tz)}
       >
@@ -637,17 +670,23 @@ defmodule EmergencyResponseWeb.BoardComponents do
         <% else %>
           <p class="break-words opacity-80">{Labels.journal_text(@entry)}</p>
         <% end %>
-        <p :if={@entry.author != ""} class="text-[11px] opacity-50">{@entry.author}</p>
+        <p :if={@entry.author != ""} class="text-[11px] opacity-70">{@entry.author}</p>
       </div>
       <.link
         :if={@entry.incident_id && @entry.event not in ["incident_deleted"]}
         patch={~p"/incidents/#{@entry.incident_id}"}
-        class="ers-tap -my-1.5 -mr-2.5 grid shrink-0 place-items-center self-start rounded-lg opacity-40 transition hover:opacity-100"
-        aria-label={gettext("Open incident")}
+        class="ers-tap -my-1.5 -mr-2.5 grid shrink-0 place-items-center self-start rounded-lg opacity-70 transition hover:opacity-100"
+        aria-label={journal_link_label(@entry)}
       >
         <.icon name="hero-arrow-top-right-on-square-micro" class="size-4" />
       </.link>
     </li>
     """
   end
+
+  # There are many of these links in the journal, so each one says where it leads.
+  defp journal_link_label(%{params: %{"number" => number}}),
+    do: "#{gettext("Open incident")} ##{number}"
+
+  defp journal_link_label(_entry), do: gettext("Open incident")
 end

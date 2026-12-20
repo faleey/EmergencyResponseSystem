@@ -128,6 +128,9 @@ For the people at the command post and in the crews, to print:
   ones are grouped in the colour of the most urgent; tap a group to take it apart. The map
   follows new incidents until somebody moves it, the button below the zoom resumes that.
 - **German / English** UI and light/dark theme (settings → "This device").
+- **Accessibility**: the board works with the keyboard alone, including dialogs and map,
+  has names and announcements for screen readers, and shows status and priority in the
+  lists with text or a sign as well as a colour (the pins on the map only by colour).
 - Optional **access PIN** for all devices.
 - Mobile layout with bottom tabs.
 
@@ -475,7 +478,7 @@ custom base map or as overlay.
   events; the longer ones keep their markup in `board_live/*_dialog/*.html.heex`
 - `lib/emergency_response_web/live/board_components.ex` – cards, modal, journal items
 - `lib/emergency_response_web/labels.ex` – translated labels, colours, journal texts
-- `assets/js/hooks.js` – Leaflet map, location picker, clock, turning on notifications
+- `assets/js/hooks.js` – Leaflet map, location picker, dialogs, clock, turning on notifications
 - `assets/test/` – tests of the hooks (`mix test.js`, needs Node)
 - `priv/gettext/de/` – German translations (`mix gettext.extract --merge` after changes)
 

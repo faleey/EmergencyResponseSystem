@@ -112,6 +112,8 @@ export const marker = (at, options = {}) => {
     popup: null,
     popupsBound: 0,
     popupOpen: false,
+    element: new FakeElement("div"),
+    getElement: () => m.element,
     getLatLng: () => m.at,
     setLatLng(p) {
       m.at = latLng(p)
@@ -127,7 +129,8 @@ export const marker = (at, options = {}) => {
     },
     getPopup: () => m.popup,
     bindPopup(html, popupOptions) {
-      m.popup = {html, options: popupOptions}
+      m.popup = {html, options: popupOptions, button: new FakeElement("button")}
+      m.popup.getElement = () => ({querySelector: () => m.popup.button})
       m.popupsBound++
       return m
     },
@@ -230,8 +233,14 @@ export class FakeElement {
   }
 
   // An event of `type` that started at `target`, an element inside this one.
-  emit(type, target = this) {
-    for (const fn of this.handlers[type] || []) fn({type, target})
+  emit(type, target = this, fields = {}) {
+    const event = {type, target, prevented: false, preventDefault: () => (event.prevented = true), ...fields}
+    for (const fn of this.handlers[type] || []) fn(event)
+    return event
+  }
+
+  focus() {
+    globalThis.document.activeElement = this
   }
 
   // Only `[data-some-name]`, which is all the hooks look for.

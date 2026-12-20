@@ -57,6 +57,21 @@ describe("LocationPicker", () => {
     assert.equal(inputs()[0].value, 47.2)
   })
 
+  test("Enter on the map sets the place in its middle", () => {
+    const hook = picker()
+    lastMap().setView([47.4, 8.4], 16)
+
+    const event = hook.el.emit("keydown", hook.el, {key: "Enter"})
+    assert.deepEqual(hook.marker.at, {lat: 47.4, lng: 8.4})
+    assert.deepEqual(inputs().map((i) => i.value), [47.4, 8.4])
+    assert.equal(event.prevented, true)
+
+    // Enter on one of the buttons in the map is that button's.
+    lastMap().setView([47.5, 8.5], 16)
+    assert.equal(hook.el.emit("keydown", new FakeElement("a"), {key: "Enter"}).prevented, false)
+    assert.equal(inputs()[0].value, 47.4)
+  })
+
   test("dragging the pin writes the new place", () => {
     const hook = picker({lat: "47.2", lon: "8.2"})
 

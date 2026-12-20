@@ -24,7 +24,7 @@ import {Socket} from "phoenix"
 import {LiveSocket} from "phoenix_live_view"
 import {hooks as colocatedHooks} from "phoenix-colocated/emergency_response"
 import topbar from "../vendor/topbar"
-import {OpsMap, LocationPicker, JobMap, ScreenMap, BigScreen, AutoPage, Clock, Push, endPush} from "./hooks"
+import {OpsMap, LocationPicker, JobMap, ScreenMap, BigScreen, AutoPage, Clock, Push, endPush, Dialog, openListFirst} from "./hooks"
 
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content")
 const liveSocket = new LiveSocket("/live", Socket, {
@@ -37,7 +37,7 @@ const liveSocket = new LiveSocket("/live", Socket, {
     compact: localStorage.getItem("ers:compact") === "1",
     tz_offset: -new Date().getTimezoneOffset(),
   }),
-  hooks: {...colocatedHooks, OpsMap, LocationPicker, JobMap, ScreenMap, BigScreen, AutoPage, Clock, Push},
+  hooks: {...colocatedHooks, OpsMap, LocationPicker, JobMap, ScreenMap, BigScreen, AutoPage, Clock, Push, Dialog},
 })
 
 // Remember the name of the person using this device (set via the name dialog).
@@ -85,6 +85,8 @@ window.addEventListener("ers:print", () => window.print())
 document.addEventListener("click", (e) => {
   if (e.target.closest?.("[data-print]")) window.print()
 })
+
+document.addEventListener("keydown", openListFirst)
 
 // Enter in an input with data-enter-click clicks the given button instead of
 // submitting the surrounding form (used for the address search).
