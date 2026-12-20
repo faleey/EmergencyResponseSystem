@@ -135,9 +135,9 @@ defmodule EmergencyResponse.OffsiteTest do
       refute File.exists?(database)
     end
 
-    test "storage that refuses the requests is an error, not a crash" do
+    test "storage that refuses the requests is an error, not a crash", ctx do
       Req.Test.stub(Offsite, &Plug.Conn.send_resp(&1, 403, "<Code>AccessDenied</Code>"))
-      assert {:error, reason} = Offsite.upload_backup(backup_file(System.tmp_dir!(), "x"))
+      assert {:error, reason} = Offsite.upload_backup(backup_file(ctx.tmp_dir, "x"))
       assert reason =~ "HTTP 403 AccessDenied"
     end
   end
