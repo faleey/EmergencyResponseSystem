@@ -488,6 +488,8 @@ defmodule EmergencyResponse.Operations do
 
   # Applies status/assignment changes to a team, including all the rules
   # in the moduledoc, and journals what happened. Must run inside a transaction.
+  # The rules depend on each other and are kept in one place on purpose.
+  # credo:disable-for-next-line Credo.Check.Refactor.CyclomaticComplexity
   defp do_team_state(%Team{} = before, desired, actor) do
     desired = normalize_team_state(before, desired)
 

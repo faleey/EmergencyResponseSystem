@@ -80,8 +80,8 @@ defmodule EmergencyResponseWeb do
       import EmergencyResponseWeb.CoreComponents
 
       # Common modules used in templates
-      alias Phoenix.LiveView.JS
       alias EmergencyResponseWeb.Layouts
+      alias Phoenix.LiveView.JS
 
       # Routes generation with the ~p sigil
       unquote(verified_routes())
