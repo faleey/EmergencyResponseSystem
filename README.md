@@ -433,9 +433,10 @@ custom base map or as overlay.
 - `lib/emergency_response_web/live/board_components.ex` – cards, modal, journal items
 - `lib/emergency_response_web/labels.ex` – translated labels, colours, journal texts
 - `assets/js/hooks.js` – Leaflet map, location picker, clock
+- `assets/test/` – tests of the hooks (`mix test.js`, needs Node)
 - `priv/gettext/de/` – German translations (`mix gettext.extract --merge` after changes)
 
-Run `mix precommit` before committing.
+Run `mix precommit` before committing, and `mix test.js` after a change in `assets/js`.
 
 ## Contributing
 
