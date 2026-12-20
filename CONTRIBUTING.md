@@ -33,9 +33,16 @@ request:
 
 ```sh
 mix precommit        # compile without warnings, format, translations, Credo, Dialyzer, tests
+mix test.js          # after a change in assets/js: the tests of the hooks
 ```
 
-The first run takes a minute or two longer: Dialyzer collects what it needs to know about
+`mix test.js` needs Node 22.15 or newer and nothing else: the tests in `assets/test/` use
+Node's own test runner, and `fake_leaflet.mjs` there stands in for Leaflet and the browser.
+A hook that asks Leaflet for something new needs it added to that file. The tests check
+what a hook decides (which pins, when the map follows, what is sent to the server), not
+how the map looks: try that in a browser.
+
+The first `mix precommit` takes a minute or two longer: Dialyzer collects what it needs to know about
 Erlang, Elixir and the dependencies (kept in `_build/plts`).
 
 CI runs the same checks, the dependency audits (`mix deps.audit`, `mix hex.audit`) and

@@ -102,6 +102,8 @@ defmodule EmergencyResponse.MixProject do
         "esbuild emergency_response --minify",
         "phx.digest"
       ],
+      # The hooks in assets/js, with Node's own test runner (Node 22.15 or newer, no packages).
+      "test.js": ["cmd node --import ./assets/test/setup.mjs --test assets/test/*.test.mjs"],
       precommit: [
         "compile --warnings-as-errors",
         "deps.unlock --unused",

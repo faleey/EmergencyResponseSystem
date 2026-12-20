@@ -6,6 +6,7 @@ defmodule EmergencyResponseWeb.ExportController do
   use EmergencyResponseWeb, :controller
 
   alias EmergencyResponse.{Backup, Operations}
+  alias EmergencyResponse.Operations.Report
   alias EmergencyResponseWeb.Labels
 
   def journal(conn, params) do
@@ -32,8 +33,10 @@ defmodule EmergencyResponseWeb.ExportController do
   def incidents(conn, params) do
     offset = tz_offset(params)
 
+    # With the units that worked on each incident, also after it was closed, as the
+    # report has them.
     rows =
-      for i <- Operations.list_incidents(:all) |> Enum.sort_by(& &1.number) do
+      for %{incident: i} = row <- Report.build().incidents do
         [
           i.number,
           Labels.incident_type(i.type),
@@ -47,7 +50,8 @@ defmodule EmergencyResponseWeb.ExportController do
           i.description,
           Labels.date_time(i.inserted_at, offset),
           i.closed_at && Labels.date_time(i.closed_at, offset),
-          Enum.map_join(i.teams, ", ", & &1.name)
+          row.deployments |> Enum.map(& &1.unit) |> Enum.uniq() |> Enum.join(", "),
+          row.minutes
         ]
       end
 
@@ -64,7 +68,8 @@ defmodule EmergencyResponseWeb.ExportController do
       gettext("Description"),
       gettext("Reported"),
       gettext("Closed"),
-      gettext("Teams")
+      gettext("Teams"),
+      gettext("Duration (min)")
     ]
 
     send_csv(conn, "incidents", headers, rows)

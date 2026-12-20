@@ -41,6 +41,16 @@ jobs:
       - run: mix deps.audit
       - run: mix hex.audit
 
+  javascript:
+    # The LiveView hooks (assets/js/hooks.js). Node's own test runner, no packages to install.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: node --import ./assets/test/setup.mjs --test assets/test/*.test.mjs
+
   docker:
     # The server on the internet is built from the Dockerfile: check that it still builds.
     runs-on: ubuntu-24.04
