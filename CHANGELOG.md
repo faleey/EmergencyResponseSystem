@@ -19,6 +19,9 @@ the release notes; the database is brought up to date when the board starts.
   what was noted or reported back about it. It is made from the journal, so print it
   before "Reset board". "Incidents (CSV)" now also names the units of closed incidents
   (it had them only for open ones) and has the duration in minutes.
+- The journal on the board has a button "Older entries" below its newest 200 entries,
+  which loads 200 more each time, down to the first one. Before, older entries were
+  only in the CSV export. Entries of another day than today show their date as well.
 - On a new board whose settings nobody has saved yet, changes made at the same moment
   could leave open pages without the newest state until the next change ("Database busy"
   in the log). Showing a board no longer writes to its database.

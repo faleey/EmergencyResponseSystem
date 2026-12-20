@@ -614,14 +614,21 @@ defmodule EmergencyResponseWeb.BoardComponents do
   attr :id, :string, required: true
   attr :entry, :map, required: true
   attr :tz, :integer, required: true
+  attr :today, Date, default: nil, doc: "entries of another day show their date as well"
 
   def journal_item(assigns) do
+    assigns = assign(assigns, :day, Labels.local_date(assigns.entry.inserted_at, assigns.tz))
+
     ~H"""
     <li id={@id} class="flex gap-3 px-4 py-2 text-sm">
       <time
-        class="shrink-0 pt-px font-mono text-xs tabular-nums opacity-60"
+        class="shrink-0 pt-px text-right font-mono text-xs tabular-nums opacity-60"
         datetime={DateTime.to_iso8601(@entry.inserted_at)}
+        title={Labels.date_time(@entry.inserted_at, @tz)}
       >
+        <span :if={@today && @day != @today} class="journal-day block">
+          {Calendar.strftime(@day, "%d.%m.")}
+        </span>
         {Labels.clock(@entry.inserted_at, @tz)}
       </time>
       <div class="min-w-0 flex-1">
