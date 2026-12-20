@@ -8,9 +8,12 @@ defmodule EmergencyResponseWeb.BoardLive.SettingsDialog do
   import Phoenix.LiveView
   import EmergencyResponseWeb.BoardComponents
 
-  alias EmergencyResponse.{Operations, Standby}
+  alias EmergencyResponse.{OfflineMap, Operations, Standby}
   alias EmergencyResponse.Operations.Settings
-  alias EmergencyResponseWeb.Labels
+  alias EmergencyResponseWeb.{Labels, MapConfig}
+
+  @offline_radii [2, 5, 10, 20]
+  @offline_zooms 14..18
 
   ## Opening
 
@@ -21,9 +24,42 @@ defmodule EmergencyResponseWeb.BoardLive.SettingsDialog do
       page_title: gettext("Settings"),
       editing: settings,
       form: to_form(Operations.change_settings(settings)),
-      standby: standby()
+      standby: standby(),
+      offline_map: offline_map(),
+      offline_plan: offline_plan(settings, 5, 17)
     )
   end
+
+  @doc "The state of the map kept for the time without internet; nil where there is none."
+  def offline_map, do: if(OfflineMap.enabled?(), do: OfflineMap.status())
+
+  # What a download of the saved map settings would fetch.
+  defp offline_plan(%Settings{} = settings, radius, zoom) do
+    urls = settings |> MapConfig.tile_urls() |> Enum.reject(&is_nil/1)
+    tiles = OfflineMap.plan(settings.map_lat, settings.map_lon, radius, zoom).count * length(urls)
+
+    %{
+      radius: radius,
+      zoom: zoom,
+      tiles: tiles,
+      # Roughly, for a mix of map and aerial photo tiles.
+      megabytes: ceil(tiles * 25 / 1024),
+      allowed?: Enum.all?(urls, &OfflineMap.allowed?/1),
+      too_many?: tiles > OfflineMap.max_tiles()
+    }
+  end
+
+  defp offline_choice(%{"radius" => radius, "zoom" => zoom}) do
+    with {radius, ""} when radius in @offline_radii <- Integer.parse(radius),
+         {zoom, ""} <- Integer.parse(zoom),
+         true <- zoom in @offline_zooms do
+      {radius, zoom}
+    else
+      _ -> {5, 17}
+    end
+  end
+
+  defp offline_choice(_), do: {5, 17}
 
   defp standby_error(:other_version) do
     gettext(
@@ -103,6 +139,50 @@ defmodule EmergencyResponseWeb.BoardLive.SettingsDialog do
     end
   end
 
+  def handle_event("offline_map_plan", %{"offline" => params}, socket) do
+    {radius, zoom} = offline_choice(params)
+
+    {:noreply,
+     assign(socket, offline_plan: offline_plan(Operations.get_settings(), radius, zoom))}
+  end
+
+  def handle_event("offline_map_download", %{"offline" => params}, socket) do
+    {radius, zoom} = offline_choice(params)
+    settings = Operations.get_settings()
+    urls = MapConfig.tile_urls(settings)
+
+    socket =
+      case OfflineMap.download(urls, settings.map_lat, settings.map_lon, radius, zoom) do
+        :ok ->
+          put_flash(
+            socket,
+            :info,
+            gettext("The map is being downloaded. The board can be used meanwhile.")
+          )
+
+        {:error, :running} ->
+          put_flash(socket, :error, gettext("A download is already running."))
+
+        {:error, :too_many} ->
+          put_flash(socket, :error, gettext("Too large: choose a smaller area or less detail."))
+
+        {:error, _} ->
+          put_flash(socket, :error, gettext("This map may not be downloaded."))
+      end
+
+    {:noreply, assign(socket, offline_map: offline_map())}
+  end
+
+  def handle_event("offline_map_cancel", _params, socket) do
+    :ok = OfflineMap.cancel()
+    {:noreply, assign(socket, offline_map: offline_map())}
+  end
+
+  def handle_event("offline_map_delete", _params, socket) do
+    :ok = OfflineMap.delete()
+    {:noreply, assign(socket, offline_map: offline_map())}
+  end
+
   def handle_event("fetch_standby", _params, socket) do
     socket =
       case Standby.fetch_now() do
@@ -175,6 +255,18 @@ defmodule EmergencyResponseWeb.BoardLive.SettingsDialog do
     ]
   end
 
+  defp offline_radii, do: @offline_radii
+  defp offline_zooms, do: Enum.to_list(@offline_zooms)
+
+  defp megabytes(bytes), do: ceil(bytes / 1_048_576)
+
+  defp offline_error(:unreachable),
+    do:
+      gettext("The download stopped: the map service cannot be reached. Start it again to go on.")
+
+  defp offline_error(_),
+    do: gettext("The download stopped unexpectedly. Start it again to go on.")
+
   ## Template
 
   # The markup is in settings_dialog/*.html.heex.
@@ -189,6 +281,8 @@ defmodule EmergencyResponseWeb.BoardLive.SettingsDialog do
   attr :backup_dir, :string, required: true
   attr :offsite, :boolean, default: false
   attr :standby, :map, default: nil
+  attr :offline_map, :map, default: nil
+  attr :offline_plan, :map, default: nil
   attr :locale, :string, required: true
 
   def settings_modal(assigns)

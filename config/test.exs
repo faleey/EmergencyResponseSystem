@@ -20,6 +20,11 @@ config :emergency_response, EmergencyResponse.Offsite,
 config :emergency_response, EmergencyResponse.Standby,
   req_options: [plug: {Req.Test, EmergencyResponse.Standby}]
 
+# Map tiles for the time without internet come from a map service of the test.
+config :emergency_response, EmergencyResponse.OfflineMap,
+  dir: Path.expand("../tmp/test_tiles", __DIR__),
+  req_options: [plug: {Req.Test, EmergencyResponse.OfflineMap}, retry: false]
+
 # We don't run a server during test. If one is required,
 # you can enable the server option below.
 config :emergency_response, EmergencyResponseWeb.Endpoint,
