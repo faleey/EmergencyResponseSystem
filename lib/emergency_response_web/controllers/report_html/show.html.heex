@@ -1,0 +1,158 @@
+<Layouts.app flash={@flash}>
+  <div class="flex flex-wrap items-center gap-3 p-4 print:hidden">
+    <button
+      type="button"
+      id="print-button"
+      data-print
+      class="ers-tap inline-flex items-center gap-2 rounded-lg bg-red-600 px-5 font-semibold text-white shadow-sm transition hover:bg-red-700 active:scale-95"
+    >
+      <.icon name="hero-printer" class="size-5" /> {gettext("Print or save as PDF")}
+    </button>
+    <.link
+      href={~p"/"}
+      id="back-to-board"
+      class="inline-flex items-center gap-1 text-sm font-semibold hover:underline"
+    >
+      <.icon name="hero-arrow-left-micro" class="size-4" /> {gettext("To the board")}
+    </.link>
+    <p class="text-sm opacity-70">
+      {gettext(
+        "Make it before \"Reset board\": that deletes the incidents and the journal it is made of."
+      )}
+    </p>
+  </div>
+
+  <div id="report-sheet" class="print-sheet mx-auto max-w-[277mm] p-6 print:max-w-none print:p-0">
+    <header class="flex items-end justify-between gap-4 border-b-2 border-black pb-2">
+      <div>
+        <p class="text-xs">{@board_name || gettext("Report")}</p>
+        <h1 class="text-xl font-bold">
+          {gettext("Report")}: {if @report.settings.event_name != "",
+            do: @report.settings.event_name,
+            else: gettext("No event name")}
+        </h1>
+      </div>
+      <p id="report-period">{period(@report.from, @report.to, @tz_offset)}</p>
+      <p class="text-base font-bold">
+        {gettext("As of %{time}", time: Labels.date_time(@report.now, @tz_offset))}
+      </p>
+    </header>
+
+    <h2>{gettext("Summary")}</h2>
+    <table id="report-summary">
+      <thead>
+        <tr>
+          <th class="w-[14%]">{gettext("Incidents")}</th>
+          <th class="w-[14%]">{gettext("Done")}</th>
+          <th class="w-[14%]">{gettext("AdF checked in")}</th>
+          <th class="w-[14%]">{gettext("Units deployed")}</th>
+          <th class="w-[14%]">{gettext("Unit time on incidents")}</th>
+          <th>{gettext("By type")}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td id="report-incidents" class="text-base font-bold">{@report.totals.incidents}</td>
+          <td id="report-done" class="text-base font-bold">{@report.totals.done}</td>
+          <td id="report-people" class="text-base font-bold">{@report.totals.people}</td>
+          <td id="report-units" class="text-base font-bold">{@report.totals.units}</td>
+          <td id="report-unit-time" class="text-base font-bold">
+            {Labels.duration(@report.totals.unit_minutes)}
+          </td>
+          <td id="report-types">
+            {Enum.map_join(@report.totals.by_type, ", ", fn {type, count} ->
+              "#{count} × #{Labels.incident_type(type)}"
+            end)}
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>{gettext("Incidents")}</h2>
+    <table id="report-incidents-table">
+      <thead>
+        <tr>
+          <th class="w-[4%]">{gettext("No.")}</th>
+          <th class="w-[30%]">{gettext("Incident")}</th>
+          <th class="w-[17%]">{gettext("Address")} / {gettext("Contact")}</th>
+          <th class="w-[9%]">{gettext("Reported")}</th>
+          <th class="w-[7%]">{gettext("On site")}</th>
+          <th class="w-[9%]">{gettext("Closed")}</th>
+          <th class="w-[7%]">{gettext("Duration")}</th>
+          <th class="w-[17%]">{gettext("Units")}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr :if={@report.incidents == []}>
+          <td colspan="8" class="text-center">{gettext("No incidents.")}</td>
+        </tr>
+        <tr :for={row <- @report.incidents} id={"report-incident-#{row.incident.id}"}>
+          <td class="font-bold">{row.incident.number}</td>
+          <td>
+            <b>{Labels.incident_label(row.incident)}</b>
+            <span :if={row.incident.title != ""}>({Labels.incident_type(row.incident.type)})</span>
+            · {Labels.priority(row.incident.priority)}
+            <p :if={row.incident.description != ""} class="whitespace-pre-line" phx-no-format>{row.incident.description}</p>
+            <p :for={entry <- row.reports} class="report-entry">
+              {time(entry.inserted_at, row.incident.inserted_at, @tz_offset)}
+              <span :if={entry.event == "note" && entry.author != ""}>{entry.author}:</span>
+              {Labels.journal_text(entry, full: true)}
+            </p>
+          </td>
+          <td>
+            {row.incident.address}
+            <p :if={row.incident.contact != ""}>{row.incident.contact}</p>
+          </td>
+          <td>{Labels.date_time(row.incident.inserted_at, @tz_offset)}</td>
+          <td>{time(row.on_site_at, row.incident.inserted_at, @tz_offset)}</td>
+          <td>
+            <%= if row.incident.closed_at do %>
+              {time(row.incident.closed_at, row.incident.inserted_at, @tz_offset)}
+            <% else %>
+              <b>{Labels.incident_status(row.incident.status)}</b>
+            <% end %>
+          </td>
+          <td>{if row.minutes, do: Labels.duration(row.minutes)}</td>
+          <td>
+            <p :for={d <- row.deployments} class="report-unit">
+              <b>{d.unit}</b>
+              {time(d.from, row.incident.inserted_at, @tz_offset)}–{time(
+                d.to,
+                row.incident.inserted_at,
+                @tz_offset
+              )} ({Labels.duration(d.minutes)})
+            </p>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <%= if @report.deleted != [] do %>
+      <h2>{gettext("Deleted incidents")}</h2>
+      <table id="report-deleted">
+        <thead>
+          <tr>
+            <th class="w-[4%]">{gettext("No.")}</th>
+            <th>{gettext("Incident")}</th>
+            <th class="w-[14%]">{gettext("Deleted")}</th>
+            <th class="w-[20%]">{gettext("By")}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr :for={entry <- @report.deleted}>
+            <td class="font-bold">{entry.params["number"]}</td>
+            <td>{Labels.incident_label(entry.params)}</td>
+            <td>{Labels.date_time(entry.inserted_at, @tz_offset)}</td>
+            <td>{entry.author}</td>
+          </tr>
+        </tbody>
+      </table>
+    <% end %>
+
+    <p class="mt-4 text-[10px]">
+      {gettext(
+        "Times of the units are from their assignment to their release, as entered on the board. The full journal is in the CSV export."
+      )}
+    </p>
+  </div>
+</Layouts.app>

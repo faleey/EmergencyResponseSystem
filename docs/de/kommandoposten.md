@@ -140,8 +140,11 @@ Telefonnummern: nicht weitergeben, nach dem Ereignis löschen.
 
 ## Nach dem Ereignis
 
-1. Journal und Einsätze exportieren (Einstellungen → «Journal (CSV)», «Einsätze (CSV)»),
-   falls für den Rapport gebraucht.
+1. Einstellungen → **«Bericht»**: eine Seite zum Drucken oder als PDF sichern, mit dem
+   Zeitraum, den Zahlen (Einsätze nach Art, eingerückte AdF, Einsatzzeit der Einheiten)
+   und jedem Einsatz mit seinen Zeiten, den eingesetzten Einheiten und den Meldungen dazu.
+   Für eine eigene Auswertung zusätzlich «Journal (CSV)» und «Einsätze (CSV)» exportieren.
+   Beides **vor** dem Zurücksetzen: Der Bericht entsteht aus dem Journal.
 2. Einstellungen → **«Lage zurücksetzen»**: Einsätze, Journal und Nachrichten werden
    gelöscht, alle AdF abgemeldet. Vorher wird der ganze Stand als Archiv gespeichert.
    Magazine, Einheiten, AdF-Liste, Einstellungen und freigegebene Handys bleiben.

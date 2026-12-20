@@ -200,6 +200,15 @@
       <a href={~p"/export/incidents.csv?tz=#{@tz_offset}"} class="ers-btn-outline">
         <.icon name="hero-arrow-down-tray-micro" class="size-4" /> {gettext("Incidents (CSV)")}
       </a>
+      <a
+        href={~p"/export/report?tz=#{@tz_offset}"}
+        id="open-report"
+        target="_blank"
+        rel="noopener"
+        class="ers-btn-outline"
+      >
+        <.icon name="hero-document-text-micro" class="size-4" /> {gettext("Report")}
+      </a>
     </div>
 
     <h3 class="pt-2 font-bold">{gettext("Backup")}</h3>
@@ -443,7 +452,7 @@
     <h3 class="pt-2 font-bold text-red-600">{gettext("End event")}</h3>
     <p class="opacity-70">
       {gettext(
-        "Deletes all incidents and the journal and sets all teams to available. Teams are kept. Export first!"
+        "Deletes all incidents and the journal and sets all teams to available. Teams are kept. Print the report and export first!"
       )}
       <span :if={@backup_dir}>
         {gettext("The current state is archived in the backup folder beforehand.")}

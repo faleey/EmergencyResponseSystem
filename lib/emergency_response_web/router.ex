@@ -111,6 +111,7 @@ defmodule EmergencyResponseWeb.Router do
     get "/export/journal.csv", ExportController, :journal
     get "/export/incidents.csv", ExportController, :incidents
     get "/export/backup.db", ExportController, :backup
+    get "/export/report", ReportController, :show
 
     live_session :board, on_mount: EmergencyResponseWeb.LiveHooks do
       live "/", BoardLive, :index

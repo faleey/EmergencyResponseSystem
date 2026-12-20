@@ -65,6 +65,7 @@ msgstr "Journaleintrag erfassen…"
 
 #: lib/emergency_response_web/controllers/export_controller.ex
 #: lib/emergency_response_web/controllers/open_html/show.html.heex
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
 #: lib/emergency_response_web/live/board_live/station_dialog.ex
 #: lib/emergency_response_web/live/operator_live.html.heex
 #: lib/emergency_response_web/live/print_live.html.heex
@@ -191,6 +192,7 @@ msgid "Close incident? Assigned teams will be released as available."
 msgstr "Einsatz abschliessen? Zugewiesene Einheiten werden als verfügbar freigegeben."
 
 #: lib/emergency_response_web/controllers/export_controller.ex
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
 #, elixir-autogen, elixir-format
 msgid "Closed"
 msgstr "Abgeschlossen"
@@ -202,6 +204,7 @@ msgid "Connecting…"
 msgstr "Verbinde…"
 
 #: lib/emergency_response_web/controllers/export_controller.ex
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
 #: lib/emergency_response_web/live/print_live.html.heex
 #, elixir-autogen, elixir-format
 msgid "Contact"
@@ -246,11 +249,6 @@ msgstr "Löschen"
 msgid "Delete this incident? Closing it is usually better – it keeps it in the list."
 msgstr "Einsatz löschen? Meist ist Abschliessen besser – dann bleibt er in der Liste."
 
-#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
-#, elixir-autogen, elixir-format
-msgid "Deletes all incidents and the journal and sets all teams to available. Teams are kept. Export first!"
-msgstr "Löscht alle Einsätze und das Journal und setzt alle Einheiten auf verfügbar. Die Einheiten bleiben erhalten. Vorher exportieren!"
-
 #: lib/emergency_response_web/controllers/export_controller.ex
 #, elixir-autogen, elixir-format
 msgid "Description"
@@ -262,6 +260,7 @@ msgstr "Beschreibung"
 msgid "Details"
 msgstr "Details"
 
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
 #: lib/emergency_response_web/labels.ex
 #: lib/emergency_response_web/live/accounts_live.html.heex
 #: lib/emergency_response_web/live/board_live.html.heex
@@ -335,6 +334,7 @@ msgstr "Verlauf"
 msgid "In progress"
 msgstr "In Arbeit"
 
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
 #: lib/emergency_response_web/labels.ex
 #: lib/emergency_response_web/live/board_live.html.heex
 #: lib/emergency_response_web/live/board_live/team_dialog/team_modal.html.heex
@@ -358,6 +358,7 @@ msgstr "Einsatz #%{number} erfasst: %{title}"
 msgid "Incident #%{number} saved"
 msgstr "Einsatz #%{number} gespeichert"
 
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
 #: lib/emergency_response_web/live/board_live.ex
 #: lib/emergency_response_web/live/board_live.html.heex
 #: lib/emergency_response_web/live/print_live.html.heex
@@ -478,6 +479,7 @@ msgstr "Neuer Einsatz #%{number}: %{title}"
 msgid "New team"
 msgstr "Neue Einheit"
 
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
 #: lib/emergency_response_web/live/board_live.html.heex
 #: lib/emergency_response_web/live/print_live.html.heex
 #, elixir-autogen, elixir-format
@@ -506,6 +508,7 @@ msgid "No teams yet. Add your groups, crews or vehicles."
 msgstr "Noch keine Einheiten. Gruppen, Trupps oder Fahrzeuge erfassen."
 
 #: lib/emergency_response_web/controllers/export_controller.ex
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
 #: lib/emergency_response_web/live/print_live.html.heex
 #, elixir-autogen, elixir-format
 msgid "No."
@@ -529,6 +532,7 @@ msgstr "Aus"
 msgid "Offline – reconnecting"
 msgstr "Offline – verbinde neu"
 
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
 #: lib/emergency_response_web/labels.ex
 #, elixir-autogen, elixir-format
 msgid "On site"
@@ -641,6 +645,7 @@ msgid "Reopen"
 msgstr "Wieder öffnen"
 
 #: lib/emergency_response_web/controllers/export_controller.ex
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
 #, elixir-autogen, elixir-format
 msgid "Reported"
 msgstr "Erfasst"
@@ -1838,6 +1843,7 @@ msgstr "ersetzt das bisher verbundene Handy"
 msgid "%{count} open incidents, %{done} done, %{present} AdF present"
 msgstr "%{count} offene Einsätze, %{done} erledigt, %{present} AdF eingerückt"
 
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
 #: lib/emergency_response_web/live/print_live.html.heex
 #, elixir-autogen, elixir-format
 msgid "As of %{time}"
@@ -1934,6 +1940,121 @@ msgstr "Einem bestehenden Board beitreten"
 msgid "Join your fire brigade's board"
 msgstr "Dem Board deiner Feuerwehr beitreten"
 
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "%{count} are not there: the download was stopped, or the map service does not have them."
+msgstr "%{count} fehlen: Das Herunterladen wurde angehalten, oder der Kartendienst hat sie nicht."
+
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "%{km} km around"
+msgstr "%{km} km im Umkreis"
+
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "%{tiles} map tiles (%{size} MB), %{radius} km around the centre, up to zoom %{zoom}, of %{time}."
+msgstr "%{tiles} Kartenkacheln (%{size} MB), %{radius} km um die Kartenmitte, bis Zoom %{zoom}, vom %{time}."
+
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "%{tiles} map tiles are too many: choose a smaller area or less detail."
+msgstr "%{tiles} Kartenkacheln sind zu viele: kleineres Gebiet oder weniger Detail wählen."
+
+#: lib/emergency_response_web/live/board_live/settings_dialog.ex
+#, elixir-autogen, elixir-format
+msgid "A download is already running."
+msgstr "Es wird bereits heruntergeladen."
+
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "About %{tiles} map tiles, roughly %{size} MB. Zoom 17 shows single houses."
+msgstr "Etwa %{tiles} Kartenkacheln, rund %{size} MB. Zoom 17 zeigt einzelne Häuser."
+
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "Area"
+msgstr "Gebiet"
+
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "Delete downloaded map"
+msgstr "Heruntergeladene Karte löschen"
+
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "Delete the downloaded map from this laptop?"
+msgstr "Die heruntergeladene Karte auf diesem Laptop löschen?"
+
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "Detail"
+msgstr "Detail"
+
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "Download map"
+msgstr "Karte herunterladen"
+
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "Download the map around the map's centre while this laptop has internet. All devices then get it from the laptop, also when the internet fails. It uses the map settings as they are saved."
+msgstr "Die Karte rund um die Kartenmitte herunterladen, solange dieser Laptop Internet hat. Alle Geräte holen sie dann vom Laptop, auch wenn das Internet ausfällt. Es gelten die gespeicherten Karteneinstellungen."
+
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "Downloading: %{done} of %{total} map tiles"
+msgstr "Lädt herunter: %{done} von %{total} Kartenkacheln"
+
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "Map without internet"
+msgstr "Karte ohne Internet"
+
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "No map downloaded yet."
+msgstr "Noch keine Karte heruntergeladen."
+
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "OpenStreetMap does not allow downloading its map. Choose a swisstopo map, or a tile server of your own."
+msgstr "OpenStreetMap erlaubt das Herunterladen seiner Karte nicht. Eine swisstopo-Karte wählen, oder einen eigenen Kachelserver."
+
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "Stop"
+msgstr "Anhalten"
+
+#: lib/emergency_response_web/live/board_live/settings_dialog.ex
+#, elixir-autogen, elixir-format
+msgid "The download stopped unexpectedly. Start it again to go on."
+msgstr "Das Herunterladen hat unerwartet aufgehört. Neu starten, um weiterzumachen."
+
+#: lib/emergency_response_web/live/board_live/settings_dialog.ex
+#, elixir-autogen, elixir-format
+msgid "The download stopped: the map service cannot be reached. Start it again to go on."
+msgstr "Das Herunterladen hat aufgehört: Der Kartendienst ist nicht erreichbar. Neu starten, um weiterzumachen."
+
+#: lib/emergency_response_web/live/board_live/settings_dialog.ex
+#, elixir-autogen, elixir-format
+msgid "The map is being downloaded. The board can be used meanwhile."
+msgstr "Die Karte wird heruntergeladen. Die Lage kann währenddessen benutzt werden."
+
+#: lib/emergency_response_web/live/board_live/settings_dialog.ex
+#, elixir-autogen, elixir-format
+msgid "This map may not be downloaded."
+msgstr "Diese Karte darf nicht heruntergeladen werden."
+
+#: lib/emergency_response_web/live/board_live/settings_dialog.ex
+#, elixir-autogen, elixir-format
+msgid "Too large: choose a smaller area or less detail."
+msgstr "Zu gross: kleineres Gebiet oder weniger Detail wählen."
+
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "up to zoom %{zoom}"
+msgstr "bis Zoom %{zoom}"
+
 #: lib/emergency_response_web/controllers/open_html/new.html.heex
 #, elixir-autogen, elixir-format
 msgid "Name of the fire brigade"
@@ -1980,6 +2101,7 @@ msgstr "Der Eröffnungscode ist falsch."
 
 #: lib/emergency_response_web/controllers/account_html/show.html.heex
 #: lib/emergency_response_web/controllers/open_html/show.html.heex
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
 #: lib/emergency_response_web/live/accounts_live.html.heex
 #, elixir-autogen, elixir-format
 msgid "To the board"
@@ -2789,117 +2911,89 @@ msgstr "noch keine Kopie geholt"
 msgid "Standby: other version"
 msgstr "Bereitschaft: andere Version"
 
-#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
 #, elixir-autogen, elixir-format
-msgid "%{count} are not there: the download was stopped, or the map service does not have them."
-msgstr "%{count} fehlen: Das Herunterladen wurde angehalten, oder der Kartendienst hat sie nicht."
+msgid "AdF checked in"
+msgstr "AdF eingerückt"
+
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
+#, elixir-autogen, elixir-format
+msgid "By"
+msgstr "Von"
+
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
+#, elixir-autogen, elixir-format
+msgid "By type"
+msgstr "Nach Art"
+
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
+#, elixir-autogen, elixir-format
+msgid "Deleted"
+msgstr "Gelöscht"
+
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
+#, elixir-autogen, elixir-format
+msgid "Deleted incidents"
+msgstr "Gelöschte Einsätze"
 
 #: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
 #, elixir-autogen, elixir-format
-msgid "%{km} km around"
-msgstr "%{km} km im Umkreis"
+msgid "Deletes all incidents and the journal and sets all teams to available. Teams are kept. Print the report and export first!"
+msgstr "Löscht alle Einsätze und das Journal und setzt alle Einheiten auf verfügbar. Die Einheiten bleiben erhalten. Vorher den Bericht drucken und exportieren!"
 
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
+#, elixir-autogen, elixir-format
+msgid "Duration"
+msgstr "Dauer"
+
+#: lib/emergency_response_web/controllers/export_controller.ex
+#, elixir-autogen, elixir-format
+msgid "Duration (min)"
+msgstr "Dauer (min)"
+
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
+#, elixir-autogen, elixir-format
+msgid "Make it before \"Reset board\": that deletes the incidents and the journal it is made of."
+msgstr "Vor «Lage zurücksetzen» erstellen: Das löscht die Einsätze und das Journal, aus denen er entsteht."
+
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
+#, elixir-autogen, elixir-format
+msgid "No incidents."
+msgstr "Keine Einsätze."
+
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
+#, elixir-autogen, elixir-format
+msgid "Print or save as PDF"
+msgstr "Drucken oder als PDF sichern"
+
+#: lib/emergency_response_web/controllers/report_controller.ex
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
 #: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
 #, elixir-autogen, elixir-format
-msgid "%{tiles} map tiles (%{size} MB), %{radius} km around the centre, up to zoom %{zoom}, of %{time}."
-msgstr "%{tiles} Kartenkacheln (%{size} MB), %{radius} km um die Kartenmitte, bis Zoom %{zoom}, vom %{time}."
+msgid "Report"
+msgstr "Bericht"
 
-#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
 #, elixir-autogen, elixir-format
-msgid "%{tiles} map tiles are too many: choose a smaller area or less detail."
-msgstr "%{tiles} Kartenkacheln sind zu viele: kleineres Gebiet oder weniger Detail wählen."
+msgid "Summary"
+msgstr "Übersicht"
 
-#: lib/emergency_response_web/live/board_live/settings_dialog.ex
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
 #, elixir-autogen, elixir-format
-msgid "A download is already running."
-msgstr "Es wird bereits heruntergeladen."
+msgid "Times of the units are from their assignment to their release, as entered on the board. The full journal is in the CSV export."
+msgstr "Die Zeiten der Einheiten gelten von der Zuteilung bis zur Freigabe, wie an der Lage erfasst. Das ganze Journal steht im CSV-Export."
 
-#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
 #, elixir-autogen, elixir-format
-msgid "About %{tiles} map tiles, roughly %{size} MB. Zoom 17 shows single houses."
-msgstr "Etwa %{tiles} Kartenkacheln, rund %{size} MB. Zoom 17 zeigt einzelne Häuser."
+msgid "Unit time on incidents"
+msgstr "Einsatzzeit der Einheiten"
 
-#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
 #, elixir-autogen, elixir-format
-msgid "Area"
-msgstr "Gebiet"
+msgid "Units"
+msgstr "Einheiten"
 
-#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
 #, elixir-autogen, elixir-format
-msgid "Delete downloaded map"
-msgstr "Heruntergeladene Karte löschen"
-
-#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
-#, elixir-autogen, elixir-format
-msgid "Delete the downloaded map from this laptop?"
-msgstr "Die heruntergeladene Karte auf diesem Laptop löschen?"
-
-#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
-#, elixir-autogen, elixir-format
-msgid "Detail"
-msgstr "Detail"
-
-#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
-#, elixir-autogen, elixir-format
-msgid "Download map"
-msgstr "Karte herunterladen"
-
-#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
-#, elixir-autogen, elixir-format
-msgid "Download the map around the map's centre while this laptop has internet. All devices then get it from the laptop, also when the internet fails. It uses the map settings as they are saved."
-msgstr "Die Karte rund um die Kartenmitte herunterladen, solange dieser Laptop Internet hat. Alle Geräte holen sie dann vom Laptop, auch wenn das Internet ausfällt. Es gelten die gespeicherten Karteneinstellungen."
-
-#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
-#, elixir-autogen, elixir-format
-msgid "Downloading: %{done} of %{total} map tiles"
-msgstr "Lädt herunter: %{done} von %{total} Kartenkacheln"
-
-#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
-#, elixir-autogen, elixir-format
-msgid "Map without internet"
-msgstr "Karte ohne Internet"
-
-#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
-#, elixir-autogen, elixir-format
-msgid "No map downloaded yet."
-msgstr "Noch keine Karte heruntergeladen."
-
-#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
-#, elixir-autogen, elixir-format
-msgid "OpenStreetMap does not allow downloading its map. Choose a swisstopo map, or a tile server of your own."
-msgstr "OpenStreetMap erlaubt das Herunterladen seiner Karte nicht. Eine swisstopo-Karte wählen, oder einen eigenen Kachelserver."
-
-#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
-#, elixir-autogen, elixir-format
-msgid "Stop"
-msgstr "Anhalten"
-
-#: lib/emergency_response_web/live/board_live/settings_dialog.ex
-#, elixir-autogen, elixir-format
-msgid "The map is being downloaded. The board can be used meanwhile."
-msgstr "Die Karte wird heruntergeladen. Die Lage kann währenddessen benutzt werden."
-
-#: lib/emergency_response_web/live/board_live/settings_dialog.ex
-#, elixir-autogen, elixir-format
-msgid "This map may not be downloaded."
-msgstr "Diese Karte darf nicht heruntergeladen werden."
-
-#: lib/emergency_response_web/live/board_live/settings_dialog.ex
-#, elixir-autogen, elixir-format
-msgid "Too large: choose a smaller area or less detail."
-msgstr "Zu gross: kleineres Gebiet oder weniger Detail wählen."
-
-#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
-#, elixir-autogen, elixir-format
-msgid "up to zoom %{zoom}"
-msgstr "bis Zoom %{zoom}"
-
-#: lib/emergency_response_web/live/board_live/settings_dialog.ex
-#, elixir-autogen, elixir-format
-msgid "The download stopped unexpectedly. Start it again to go on."
-msgstr "Das Herunterladen hat unerwartet aufgehört. Neu starten, um weiterzumachen."
-
-#: lib/emergency_response_web/live/board_live/settings_dialog.ex
-#, elixir-autogen, elixir-format
-msgid "The download stopped: the map service cannot be reached. Start it again to go on."
-msgstr "Das Herunterladen hat aufgehört: Der Kartendienst ist nicht erreichbar. Neu starten, um weiterzumachen."
+msgid "Units deployed"
+msgstr "Eingesetzte Einheiten"
