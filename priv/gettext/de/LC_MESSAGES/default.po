@@ -65,6 +65,7 @@ msgstr "Journaleintrag erfassen…"
 
 #: lib/emergency_response_web/controllers/export_controller.ex
 #: lib/emergency_response_web/controllers/open_html/show.html.heex
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
 #: lib/emergency_response_web/live/board_live/station_dialog.ex
 #: lib/emergency_response_web/live/operator_live.html.heex
 #: lib/emergency_response_web/live/print_live.html.heex
@@ -191,6 +192,7 @@ msgid "Close incident? Assigned teams will be released as available."
 msgstr "Einsatz abschliessen? Zugewiesene Einheiten werden als verfügbar freigegeben."
 
 #: lib/emergency_response_web/controllers/export_controller.ex
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
 #, elixir-autogen, elixir-format
 msgid "Closed"
 msgstr "Abgeschlossen"
@@ -202,6 +204,7 @@ msgid "Connecting…"
 msgstr "Verbinde…"
 
 #: lib/emergency_response_web/controllers/export_controller.ex
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
 #: lib/emergency_response_web/live/print_live.html.heex
 #, elixir-autogen, elixir-format
 msgid "Contact"
@@ -246,11 +249,6 @@ msgstr "Löschen"
 msgid "Delete this incident? Closing it is usually better – it keeps it in the list."
 msgstr "Einsatz löschen? Meist ist Abschliessen besser – dann bleibt er in der Liste."
 
-#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
-#, elixir-autogen, elixir-format
-msgid "Deletes all incidents and the journal and sets all teams to available. Teams are kept. Export first!"
-msgstr "Löscht alle Einsätze und das Journal und setzt alle Einheiten auf verfügbar. Die Einheiten bleiben erhalten. Vorher exportieren!"
-
 #: lib/emergency_response_web/controllers/export_controller.ex
 #, elixir-autogen, elixir-format
 msgid "Description"
@@ -262,6 +260,7 @@ msgstr "Beschreibung"
 msgid "Details"
 msgstr "Details"
 
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
 #: lib/emergency_response_web/labels.ex
 #: lib/emergency_response_web/live/accounts_live.html.heex
 #: lib/emergency_response_web/live/board_live.html.heex
@@ -335,6 +334,7 @@ msgstr "Verlauf"
 msgid "In progress"
 msgstr "In Arbeit"
 
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
 #: lib/emergency_response_web/labels.ex
 #: lib/emergency_response_web/live/board_live.html.heex
 #: lib/emergency_response_web/live/board_live/team_dialog/team_modal.html.heex
@@ -358,6 +358,7 @@ msgstr "Einsatz #%{number} erfasst: %{title}"
 msgid "Incident #%{number} saved"
 msgstr "Einsatz #%{number} gespeichert"
 
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
 #: lib/emergency_response_web/live/board_live.ex
 #: lib/emergency_response_web/live/board_live.html.heex
 #: lib/emergency_response_web/live/print_live.html.heex
@@ -478,6 +479,7 @@ msgstr "Neuer Einsatz #%{number}: %{title}"
 msgid "New team"
 msgstr "Neue Einheit"
 
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
 #: lib/emergency_response_web/live/board_live.html.heex
 #: lib/emergency_response_web/live/print_live.html.heex
 #, elixir-autogen, elixir-format
@@ -506,6 +508,7 @@ msgid "No teams yet. Add your groups, crews or vehicles."
 msgstr "Noch keine Einheiten. Gruppen, Trupps oder Fahrzeuge erfassen."
 
 #: lib/emergency_response_web/controllers/export_controller.ex
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
 #: lib/emergency_response_web/live/print_live.html.heex
 #, elixir-autogen, elixir-format
 msgid "No."
@@ -529,6 +532,7 @@ msgstr "Aus"
 msgid "Offline – reconnecting"
 msgstr "Offline – verbinde neu"
 
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
 #: lib/emergency_response_web/labels.ex
 #, elixir-autogen, elixir-format
 msgid "On site"
@@ -641,6 +645,7 @@ msgid "Reopen"
 msgstr "Wieder öffnen"
 
 #: lib/emergency_response_web/controllers/export_controller.ex
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
 #, elixir-autogen, elixir-format
 msgid "Reported"
 msgstr "Erfasst"
@@ -1007,6 +1012,71 @@ msgstr "AdF erfassen"
 #, elixir-autogen, elixir-format
 msgid "Assign crew"
 msgstr "Besatzung einteilen"
+
+#: lib/emergency_response_web/live/join_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "An iPhone only allows them for a page on the Home Screen: tap Share, then \"Add to Home Screen\", and open the page from there. Do this before you choose your name, as the phone is approved for the page on the Home Screen."
+msgstr "Ein iPhone erlaubt sie nur für eine Seite auf dem Home-Bildschirm: «Teilen» antippen, dann «Zum Home-Bildschirm», und die Seite von dort öffnen. Mach das, bevor du deinen Namen wählst: Freigegeben wird das Handy für die Seite auf dem Home-Bildschirm."
+
+#: lib/emergency_response_web/live/join_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Get a new job and messages from the command post also while this page is closed or the phone is locked."
+msgstr "Neue Aufträge und Nachrichten vom KP auch erhalten, wenn diese Seite geschlossen oder das Handy gesperrt ist."
+
+#: lib/emergency_response_web/push_text.ex
+#, elixir-autogen, elixir-format
+msgid "New job #%{number}: %{title}"
+msgstr "Neuer Auftrag #%{number}: %{title}"
+
+#: lib/emergency_response_web/live/join_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Notifications"
+msgstr "Mitteilungen"
+
+#: lib/emergency_response_web/live/join_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Notifications are blocked"
+msgstr "Mitteilungen sind blockiert"
+
+#: lib/emergency_response_web/live/join_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Notifications are on."
+msgstr "Mitteilungen sind eingeschaltet."
+
+#: lib/emergency_response_web/live/join_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Notifications could not be turned on"
+msgstr "Mitteilungen konnten nicht eingeschaltet werden"
+
+#: lib/emergency_response_web/live/join_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Notifications on an iPhone"
+msgstr "Mitteilungen auf dem iPhone"
+
+#: lib/emergency_response_web/live/join_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "The radio remains the main means."
+msgstr "Der Funk bleibt das Hauptmittel."
+
+#: lib/emergency_response_web/live/join_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "This phone does not allow notifications for this page. Allow them in the settings of the browser or the phone, then open the page again."
+msgstr "Dieses Handy erlaubt keine Mitteilungen für diese Seite. Erlaube sie in den Einstellungen des Browsers oder des Handys und öffne die Seite neu."
+
+#: lib/emergency_response_web/live/join_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Try again"
+msgstr "Nochmals versuchen"
+
+#: lib/emergency_response_web/live/join_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Turn off"
+msgstr "Ausschalten"
+
+#: lib/emergency_response_web/live/join_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Turn on notifications"
+msgstr "Mitteilungen einschalten"
 
 #: lib/emergency_response_web/live/presence_live.html.heex
 #, elixir-autogen, elixir-format
@@ -1841,6 +1911,7 @@ msgstr "ersetzt das bisher verbundene Handy"
 msgid "%{count} open incidents, %{done} done, %{present} AdF present"
 msgstr "%{count} offene Einsätze, %{done} erledigt, %{present} AdF eingerückt"
 
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
 #: lib/emergency_response_web/live/print_live.html.heex
 #, elixir-autogen, elixir-format
 msgid "As of %{time}"
@@ -1983,6 +2054,7 @@ msgstr "Der Eröffnungscode ist falsch."
 
 #: lib/emergency_response_web/controllers/account_html/show.html.heex
 #: lib/emergency_response_web/controllers/open_html/show.html.heex
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
 #: lib/emergency_response_web/live/accounts_live.html.heex
 #, elixir-autogen, elixir-format
 msgid "To the board"
@@ -2792,67 +2864,89 @@ msgstr "noch keine Kopie geholt"
 msgid "Standby: other version"
 msgstr "Bereitschaft: andere Version"
 
-#: lib/emergency_response_web/live/join_live.html.heex
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
 #, elixir-autogen, elixir-format
-msgid "An iPhone only allows them for a page on the Home Screen: tap Share, then \"Add to Home Screen\", and open the page from there. Do this before you choose your name, as the phone is approved for the page on the Home Screen."
-msgstr "Ein iPhone erlaubt sie nur für eine Seite auf dem Home-Bildschirm: «Teilen» antippen, dann «Zum Home-Bildschirm», und die Seite von dort öffnen. Mach das, bevor du deinen Namen wählst: Freigegeben wird das Handy für die Seite auf dem Home-Bildschirm."
+msgid "AdF checked in"
+msgstr "AdF eingerückt"
 
-#: lib/emergency_response_web/live/join_live.html.heex
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
 #, elixir-autogen, elixir-format
-msgid "Get a new job and messages from the command post also while this page is closed or the phone is locked."
-msgstr "Neue Aufträge und Nachrichten vom KP auch erhalten, wenn diese Seite geschlossen oder das Handy gesperrt ist."
+msgid "By"
+msgstr "Von"
 
-#: lib/emergency_response_web/push_text.ex
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
 #, elixir-autogen, elixir-format
-msgid "New job #%{number}: %{title}"
-msgstr "Neuer Auftrag #%{number}: %{title}"
+msgid "By type"
+msgstr "Nach Art"
 
-#: lib/emergency_response_web/live/join_live.html.heex
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
 #, elixir-autogen, elixir-format
-msgid "Notifications"
-msgstr "Mitteilungen"
+msgid "Deleted"
+msgstr "Gelöscht"
 
-#: lib/emergency_response_web/live/join_live.html.heex
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
 #, elixir-autogen, elixir-format
-msgid "Notifications are blocked"
-msgstr "Mitteilungen sind blockiert"
+msgid "Deleted incidents"
+msgstr "Gelöschte Einsätze"
 
-#: lib/emergency_response_web/live/join_live.html.heex
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
 #, elixir-autogen, elixir-format
-msgid "Notifications are on."
-msgstr "Mitteilungen sind eingeschaltet."
+msgid "Deletes all incidents and the journal and sets all teams to available. Teams are kept. Print the report and export first!"
+msgstr "Löscht alle Einsätze und das Journal und setzt alle Einheiten auf verfügbar. Die Einheiten bleiben erhalten. Vorher den Bericht drucken und exportieren!"
 
-#: lib/emergency_response_web/live/join_live.html.heex
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
 #, elixir-autogen, elixir-format
-msgid "Notifications could not be turned on"
-msgstr "Mitteilungen konnten nicht eingeschaltet werden"
+msgid "Duration"
+msgstr "Dauer"
 
-#: lib/emergency_response_web/live/join_live.html.heex
+#: lib/emergency_response_web/controllers/export_controller.ex
 #, elixir-autogen, elixir-format
-msgid "Notifications on an iPhone"
-msgstr "Mitteilungen auf dem iPhone"
+msgid "Duration (min)"
+msgstr "Dauer (min)"
 
-#: lib/emergency_response_web/live/join_live.html.heex
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
 #, elixir-autogen, elixir-format
-msgid "The radio remains the main means."
-msgstr "Der Funk bleibt das Hauptmittel."
+msgid "Make it before \"Reset board\": that deletes the incidents and the journal it is made of."
+msgstr "Vor «Lage zurücksetzen» erstellen: Das löscht die Einsätze und das Journal, aus denen er entsteht."
 
-#: lib/emergency_response_web/live/join_live.html.heex
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
 #, elixir-autogen, elixir-format
-msgid "This phone does not allow notifications for this page. Allow them in the settings of the browser or the phone, then open the page again."
-msgstr "Dieses Handy erlaubt keine Mitteilungen für diese Seite. Erlaube sie in den Einstellungen des Browsers oder des Handys und öffne die Seite neu."
+msgid "No incidents."
+msgstr "Keine Einsätze."
 
-#: lib/emergency_response_web/live/join_live.html.heex
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
 #, elixir-autogen, elixir-format
-msgid "Try again"
-msgstr "Nochmals versuchen"
+msgid "Print or save as PDF"
+msgstr "Drucken oder als PDF sichern"
 
-#: lib/emergency_response_web/live/join_live.html.heex
+#: lib/emergency_response_web/controllers/report_controller.ex
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
+#: lib/emergency_response_web/live/board_live/settings_dialog/settings_modal.html.heex
 #, elixir-autogen, elixir-format
-msgid "Turn off"
-msgstr "Ausschalten"
+msgid "Report"
+msgstr "Bericht"
 
-#: lib/emergency_response_web/live/join_live.html.heex
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
 #, elixir-autogen, elixir-format
-msgid "Turn on notifications"
-msgstr "Mitteilungen einschalten"
+msgid "Summary"
+msgstr "Übersicht"
+
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
+#, elixir-autogen, elixir-format
+msgid "Times of the units are from their assignment to their release, as entered on the board. The full journal is in the CSV export."
+msgstr "Die Zeiten der Einheiten gelten von der Zuteilung bis zur Freigabe, wie an der Lage erfasst. Das ganze Journal steht im CSV-Export."
+
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
+#, elixir-autogen, elixir-format
+msgid "Unit time on incidents"
+msgstr "Einsatzzeit der Einheiten"
+
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
+#, elixir-autogen, elixir-format
+msgid "Units"
+msgstr "Einheiten"
+
+#: lib/emergency_response_web/controllers/report_html/show.html.heex
+#, elixir-autogen, elixir-format
+msgid "Units deployed"
+msgstr "Eingesetzte Einheiten"

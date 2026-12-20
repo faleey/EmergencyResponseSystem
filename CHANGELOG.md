@@ -5,9 +5,6 @@ the release notes; the database is brought up to date when the board starts.
 
 ## Unreleased
 
-- On a new board whose settings nobody has saved yet, changes made at the same moment
-  could leave open pages without the newest state until the next change ("Database busy"
-  in the log). Showing a board no longer writes to its database.
 - Notifications for the crews' phones, on a server on the internet: an approved phone can
   turn them on on its check-in page, and is then told about a new job for its unit, a
   message or an announcement also while the page is closed or the phone is locked. Only
@@ -16,6 +13,18 @@ the release notes; the database is brought up to date when the board starts.
   services of Apple, Google, Mozilla and Microsoft, which it has to reach over HTTPS;
   there is nothing to set up. The database gets a new table. A laptop in the command
   post's own network has no notifications, as browsers want HTTPS for them.
+- Report after the event: Settings → "Report" opens a page to print or save as PDF, with
+  the period, the numbers (incidents, AdF checked in, units and their time on incidents)
+  and every incident with its times, the units that worked on it from when to when, and
+  what was noted or reported back about it. It is made from the journal, so print it
+  before "Reset board". "Incidents (CSV)" now also names the units of closed incidents
+  (it had them only for open ones) and has the duration in minutes.
+- On a new board whose settings nobody has saved yet, changes made at the same moment
+  could leave open pages without the newest state until the next change ("Database busy"
+  in the log). Showing a board no longer writes to its database.
+- The CSV exports of journal and incidents put an apostrophe in front of text that starts
+  with `=`, `+`, `-` or `@`, so that Excel shows it as text instead of running it as a
+  formula. Such text can come from a crew's phone.
 
 ## 2.0.1 – 2026-12-19
 

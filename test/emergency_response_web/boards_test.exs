@@ -161,7 +161,7 @@ defmodule EmergencyResponseWeb.BoardsTest do
 
     test "is required for everything", %{conn: conn} do
       for path <-
-            ~w(/access /account /accounts /setup /export/backup.db /export/journal.csv / /print /screen),
+            ~w(/access /account /accounts /setup /export/backup.db /export/journal.csv /export/report / /print /screen),
           do: assert(redirected_to(get(conn, path)) == "/login")
     end
 
