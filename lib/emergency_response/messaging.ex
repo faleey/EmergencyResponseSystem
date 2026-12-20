@@ -10,7 +10,7 @@ defmodule EmergencyResponse.Messaging do
   import EmergencyResponse.Operations.Changes,
     only: [broadcast: 2, broadcast: 3, journal: 3, journal: 4]
 
-  alias EmergencyResponse.{Operations, Personnel, Repo}
+  alias EmergencyResponse.{Operations, Personnel, Push, Repo}
   alias EmergencyResponse.Operations.{Member, Message, MessageReceipt, Team, TeamFeedback}
 
   ## Feedback from crews
@@ -136,6 +136,7 @@ defmodule EmergencyResponse.Messaging do
           incident_id: team && team.incident_id
         )
 
+        Push.queue({:message, message.id})
         {:ok, message}
       end
     end)

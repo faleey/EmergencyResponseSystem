@@ -83,9 +83,15 @@ For the people at the command post and in the crews, to print:
   instead. Without a connection to the board the page asks them to report by radio.
 - **Messages**: the command post writes to a unit (speech bubble on its card), to
   single AdF or sends an announcement to everybody checked in. Phones show it until somebody taps
-  "Verstanden"; unconfirmed messages stay on the unit's card. This only works with the
-  page open and a connection to the board (in the command post's own network: only in
-  the firehouse Wi-Fi). There are no push notifications.
+  "Verstanden"; unconfirmed messages stay on the unit's card. Without notifications
+  (next point) this only works with the page open and a connection to the board (in the
+  command post's own network: only in the firehouse Wi-Fi).
+- **Notifications** (only on a server on the internet): an approved phone can turn them
+  on, and is then told about a new job, a message or an announcement also while the page
+  is closed or the phone is locked. They are sent to people who are checked in. An iPhone
+  only allows them for a page on its Home Screen (see `docs/de/handy.md`). Whether and
+  when a notification arrives is up to the phone and its maker's push service: the radio
+  remains the main means.
 - **Big screen** (`/screen`, TV icon on the board): read-only display for a TV with
   all units and their state, open incidents, unseen crew feedback and a map. There is
   no GPS: units are shown at their incident, or at their firehouse while available.
@@ -303,6 +309,11 @@ it up as well. Copies of a board for download and away from the server contain n
 
 ### What is different from the command post's own network
 
+- Approved phones can turn on notifications (see Features). The server sends them to the
+  push services of the browsers' makers (Apple, Google, Mozilla, Microsoft) and has to
+  reach these over HTTPS (port 443, outgoing). The text is encrypted for the phone; the
+  push service cannot read it. There is nothing to set up: the server's key for them is
+  derived from its `.emergency_response_secret`.
 - A phone that is not approved yet shows neither the job nor messages, as a photo of the
   QR code is enough to get that far. The code also allows searching names: do not post it
   publicly, and renew it (check-in page → "QR-Code") if it got around.
@@ -414,6 +425,8 @@ custom base map or as overlay.
 - `lib/emergency_response/operations.ex` – incidents, teams, their rules, journal, settings
 - `lib/emergency_response/personnel.ex` – AdF, presence, crews and personal phones
 - `lib/emergency_response/messaging.ex` – messages to crews and their feedback
+- `lib/emergency_response/push.ex`, `push/*` – notifications for phones whose page is closed
+  (Web Push), with `priv/static/sw.js`, the service worker that shows them
 - `lib/emergency_response/operations/report.ex` – the report after the event, from incidents and journal
 - `lib/emergency_response/operations/changes.ex` – journal entry and PubSub notice of every write
 - `lib/emergency_response/operations/snapshot.ex` – the board's state, loaded once per change for
@@ -434,7 +447,7 @@ custom base map or as overlay.
   events; the longer ones keep their markup in `board_live/*_dialog/*.html.heex`
 - `lib/emergency_response_web/live/board_components.ex` – cards, modal, journal items
 - `lib/emergency_response_web/labels.ex` – translated labels, colours, journal texts
-- `assets/js/hooks.js` – Leaflet map, location picker, clock
+- `assets/js/hooks.js` – Leaflet map, location picker, clock, turning on notifications
 - `assets/test/` – tests of the hooks (`mix test.js`, needs Node)
 - `priv/gettext/de/` – German translations (`mix gettext.extract --merge` after changes)
 

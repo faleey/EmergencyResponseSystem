@@ -2,9 +2,10 @@ defmodule EmergencyResponse.Operations.Changes do
   @moduledoc """
   What every write has in common, whichever context it belongs to: its line in the
   journal, the new state for the board's pages (`EmergencyResponse.Operations.Snapshot`)
-  and the notice to all open pages of the board.
+  and the notice to all open pages of the board, and to the phones that have turned
+  notifications on (`EmergencyResponse.Push`).
   """
-  alias EmergencyResponse.{Boards, Operations, Repo}
+  alias EmergencyResponse.{Boards, Operations, Push, Repo}
   alias EmergencyResponse.Operations.{JournalEntry, Snapshot}
 
   @pubsub EmergencyResponse.PubSub
@@ -24,10 +25,15 @@ defmodule EmergencyResponse.Operations.Changes do
     Snapshot.publish()
     meta = Map.put(extra, :actor, actor)
     Phoenix.PubSub.broadcast(@pubsub, topic(), {Operations, {:changed, meta}})
+    # And the phones whose page is closed, if the write announced something for them.
+    Push.flush()
     result
   end
 
-  def broadcast(error, _actor, _extra), do: error
+  def broadcast(error, _actor, _extra) do
+    Push.discard()
+    error
+  end
 
   @doc """
   Runs an update or deletion of a single record. If somebody else has deleted the record

@@ -50,6 +50,10 @@ config :emergency_response, EmergencyResponseWeb.Endpoint,
 # configured to run both http and https servers on
 # different ports.
 
+# Notifications for the crews' phones can be tried at http://localhost:4000, which a
+# browser treats like HTTPS. Phones in the network (http://<ip>:4000) do not offer them.
+config :emergency_response, EmergencyResponse.Push, enabled: true
+
 # Enable dev routes for dashboard and mailbox
 config :emergency_response, dev_routes: true
 

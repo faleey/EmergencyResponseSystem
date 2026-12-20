@@ -44,7 +44,14 @@ neusten 200 Einträge; **«Ältere Einträge»** darunter lädt jeweils 200 weit
 Über die Sprechblase auf der Karte einer Einheit, an einzelne AdF oder als **Durchsage an
 alle**. Das Handy zeigt die Nachricht, bis jemand «Verstanden» antippt; die Lage zeigt,
 wer verstanden hat. Das geht nur, solange die Seite auf dem Handy offen ist und Verbindung
-hat: Es gibt keine Push-Mitteilungen. **Wichtiges immer auch per Funk.**
+hat.
+
+Auf einem Server im Internet können freigegebene Handys **Mitteilungen** einschalten
+(siehe [Einrücken mit dem Handy](handy.md)). Sie melden einen neuen Auftrag, eine
+Nachricht oder eine Durchsage auch bei geschlossener Seite oder gesperrtem Handy, an alle,
+die eingerückt sind. Ob und wann eine Mitteilung ankommt, bestimmt das Handy: Die Lage
+zeigt es nicht an, nur «Verstanden» zählt. Auf dem Laptop im eigenen Netzwerk gibt es
+keine Mitteilungen. **Wichtiges immer auch per Funk.**
 
 ## Handys freigeben
 

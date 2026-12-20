@@ -12,12 +12,14 @@ einsetzt.
 | **AdF**: Name, Grad, Funktion, Stamm-Magazin, Telefonnummer (freiwillig) | AdF-Liste, eingefügt vom KP oder von der Person selbst beim Einrücken | Einrücken, Einteilung |
 | **Anwesenheit**: eingerückt wann und wo, Einteilung auf eine Einheit | Einrücken-Tablet oder eigenes Handy | Übersicht im KP |
 | **Handy**: Verknüpfung Handy–Person, Zeitpunkt der Freigabe | Freigabe beim Einrücken | nur freigegebene Handys dürfen melden |
+| **Mitteilungen** (nur Server im Internet, nur wer sie einschaltet): die Adresse des Handys beim Mitteilungsdienst seines Herstellers, zwei Schlüssel, die Sprache | Browser des Handys | Mitteilungen bei geschlossener Seite |
 | **Einsätze**: Adresse, Standort, Kontakt vor Ort (z. B. Name und Telefon der Betroffenen), Beschreibung | KP | Auftrag an die Einheiten |
 | **Journal**: jede Änderung mit Zeit und dem Namen oder der Funktion der erfassenden Person | automatisch | Nachvollziehbarkeit |
 | **Nachrichten und Rückmeldungen**, wer sie verstanden hat | KP und Handys | Kommunikation |
 
 **Logins des Kommandopostens**: Name, Benutzername, Rolle, letzte Anmeldung und das
-Passwort als Hash (nicht lesbar). Sie fehlen in Downloads und Kopien des Boards.
+Passwort als Hash (nicht lesbar). Sie fehlen in Downloads und Kopien des Boards, ebenso
+die Adressen für Mitteilungen.
 
 Nicht gespeichert werden: Standorte der Handys (es gibt kein GPS-Tracking),
 E-Mail-Adressen. Es gibt kein Tracking und keine Werbung; das
@@ -61,6 +63,13 @@ unverschlüsselt (HTTP): darum ein eigenes WLAN mit Passwort, kein Gästenetz.
   IP-Adresse des Geräts und den angezeigten Kartenausschnitt.
 - **Adresssuche**: Der Server (bzw. der Laptop) schickt den eingegebenen Suchtext an
   geo.admin.ch oder Nominatim (OpenStreetMap).
+- **Mitteilungen** (nur Server im Internet, nur für Handys, die sie eingeschaltet haben):
+  Der Server schickt sie über den Mitteilungsdienst des Browser-Herstellers (Apple,
+  Google, Mozilla oder Microsoft, meist im Ausland). Der Inhalt (Titel und Adresse des
+  Auftrags oder der Text der Nachricht, nie der Kontakt vor Ort) ist für das Handy
+  verschlüsselt; der Dienst kann ihn nicht lesen. Er sieht, dass und wann der Server
+  diesem Handy etwas schickt. Auf dem Handy erscheint der Text auch auf dem gesperrten
+  Bildschirm, wenn es so eingestellt ist.
 
 Sonst werden keine Daten an Dritte geschickt.
 
@@ -74,7 +83,9 @@ Sonst werden keine Daten an Dritte geschickt.
 - **Sicherungen** alle paar Minuten: die neusten 288 bleiben, ältere werden gelöscht.
   Kopien ausserhalb des Servers: die neuste, eine pro Tag für 30 Tage (einstellbar) und
   die Archive (wie oben).
-- **AdF-Liste, freigegebene Handys**: bleiben bis zur Löschung unter `/people`.
+- **AdF-Liste, freigegebene Handys**: bleiben bis zur Löschung unter `/people`. Die
+  Adresse für Mitteilungen wird gelöscht, wenn das Handy sie ausschaltet, getrennt wird
+  oder der Mitteilungsdienst sie nicht mehr kennt.
 - **Server**: Ein Board löscht nur der Betreiber, auf Wunsch der Feuerwehr: unter
   `/operator` zuerst deaktivieren, dann löschen. Gelöscht werden die Daten, alle
   Sicherungen und Archive und die Kopien ausserhalb des Servers.
