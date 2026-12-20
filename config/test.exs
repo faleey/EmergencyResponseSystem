@@ -51,5 +51,10 @@ config :emergency_response, EmergencyResponse.Alerts,
   # The tests check when they want to (Alerts.check_now/0).
   check_seconds: 3600
 
+# Notifications are sent while the write returns, to a push service of the test.
+config :emergency_response, EmergencyResponse.Push,
+  inline: true,
+  req_options: [plug: {Req.Test, EmergencyResponse.Push}]
+
 # Passwords are hashed with far fewer rounds than on a server.
 config :emergency_response, password_iterations: 1_000

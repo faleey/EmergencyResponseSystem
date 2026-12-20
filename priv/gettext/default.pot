@@ -1013,6 +1013,71 @@ msgstr ""
 msgid "Assign crew"
 msgstr ""
 
+#: lib/emergency_response_web/live/join_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "An iPhone only allows them for a page on the Home Screen: tap Share, then \"Add to Home Screen\", and open the page from there. Do this before you choose your name, as the phone is approved for the page on the Home Screen."
+msgstr ""
+
+#: lib/emergency_response_web/live/join_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Get a new job and messages from the command post also while this page is closed or the phone is locked."
+msgstr ""
+
+#: lib/emergency_response_web/push_text.ex
+#, elixir-autogen, elixir-format
+msgid "New job #%{number}: %{title}"
+msgstr ""
+
+#: lib/emergency_response_web/live/join_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Notifications"
+msgstr ""
+
+#: lib/emergency_response_web/live/join_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Notifications are blocked"
+msgstr ""
+
+#: lib/emergency_response_web/live/join_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Notifications are on."
+msgstr ""
+
+#: lib/emergency_response_web/live/join_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Notifications could not be turned on"
+msgstr ""
+
+#: lib/emergency_response_web/live/join_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Notifications on an iPhone"
+msgstr ""
+
+#: lib/emergency_response_web/live/join_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "The radio remains the main means."
+msgstr ""
+
+#: lib/emergency_response_web/live/join_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "This phone does not allow notifications for this page. Allow them in the settings of the browser or the phone, then open the page again."
+msgstr ""
+
+#: lib/emergency_response_web/live/join_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Try again"
+msgstr ""
+
+#: lib/emergency_response_web/live/join_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Turn off"
+msgstr ""
+
+#: lib/emergency_response_web/live/join_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Turn on notifications"
+msgstr ""
+
 #: lib/emergency_response_web/live/presence_live.html.heex
 #, elixir-autogen, elixir-format
 msgid "At the other firehouse – tap to move here"
@@ -1586,6 +1651,7 @@ msgstr ""
 
 #: lib/emergency_response_web/live/board_live/message_dialog.ex
 #: lib/emergency_response_web/live/join_live.ex
+#: lib/emergency_response_web/push_text.ex
 #, elixir-autogen, elixir-format
 msgid "Announcement"
 msgstr ""
@@ -1608,6 +1674,7 @@ msgstr ""
 #: lib/emergency_response_web/labels.ex
 #: lib/emergency_response_web/live/join_live.ex
 #: lib/emergency_response_web/live/join_live.html.heex
+#: lib/emergency_response_web/push_text.ex
 #, elixir-autogen, elixir-format
 msgid "Command post"
 msgstr ""
@@ -1677,6 +1744,7 @@ msgid "understood by %{count}"
 msgstr ""
 
 #: lib/emergency_response_web/live/join_live.ex
+#: lib/emergency_response_web/push_text.ex
 #, elixir-autogen, elixir-format
 msgid "Message for you"
 msgstr ""
@@ -2996,4 +3064,14 @@ msgstr ""
 #: lib/emergency_response_web/controllers/report_html/show.html.heex
 #, elixir-autogen, elixir-format
 msgid "Units deployed"
+msgstr ""
+
+#: lib/emergency_response_web/live/board_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Loading…"
+msgstr ""
+
+#: lib/emergency_response_web/live/board_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "Older entries"
 msgstr ""

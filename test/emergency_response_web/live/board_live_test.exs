@@ -1,6 +1,7 @@
 defmodule EmergencyResponseWeb.BoardLiveTest do
   use EmergencyResponseWeb.ConnCase, async: false
 
+  import Ecto.Query, only: [from: 2]
   import Phoenix.LiveViewTest
 
   alias EmergencyResponse.Operations
@@ -98,6 +99,95 @@ defmodule EmergencyResponseWeb.BoardLiveTest do
 
     {:ok, :reset} = Operations.reset_event("EL")
     refute "journal-#{third.id}" in entries.()
+  end
+
+  describe "older journal entries" do
+    alias EmergencyResponse.Operations.Snapshot
+
+    defp notes(range) do
+      for n <- range do
+        {:ok, entry} = Operations.add_note(%{"note" => "Meldung #{n}"}, "EL")
+        entry
+      end
+    end
+
+    # The whole journal, newest first; the setup's team has made its first entry.
+    defp journal, do: Operations.list_journal(limit: 10_000)
+
+    defp journal_ids(view) do
+      view
+      |> render()
+      |> LazyHTML.from_fragment()
+      |> LazyHTML.query("#journal > li[id^=journal-]:not(#journal-empty)")
+      |> LazyHTML.attribute("id")
+    end
+
+    defp dom_ids(entries), do: Enum.map(entries, &"journal-#{&1.id}")
+
+    test "are not offered while the board shows the whole journal", %{conn: conn} do
+      notes(1..3)
+      {:ok, view, _html} = live(conn, ~p"/")
+
+      assert journal_ids(view) == dom_ids(journal())
+      refute has_element?(view, "#journal-older")
+    end
+
+    test "are loaded below page by page, until the first entry", %{conn: conn} do
+      limit = Snapshot.journal_limit()
+      notes(1..(2 * limit + 5))
+      all = journal()
+      {:ok, view, _html} = live(conn, ~p"/")
+
+      assert journal_ids(view) == all |> Enum.take(limit) |> dom_ids()
+
+      view |> element("#journal-older") |> render_click()
+      assert journal_ids(view) == all |> Enum.take(2 * limit) |> dom_ids()
+      assert has_element?(view, "#journal-older")
+
+      view |> element("#journal-older") |> render_click()
+      assert journal_ids(view) == dom_ids(all)
+      refute has_element?(view, "#journal-older")
+    end
+
+    test "stay when new entries arrive, and go with a reset", %{conn: conn} do
+      limit = Snapshot.journal_limit()
+      notes(1..(limit + 2))
+      old = journal()
+      {:ok, view, _html} = live(conn, ~p"/")
+
+      # Without older ones loaded, a new entry pushes the oldest out.
+      [first_new] = notes(1..1)
+      assert journal_ids(view) == [first_new | Enum.take(old, limit - 1)] |> dom_ids()
+      assert has_element?(view, "#journal-older")
+
+      view |> element("#journal-older") |> render_click()
+      assert journal_ids(view) == dom_ids([first_new | old])
+      refute has_element?(view, "#journal-older")
+
+      [second_new] = notes(1..1)
+      assert journal_ids(view) == dom_ids([second_new, first_new | old])
+      refute has_element?(view, "#journal-older")
+
+      {:ok, :reset} = Operations.reset_event("EL")
+      ids = journal_ids(view)
+      assert length(ids) < limit
+      refute "journal-#{second_new.id}" in ids
+      refute has_element?(view, "#journal-older")
+    end
+
+    test "of another day show their date", %{conn: conn} do
+      [yesterday, today] = notes(1..2)
+
+      EmergencyResponse.Repo.update_all(
+        from(j in EmergencyResponse.Operations.JournalEntry, where: j.id == ^yesterday.id),
+        set: [inserted_at: DateTime.add(DateTime.utc_now(:second), -2, :day)]
+      )
+
+      {:ok, view, _html} = live(conn, ~p"/")
+
+      assert has_element?(view, "#journal-#{yesterday.id} .journal-day")
+      refute has_element?(view, "#journal-#{today.id} .journal-day")
+    end
   end
 
   test "updates live when another device changes something", %{conn: conn} do

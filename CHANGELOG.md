@@ -5,12 +5,23 @@ the release notes; the database is brought up to date when the board starts.
 
 ## Unreleased
 
+- Notifications for the crews' phones, on a server on the internet: an approved phone can
+  turn them on on its check-in page, and is then told about a new job for its unit, a
+  message or an announcement also while the page is closed or the phone is locked. Only
+  people who are checked in are told. An iPhone needs the page on its Home Screen first
+  (`docs/de/handy.md`). The server sends them, encrypted for the phone, to the push
+  services of Apple, Google, Mozilla and Microsoft, which it has to reach over HTTPS;
+  there is nothing to set up. The database gets a new table. A laptop in the command
+  post's own network has no notifications, as browsers want HTTPS for them.
 - Report after the event: Settings → "Report" opens a page to print or save as PDF, with
   the period, the numbers (incidents, AdF checked in, units and their time on incidents)
   and every incident with its times, the units that worked on it from when to when, and
   what was noted or reported back about it. It is made from the journal, so print it
   before "Reset board". "Incidents (CSV)" now also names the units of closed incidents
   (it had them only for open ones) and has the duration in minutes.
+- The journal on the board has a button "Older entries" below its newest 200 entries,
+  which loads 200 more each time, down to the first one. Before, older entries were
+  only in the CSV export. Entries of another day than today show their date as well.
 - On a new board whose settings nobody has saved yet, changes made at the same moment
   could leave open pages without the newest state until the next change ("Database busy"
   in the log). Showing a board no longer writes to its database.

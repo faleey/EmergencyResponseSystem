@@ -10,7 +10,7 @@ defmodule EmergencyResponseWeb.BoardsTest do
   import Phoenix.LiveViewTest
   import Plug.Conn
 
-  alias EmergencyResponse.{Accounts, Backup, Boards, Messaging, Operations, Personnel, Repo}
+  alias EmergencyResponse.{Accounts, Backup, Boards, Messaging, Operations, Personnel, Push, Repo}
   alias EmergencyResponse.Operations.IncidentTypes
 
   @endpoint EmergencyResponseWeb.Endpoint
@@ -609,6 +609,45 @@ defmodule EmergencyResponseWeb.BoardsTest do
       choose_hans(phone)
       assert on(ctx.north, &Personnel.count_pending_phones/0) == 1
       assert on(ctx.south, &Personnel.count_pending_phones/0) == 0
+    end
+
+    test "notifications reach the phones of the board they are about, and no copy", ctx do
+      test = self()
+
+      Req.Test.stub(Push, fn conn ->
+        send(test, {:pushed, conn.request_path})
+        Plug.Conn.send_resp(conn, 201, "")
+      end)
+
+      {public, _} = :crypto.generate_key(:ecdh, :prime256v1)
+
+      keys = %{
+        "p256dh" => Base.url_encode64(public, padding: false),
+        "auth" => Base.url_encode64(:crypto.strong_rand_bytes(16), padding: false)
+      }
+
+      # On each board, Hans is checked in with an approved phone that turned them on.
+      for board <- [ctx.north, ctx.south] do
+        on(board, fn ->
+          [member] = Personnel.list_members()
+          station = hd(Operations.list_stations())
+          {:ok, _} = Personnel.check_in(member, station.id, "t")
+          {:ok, phone} = Personnel.register_phone(member, station)
+          {:ok, phone} = Personnel.approve_phone(phone.id, "t")
+          endpoint = "https://fcm.googleapis.com/send/#{board.code}"
+          params = %{"endpoint" => endpoint, "keys" => keys}
+          {:ok, _} = Push.subscribe(phone, params, locale: "de", path: "/join/x")
+        end)
+      end
+
+      {:ok, _} = on(ctx.north, fn -> Messaging.send_message(nil, %{"text" => "Nord"}, "EL") end)
+
+      path = "/send/#{ctx.north.code}"
+      assert_received {:pushed, ^path}
+      refute_received {:pushed, _}
+
+      # The copy is for a laptop, which could not send them.
+      refute response(get(logged_in(ctx.north), ~p"/export/backup.db"), 200) =~ "googleapis"
     end
 
     test "a code for another or no board is refused", ctx do

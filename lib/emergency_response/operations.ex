@@ -28,7 +28,7 @@ defmodule EmergencyResponse.Operations do
   import EmergencyResponse.Operations.Changes,
     only: [broadcast: 2, broadcast: 3, journal: 3, journal: 4, unless_gone: 1]
 
-  alias EmergencyResponse.{Backup, Repo}
+  alias EmergencyResponse.{Backup, Push, Repo}
 
   alias EmergencyResponse.Operations.{
     Changes,
@@ -113,7 +113,10 @@ defmodule EmergencyResponse.Operations do
     ]
   end
 
-  @doc "Most recent journal entries first."
+  @doc """
+  Most recent journal entries first. `:before` is the id of an entry: only the ones
+  older than it.
+  """
   def list_journal(opts \\ []) do
     limit = Keyword.get(opts, :limit, 300)
 
@@ -124,9 +127,25 @@ defmodule EmergencyResponse.Operations do
         id -> where(q, [j], j.incident_id == ^id)
       end
     end)
+    |> then(fn q ->
+      case Keyword.get(opts, :before) do
+        nil -> q
+        id -> where(q, [j], j.id < ^id)
+      end
+    end)
     |> order_by([j], desc: j.id)
     |> limit(^limit)
     |> Repo.all()
+  end
+
+  @doc """
+  A page of the journal, most recent first, and whether there are older entries than
+  these. Options as for `list_journal/1`.
+  """
+  def journal_page(opts) do
+    limit = Keyword.fetch!(opts, :limit)
+    entries = list_journal(Keyword.put(opts, :limit, limit + 1))
+    {Enum.take(entries, limit), length(entries) > limit}
   end
 
   @doc "The complete journal in chronological order (for export)."
@@ -500,6 +519,7 @@ defmodule EmergencyResponse.Operations do
         )
 
         if incident.status == "open", do: do_incident_status(incident, "assigned", actor)
+        Push.queue({:job, team.id, incident.id})
       end
     end
 

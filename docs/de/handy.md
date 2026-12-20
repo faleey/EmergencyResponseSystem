@@ -10,7 +10,7 @@ Für alle AdF. Zum Ausdrucken und Aufhängen im Magazin gedacht.
 3. Fertig: Du bist eingerückt. Das zählt sofort, auch ohne Freigabe.
 
 Keine App, kein Konto: Es ist eine Webseite. **Lass sie offen**, sonst bekommst du keine
-Nachrichten.
+Nachrichten, ausser du schaltest die Mitteilungen ein (unten).
 
 ## Handy freigeben lassen (nur beim ersten Mal)
 
@@ -19,6 +19,21 @@ im KP. Dort wird er verglichen und das Handy freigegeben. Erst dann kannst du Me
 senden und Nachrichten bestätigen. Die Freigabe gilt auch für alle späteren Ereignisse.
 
 Pro Person ein Handy. Neues Handy? Es muss wieder freigegeben werden.
+
+## Mitteilungen einschalten (einmal, nach der Freigabe)
+
+Nur wenn die Einsatzlage auf einem Server im Internet läuft. Unten auf der Seite
+**«Mitteilungen einschalten»** antippen und erlauben. Danach meldet das Handy einen neuen
+Auftrag und Nachrichten vom KP auch, wenn die Seite geschlossen oder das Handy gesperrt
+ist. Antippen öffnet die Seite. Du bekommst sie nur, solange du eingerückt bist.
+
+**iPhone:** Zuerst die Seite auf den Home-Bildschirm legen, und zwar **vor** dem Wählen
+des Namens: QR-Code scannen, in Safari **«Teilen»** antippen, dann **«Zum
+Home-Bildschirm»**. Die Einsatzlage von dort öffnen, Namen wählen, Handy freigeben lassen,
+Mitteilungen einschalten. Künftig immer das Symbol auf dem Home-Bildschirm verwenden.
+
+Mitteilungen können verspätet oder gar nicht ankommen (Stromsparen, «Nicht stören», kein
+Netz). Der Funk bleibt das Hauptmittel.
 
 ## Im Einsatz
 
