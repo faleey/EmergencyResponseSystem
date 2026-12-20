@@ -14,6 +14,9 @@ the release notes; the database is brought up to date when the board starts.
 - On a new board whose settings nobody has saved yet, changes made at the same moment
   could leave open pages without the newest state until the next change ("Database busy"
   in the log). Showing a board no longer writes to its database.
+- The CSV exports of journal and incidents put an apostrophe in front of text that starts
+  with `=`, `+`, `-` or `@`, so that Excel shows it as text instead of running it as a
+  formula. Such text can come from a crew's phone.
 
 ## 2.0.1 – 2026-12-19
 

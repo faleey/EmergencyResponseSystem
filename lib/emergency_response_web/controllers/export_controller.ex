@@ -104,9 +104,16 @@ defmodule EmergencyResponseWeb.ExportController do
 
   defp csv_field(nil), do: ""
 
-  defp csv_field(value) do
-    value = to_string(value)
+  # Text that Excel or LibreOffice would take for a formula, e.g. a message a crew wrote
+  # on its phone, gets an apostrophe in front and is then shown as text. Numbers
+  # (coordinates may be negative) stay numbers.
+  defp csv_field(value) when is_binary(value), do: value |> plain_text() |> quoted()
+  defp csv_field(value), do: value |> to_string() |> quoted()
 
+  defp plain_text(<<first, _::binary>> = text) when first in ~c"=+-@\t\r", do: "'" <> text
+  defp plain_text(text), do: text
+
+  defp quoted(value) do
     if String.contains?(value, [";", "\"", "\n", "\r"]) do
       [?", String.replace(value, "\"", "\"\""), ?"]
     else
