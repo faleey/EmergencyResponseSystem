@@ -16,7 +16,8 @@ für die AdF mit dem Handy [Einrücken mit dem Handy](handy.md).
 
 Alle Geräte sehen dieselbe Lage. Eine Änderung erscheint sofort überall und wird im
 **Journal** festgehalten, mit dem Namen oder der Funktion, die beim Öffnen unter «Wer
-arbeitet an diesem Gerät?» eingegeben wurde (z. B. EL, Front, Journal).
+arbeitet an diesem Gerät?» eingegeben wurde (z. B. EL, Front, Journal). Die Lage zeigt die
+neusten 200 Einträge; **«Ältere Einträge»** darunter lädt jeweils 200 weitere.
 
 ## Beim Ereignis
 

@@ -378,17 +378,32 @@
             <.icon name="hero-paper-airplane-micro" class="size-4" />
           </button>
         </.form>
-        <ol id="journal" phx-update="stream" class="ers-panel-body divide-y divide-base-200">
-          <li id="journal-empty" class="hidden only:block p-6 text-center text-sm opacity-60">
-            {gettext("The journal is empty.")}
-          </li>
-          <.journal_item
-            :for={{dom_id, entry} <- @streams.journal}
-            id={dom_id}
-            entry={entry}
-            tz={@tz_offset}
-          />
-        </ol>
+        <div id="journal-scroll" class="ers-panel-body">
+          <ol id="journal" phx-update="stream" class="divide-y divide-base-200">
+            <li id="journal-empty" class="hidden only:block p-6 text-center text-sm opacity-60">
+              {gettext("The journal is empty.")}
+            </li>
+            <.journal_item
+              :for={{dom_id, entry} <- @streams.journal}
+              id={dom_id}
+              entry={entry}
+              tz={@tz_offset}
+              today={Labels.local_date(@now, @tz_offset)}
+            />
+          </ol>
+          <div :if={@journal_older?} class="border-t border-base-200 p-2.5 text-center">
+            <button
+              type="button"
+              id="journal-older"
+              phx-click="older_journal"
+              phx-disable-with={gettext("Loading…")}
+              class="ers-btn-outline"
+            >
+              <.icon name="hero-chevron-down-micro" class="size-4" />
+              {gettext("Older entries")}
+            </button>
+          </div>
+        </div>
       </section>
     </div>
 
