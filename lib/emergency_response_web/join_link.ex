@@ -64,22 +64,25 @@ defmodule EmergencyResponseWeb.JoinLink do
   end
 
   defp lan_ip do
-    with {:ok, interfaces} <- :inet.getifaddrs() do
-      interfaces
-      |> Enum.filter(fn {_name, opts} -> :up in Keyword.get(opts, :flags, []) end)
-      |> Enum.flat_map(fn {name, opts} ->
-        for {:addr, ip} <- opts, private?(ip), do: {name, ip}
-      end)
-      # Prefer Wi-Fi/Ethernet (en0, eth0, wlan0) over virtual interfaces and VPNs.
-      |> Enum.sort_by(fn {name, _ip} ->
-        {not String.starts_with?(to_string(name), ["en", "eth", "wl"]), name}
-      end)
-      |> case do
-        [{_name, ip} | _] -> ip |> :inet.ntoa() |> to_string()
-        [] -> nil
-      end
-    else
+    case :inet.getifaddrs() do
+      {:ok, interfaces} -> lan_ip(interfaces)
       _ -> nil
+    end
+  end
+
+  defp lan_ip(interfaces) do
+    interfaces
+    |> Enum.filter(fn {_name, opts} -> :up in Keyword.get(opts, :flags, []) end)
+    |> Enum.flat_map(fn {name, opts} ->
+      for {:addr, ip} <- opts, private?(ip), do: {name, ip}
+    end)
+    # Prefer Wi-Fi/Ethernet (en0, eth0, wlan0) over virtual interfaces and VPNs.
+    |> Enum.sort_by(fn {name, _ip} ->
+      {not String.starts_with?(to_string(name), ["en", "eth", "wl"]), name}
+    end)
+    |> case do
+      [{_name, ip} | _] -> ip |> :inet.ntoa() |> to_string()
+      [] -> nil
     end
   end
 

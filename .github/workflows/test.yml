@@ -26,6 +26,16 @@ jobs:
       - run: mix compile --warnings-as-errors
       - run: mix gettext.extract --check-up-to-date
       - run: mix test
+      # Style and common mistakes (.credo.exs).
+      - run: mix credo
+      # Types that cannot fit. What Dialyzer knows about Erlang, Elixir and the
+      # dependencies takes minutes to build and changes only with their versions.
+      - uses: actions/cache@v5
+        with:
+          path: _build/plts
+          key: plts-${{ runner.os }}-${{ hashFiles('.tool-versions', 'mix.lock') }}
+          restore-keys: plts-${{ runner.os }}-
+      - run: mix dialyzer --format github
       # Security: the code (.sobelow-conf), known vulnerabilities and retired packages.
       - run: mix sobelow --config
       - run: mix deps.audit

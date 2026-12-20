@@ -54,9 +54,8 @@ defmodule EmergencyResponse.Offsite do
          blob = encrypt(data),
          :ok <- put(object(board_prefix(), "latest.db.enc"), blob),
          :ok <- put_daily(blob, opts[:daily]),
-         :ok <- put_board_file(),
-         :ok <- if(opts[:daily], do: put_secret_key(), else: :ok) do
-      :ok
+         :ok <- put_board_file() do
+      if opts[:daily], do: put_secret_key(), else: :ok
     end
   end
 
@@ -79,17 +78,21 @@ defmodule EmergencyResponse.Offsite do
     oldest = Date.add(today, -keep_days())
 
     with {:ok, keys} <- list_keys(object(board_prefix(), "daily/")) do
-      Enum.reduce_while(keys, :ok, fn key, :ok ->
-        if daily_date(key) && Date.compare(daily_date(key), oldest) == :lt do
-          case delete(key) do
-            :ok -> {:cont, :ok}
-            error -> {:halt, error}
-          end
-        else
-          {:cont, :ok}
-        end
-      end)
+      keys |> Enum.filter(&before?(daily_date(&1), oldest)) |> delete_all()
     end
+  end
+
+  defp before?(nil, _oldest), do: false
+  defp before?(date, oldest), do: Date.compare(date, oldest) == :lt
+
+  # Stops at the first object that cannot be deleted.
+  defp delete_all(keys) do
+    Enum.reduce_while(keys, :ok, fn key, :ok ->
+      case delete(key) do
+        :ok -> {:cont, :ok}
+        error -> {:halt, error}
+      end
+    end)
   end
 
   defp keep_days, do: config()[:keep_days] || 30
@@ -100,19 +103,12 @@ defmodule EmergencyResponse.Offsite do
   """
   def prune_archives(%Date{} = oldest) do
     with {:ok, keys} <- list_keys(object(board_prefix(), "archives/")) do
-      Enum.reduce_while(keys, :ok, fn key, :ok ->
-        date = EmergencyResponse.Backup.file_date(key |> Path.basename() |> Path.rootname(".enc"))
-
-        if date && Date.compare(date, oldest) == :lt do
-          case delete(key) do
-            :ok -> {:cont, :ok}
-            error -> {:halt, error}
-          end
-        else
-          {:cont, :ok}
-        end
-      end)
+      keys |> Enum.filter(&before?(archive_date(&1), oldest)) |> delete_all()
     end
+  end
+
+  defp archive_date(key) do
+    EmergencyResponse.Backup.file_date(key |> Path.basename() |> Path.rootname(".enc"))
   end
 
   @doc """
@@ -121,14 +117,7 @@ defmodule EmergencyResponse.Offsite do
   """
   def delete_board(code) do
     if enabled?() do
-      with {:ok, keys} <- list_keys(object(code, "")) do
-        Enum.reduce_while(keys, :ok, fn key, :ok ->
-          case delete(key) do
-            :ok -> {:cont, :ok}
-            error -> {:halt, error}
-          end
-        end)
-      end
+      with {:ok, keys} <- list_keys(object(code, "")), do: delete_all(keys)
     else
       :ok
     end

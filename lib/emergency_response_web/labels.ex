@@ -197,6 +197,8 @@ defmodule EmergencyResponseWeb.Labels do
     "##{p["number"]} #{incident_label(p)}: #{changes_text(c, max)}"
   end
 
+  # One line per kind of journal entry.
+  # credo:disable-for-next-line Credo.Check.Refactor.CyclomaticComplexity
   def journal_text(%JournalEntry{event: event, params: p}, _opts) do
     case event do
       "incident_created" ->
@@ -383,7 +385,7 @@ defmodule EmergencyResponseWeb.Labels do
     dt |> DateTime.add(offset || 0, :minute) |> Calendar.strftime("%d.%m.%Y %H:%M")
   end
 
-  @doc "Elapsed time since `dt`, e.g. \"12 min\" or \"2 h 05\"."
+  @doc ~S(Elapsed time since `dt`, e.g. "12 min" or "2 h 05".)
   def age(%DateTime{} = dt, now \\ DateTime.utc_now()) do
     minutes = max(div(DateTime.diff(now, dt, :second), 60), 0)
 

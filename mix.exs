@@ -13,7 +13,14 @@ defmodule EmergencyResponse.MixProject do
       # Otherwise the translation files change whenever a line moves.
       gettext: [write_reference_line_numbers: false],
       compilers: [:phoenix_live_view] ++ Mix.compilers(),
-      listeners: [Phoenix.CodeReloader]
+      listeners: [Phoenix.CodeReloader],
+      # The PLTs (what Dialyzer knows about Erlang, Elixir and the dependencies) take
+      # minutes to build: kept in _build, which CI caches.
+      dialyzer: [
+        plt_local_path: "_build/plts",
+        plt_core_path: "_build/plts",
+        plt_add_apps: [:mix, :ex_unit]
+      ]
     ]
   end
 
@@ -29,7 +36,7 @@ defmodule EmergencyResponse.MixProject do
 
   def cli do
     [
-      preferred_envs: [precommit: :test]
+      preferred_envs: [precommit: :test, credo: :test, dialyzer: :test]
     ]
   end
 
@@ -69,7 +76,10 @@ defmodule EmergencyResponse.MixProject do
       {:eqrcode, "~> 0.3.0"},
       # Security checks, run by CI (see CONTRIBUTING.md).
       {:sobelow, "~> 0.14", only: [:dev, :test], runtime: false},
-      {:mix_audit, "~> 2.1", only: [:dev, :test], runtime: false}
+      {:mix_audit, "~> 2.1", only: [:dev, :test], runtime: false},
+      # Code checks, run by CI: style and common mistakes, and types that cannot fit.
+      {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
+      {:dialyxir, "~> 1.4", only: [:dev, :test], runtime: false}
     ]
   end
 
@@ -98,6 +108,8 @@ defmodule EmergencyResponse.MixProject do
         "format",
         "gettext.extract --merge",
         "sobelow --config",
+        "credo",
+        "dialyzer",
         "test"
       ]
     ]

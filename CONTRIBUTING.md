@@ -32,13 +32,23 @@ The [Code map](README.md#code-map) in the README shows where things are. Before 
 request:
 
 ```sh
-mix precommit        # compile without warnings, format, translations, tests
+mix precommit        # compile without warnings, format, translations, Credo, Dialyzer, tests
 ```
+
+The first run takes a minute or two longer: Dialyzer collects what it needs to know about
+Erlang, Elixir and the dependencies (kept in `_build/plts`).
 
 CI runs the same checks, the dependency audits (`mix deps.audit`, `mix hex.audit`) and
 builds the Docker image. Sobelow, part of `mix precommit`, checks the code for security
 problems. A finding you have looked at and that is not one gets a
-`# sobelow_skip ["Check.Name"]` comment above its function, with the reason nearby. A few rules the code follows:
+`# sobelow_skip ["Check.Name"]` comment above its function, with the reason nearby.
+
+Credo (`mix credo`, settings in `.credo.exs`) checks style and common mistakes, and Dialyzer
+finds calls and return values whose types cannot fit. Both are part of `mix precommit`. Fix what they find; where
+a finding is wrong for a reason, say so next to it: a
+`# credo:disable-for-next-line Check.Name` comment, or an entry in `.dialyzer_ignore.exs`.
+
+A few rules the code follows:
 
 - **Everything works without internet**, except the map background and the address search.
   No external service may become necessary for the board itself.
