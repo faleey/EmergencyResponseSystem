@@ -23,7 +23,7 @@ RUN mix compile && mix assets.deploy
 COPY config/runtime.exs config/
 RUN mix release
 
-FROM debian:trixie-20261123-slim
+FROM debian:trixie-20261218-slim
 
 RUN apt-get update \
   && apt-get install -y --no-install-recommends ca-certificates curl libncurses6 libsctp1 libstdc++6 openssl tzdata \
