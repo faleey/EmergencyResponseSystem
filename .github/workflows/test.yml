@@ -30,7 +30,7 @@ jobs:
       - run: mix credo
       # Types that cannot fit. What Dialyzer knows about Erlang, Elixir and the
       # dependencies takes minutes to build and changes only with their versions.
-      - uses: actions/cache@v5
+      - uses: actions/cache@v6
         with:
           path: _build/plts
           key: plts-${{ runner.os }}-${{ hashFiles('.tool-versions', 'mix.lock') }}
